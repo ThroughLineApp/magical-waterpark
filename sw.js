@@ -1,0 +1,16 @@
+// Magical Waterpark offline helper (made by release.py). VERSION changes with every update.
+const VERSION='mw2-b12';
+const FILES=["./", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "assets/apron.webp", "assets/burger.webp", "assets/candy.webp", "assets/chars/ellie/jump.webp", "assets/chars/fairy/34.webp", "assets/chars/fairy/back.webp", "assets/chars/fairy/fall.webp", "assets/chars/fairy/front.webp", "assets/chars/fairy/jump.webp", "assets/chars/fairy/side.webp", "assets/chars/fairy/slide.webp", "assets/chars/fairy/tube_back.webp", "assets/chars/fairy/tube_front.webp", "assets/chars/fairy/wave.webp", "assets/chars/mermaid/34.webp", "assets/chars/mermaid/back.webp", "assets/chars/mermaid/front.webp", "assets/chars/mermaid/side.webp", "assets/coin.webp", "assets/crab_g_front.webp", "assets/crab_g_side.webp", "assets/crab_h_front.webp", "assets/crab_h_side.webp", "assets/ellie_34.webp", "assets/ellie_astro.webp", "assets/ellie_back.webp", "assets/ellie_chef.webp", "assets/ellie_fairy.webp", "assets/ellie_fall.webp", "assets/ellie_front.webp", "assets/ellie_jump.webp", "assets/ellie_mermaid.webp", "assets/ellie_pop.webp", "assets/ellie_princess.webp", "assets/ellie_side.webp", "assets/ellie_slide.webp", "assets/ellie_tube_back.webp", "assets/ellie_tube_front.webp", "assets/ellie_wave.webp", "assets/gator_g_front.webp", "assets/gator_g_side.webp", "assets/gator_h_front.webp", "assets/gator_h_side.webp", "assets/gull_g_front.webp", "assets/gull_g_side.webp", "assets/gull_h_front.webp", "assets/gull_h_side.webp", "assets/heart.webp", "assets/horizon.webp", "assets/key.webp", "assets/parkmap.webp", "assets/pup_back.webp", "assets/pup_fly.webp", "assets/pup_front.webp", "assets/pup_toss.webp", "assets/pup_wag.webp", "assets/shark_g_front.webp", "assets/shark_g_side.webp", "assets/shark_h_front.webp", "assets/shark_h_side.webp", "assets/shell.webp", "assets/spatula.webp", "assets/tube.webp", "assets/unifloat.webp", "js/cave.js", "js/home.js", "js/runner.js", "js/trick.js"];
+// save every file for offline play; the new copy waits until the player taps Update
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));});
+self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k.indexOf('mw2-')===0).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{
+  const r=e.request;if(r.method!=='GET')return;
+  const u=new URL(r.url);
+  if(u.origin===location.origin&&/\/version\.json$/.test(u.pathname))return; // always ask the website which version is newest
+  const own=caches.open(VERSION);
+  if(r.mode==='navigate'||(u.origin===location.origin&&/\/(index\.html)?$/.test(u.pathname))){
+    e.respondWith(own.then(c=>c.match('index.html')).then(hit=>hit||fetch(r)));return;}
+  e.respondWith(own.then(c=>c.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok||res.type==='opaque')c.put(r,res.clone());return res;}))));
+});

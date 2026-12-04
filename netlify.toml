@@ -1,0 +1,13 @@
+# Netlify settings for Magical Waterpark: a plain static site, no build step.
+[build]
+  publish = "."
+
+# Always check for a fresh copy of the files that tell tablets an update is ready.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/version.json"
+  [headers.values]
+    Cache-Control = "no-cache"

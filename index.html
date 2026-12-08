@@ -407,7 +407,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[M
 const easeIn=(a,b,t)=>a+(b-a)*t*t,easeInOut=(a,b,t)=>a+(b-a)*(-Math.cos(t*Math.PI)/2+.5);
 const OL='#3b2a5a';
 /* version info: release.py keeps this in step with version.json and sw.js */
-const APP_BUILD=12,APP_NOTES=["New! Adventure Cave: 5 caves to explore with gems, star crystals and a treasure chest", "Play now starts at your cabana. Tap Go to the park to ride!", "Every menu has an X, and you can swipe it down or tap outside to close it", "The Back button closes menus instead of leaving the game", "New Places list and picture how-to-play cards"];
+const APP_BUILD=13,APP_NOTES=["New! Tornado Funnel: a 3D ride through 3 giant spinning funnels", "Drag up to ride high on the wall, down to dive toward the drain", "Zoom through rainbow rings, grab star crystals, and watch out for floaties", "Adventure Cave: 5 caves with gems, star crystals and a treasure chest", "Play starts at your cabana. Tap Go to the park to ride!"];
 {const E=CanvasRenderingContext2D.prototype.ellipse;CanvasRenderingContext2D.prototype.ellipse=function(x,y,rx,ry,r,a0,a1,ccw){return E.call(this,x,y,Math.max(0,rx),Math.max(0,ry),r,a0,a1,ccw);};}
 
 /* ---------- art ---------- */
@@ -435,8 +435,8 @@ const save={wallet:0,bonus:0,done:{},outfit:0,pup:'Bob',trail:'none',toss:'candy
 try{const s=JSON.parse(localStorage.getItem('mw2_save')||'{}');if(s&&typeof s==='object'){save.wallet=Math.max(0,Math.floor(+s.wallet||0));save.bonus=clamp(Math.floor(+s.bonus||0),0,10);
   if(Number.isInteger(s.outfit)&&s.outfit>=0&&s.outfit<OUTFITS.length)save.outfit=s.outfit;if(typeof s.pup==='string'&&s.pup.trim())save.pup=s.pup.trim().slice(0,12);if(typeof s.trail==='string')save.trail=s.trail.slice(0,20);
   if(s.rides&&typeof s.rides==='object')for(const r of RIDE_IDS){const m=s.rides[r];if(r!=='coaster'&&m&&typeof m==='object'){save.rides[r]={};for(const k in m){const n=+k;if(n>=1&&n<=MAXL)save.rides[r][n]=clamp(Math.floor(+m[k]||0),0,3);}}}
-  if(s.home&&typeof s.home==='object')save.home=s.home;if(s.seen&&typeof s.seen==='object')for(const k of ['coaster','chill','runner','trick','cabana','cave'])if(s.seen[k])save.seen[k]=1;
-  if(typeof s.char==='string'&&CHARS[s.char])save.char=s.char;if(s.names&&typeof s.names==='object')for(const k in CHARS)if(typeof s.names[k]==='string'&&s.names[k].trim())save.names[k]=s.names[k].trim().slice(0,12);save.best=Math.max(0,Math.floor(+s.best||0));save.trickBest=Math.max(0,Math.floor(+s.trickBest||0));if(s.caves&&typeof s.caves==='object')for(let k=1;k<=5;k++){const q=s.caves[k];if(q&&typeof q==='object')save.caves[k]={done:q.done?1:0,stars:Math.max(0,Math.min(3,Math.floor(+q.stars||0)))};}
+  if(s.home&&typeof s.home==='object')save.home=s.home;if(s.seen&&typeof s.seen==='object')for(const k of ['coaster','chill','runner','trick','cabana','cave','funnel'])if(s.seen[k])save.seen[k]=1;
+  if(typeof s.char==='string'&&CHARS[s.char])save.char=s.char;if(s.names&&typeof s.names==='object')for(const k in CHARS)if(typeof s.names[k]==='string'&&s.names[k].trim())save.names[k]=s.names[k].trim().slice(0,12);save.best=Math.max(0,Math.floor(+s.best||0));save.trickBest=Math.max(0,Math.floor(+s.trickBest||0));save.funnelBest=Math.max(0,Math.floor(+s.funnelBest||0));if(s.caves&&typeof s.caves==='object')for(let k=1;k<=5;k++){const q=s.caves[k];if(q&&typeof q==='object')save.caves[k]={done:q.done?1:0,stars:Math.max(0,Math.min(3,Math.floor(+q.stars||0)))};}
   if(s.pets&&typeof s.pets==='object')for(const k in save.pets)save.pets[k]=Math.max(0,Math.floor(+s.pets[k]||0));save.gc=Math.max(0,Math.floor(+s.gc||0));if(typeof s.toss==='string')save.toss=s.toss.slice(0,20);
   if(s.done&&typeof s.done==='object')for(const k in s.done){const n=+k;if(n>=1&&n<=MAXL)save.done[n]=clamp(Math.floor(+s.done[k]||0),0,3);}}}catch(e){}
 function persist(){try{localStorage.setItem('mw2_save',JSON.stringify(save));}catch(e){}}
@@ -835,7 +835,7 @@ const PINS=[
  {id:'coaster',x:50.5,y:15,label:'Water Coaster',dest:'coaster'},
  {id:'river',x:55,y:39,label:'Lazy River',act:'chill'},{id:'wave',x:15,y:52,label:'Splash Dash',act:'run'},
  {id:'twisty',x:10,y:22,label:'Super Slide',soon:'the Super Slide that keeps getting faster'},{id:'speed',x:28.5,y:21,label:'Trick Ramp',dest:'trick'},
- {id:'ferris',x:74.5,y:12,label:'Ferris Wheel',soon:'the Ferris Wheel ride with your friends'},{id:'tornado',x:90,y:20,label:'Tornado',soon:'the Tornado'},
+ {id:'ferris',x:74.5,y:12,label:'Ferris Wheel',soon:'the Ferris Wheel ride with your friends'},{id:'tornado',x:90,y:20,label:'Tornado Funnel',dest:'funnel'},
  {id:'cave',x:75,y:45,label:'Adventure Cave',dest:'cave'},
  {id:'castle',x:47,y:69,label:'Characters',act:'dress'},{id:'candy',x:77,y:74,label:'Heart Shop',act:'shop'},{id:'cabana',x:9,y:71,label:'My Cabana',act:'cabana'}];
 const PIN_IC={play:'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#fff" stroke="#3b2a5a" stroke-width="2" stroke-linejoin="round"/></svg>',
@@ -902,9 +902,10 @@ const HOWTO={
  coaster:{t:'Water Coaster',rows:[['drag','Drag your finger left and right to steer'],['tap','Tap to hop over things'],['bob',()=>'Press '+save.pup+' to toss candy at critters'],['coin','Grab coins and giant candies!']]},
  chill:{t:'Lazy River',rows:[['drag','Drag your finger to steer your tube'],['coin','No enemies here. Just float and grab coins!']]},
  runner:{t:'Splash Dash',rows:[['swipeLR','Swipe left or right to switch lanes'],['swipeU','Swipe up (or tap) to jump'],['swipeD','Swipe down to slide under things'],['bob',()=>'Press '+save.pup+' to clear the way']]},
+ funnel:{t:'Tornado Funnel',rows:[['swipeU','Drag up to ride high on the wall, down to dive low'],['coin','Grab coins and stars. Zoom through rainbow rings for speed!'],['bob',()=>'Press '+save.pup+' for a speed push'],['tap','Bonk a floatie and you slow down. Last stop: the drain!']]},
  cave:{t:'Adventure Cave',rows:[['arrows','Hold the arrow buttons to walk. Tap Jump to jump'],['crab','Hop on grumpy crabs and bats to cheer them up'],['coin','Grab gems and star crystals. Find the treasure chest!'],['bob',()=>'Press '+save.pup+' to light up the cave and pull in gems']]},
  trick:{t:'Trick Ramp',rows:[['tap','Tap to slide down the tower'],['ring','Tap at the glowing ramp for a super launch'],['swipeU','In the air, swipe up or down to flip, sideways to spin'],['tap','Tap in the air for a star pose. Finish before you splash!']]}};
-const gameKey=()=>mode==='cave'?'cave':mode==='runner'?'runner':mode==='trick'?'trick':curRide==='chill'?'chill':'coaster';
+const gameKey=()=>mode==='funnel'?'funnel':mode==='cave'?'cave':mode==='runner'?'runner':mode==='trick'?'trick':curRide==='chill'?'chill':'coaster';
 function howTo(key,force){try{if(!force&&localStorage.getItem('mw2_nohowto'))return;}catch(e){}if(!HOWTO[key]||state!=='ride'&&!force||(!force&&save.seen[key]))return;save.seen[key]=1;persist();const h=HOWTO[key];
   $('htT').textContent='How to play '+h.t;
   const pic=d=>d==='arrows'?'<svg viewBox="0 0 48 24" width="56" height="28"><circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#3b2a5a" stroke-width="2"/><path d="M7 12l7-5v10z" fill="#3b2a5a"/><circle cx="36" cy="12" r="10.5" fill="#fff" stroke="#3b2a5a" stroke-width="2"/><path d="M41 12l-7-5v10z" fill="#3b2a5a"/></svg>':d==='crab'?'<img src="assets/crab_h_front.webp" alt="">':d==='bob'?'<img src="assets/pup_toss.webp" alt="">':d==='coin'?'<img src="assets/coin.webp" alt="">':'<i class="f"></i>';
@@ -913,7 +914,7 @@ function howTo(key,force){try{if(!force&&localStorage.getItem('mw2_nohowto'))ret
 $('htGo').addEventListener('click',()=>{state='paused';resume();});
 $('pauseHow').addEventListener('click',()=>howTo(gameKey(),true));
 /* ---------- places: every spot in the park as a big labeled list ---------- */
-const PLACE_INFO={cave:'Explore 5 caves and find the treasure',coaster:'Ride the water coaster. 150 levels!',river:'Float, relax and grab coins',wave:'Run, jump and slide as far as you can',speed:'Slide down, launch and do flips',castle:'Pick your character and outfit',candy:'Buy extra hearts with coins',cabana:'Your home base. Decorate it!'};
+const PLACE_INFO={tornado:'Spin around 3 giant funnels in 3D',cave:'Explore 5 caves and find the treasure',coaster:'Ride the water coaster. 150 levels!',river:'Float, relax and grab coins',wave:'Run, jump and slide as far as you can',speed:'Slide down, launch and do flips',castle:'Pick your character and outfit',candy:'Buy extra hearts with coins',cabana:'Your home base. Decorate it!'};
 function showPlaces(){state='places';const row=p=>{const cls=p.soon?'soon':(p.dest||p.act==='chill'||p.act==='run')?'play':'act',ic=p.soon?PIN_IC.soon:cls==='play'?PIN_IC.play:PIN_IC[p.act];
     return '<button class="prow '+cls+'" type="button" data-id="'+p.id+'"><i>'+ic+'</i><span>'+p.label+'<small>'+(p.soon?'Coming soon':PLACE_INFO[p.id]||'')+'</small></span></button>';};
   $('placesList').innerHTML='<div class="phead">Play</div>'+PINS.filter(p=>p.dest||p.act==='chill'||p.act==='run').map(row).join('')+'<div class="phead">Your stuff</div>'+PINS.filter(p=>p.act&&p.act!=='chill'&&p.act!=='run').map(row).join('')+'<div class="phead">Being built</div>'+PINS.filter(p=>p.soon).map(row).join('');
@@ -955,7 +956,10 @@ addEventListener('popstate',()=>{if(!CAN_HIST)return;histArmed=false;const at=SC
 // name boxes: Enter closes the keyboard
 for(const id of ['pupName','charName'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
 /* ---------- travel: pick a ride, then run or float there ---------- */
-const DESTS={coaster:{name:'Water Coaster',go:()=>{curRide='coaster';showLevels();}},trick:{name:'Trick Ramp',go:()=>startTrick()},cave:{name:'Adventure Cave',go:()=>showCaves()}};
+const DESTS={coaster:{name:'Water Coaster',go:()=>{curRide='coaster';showLevels();}},trick:{name:'Trick Ramp',go:()=>startTrick()},cave:{name:'Adventure Cave',go:()=>showCaves()},funnel:{name:'Tornado Funnel',go:()=>startFunnel()}};
+function startFunnel(){mode='funnel';parts=[];shots=[];initAudio();if(!window.Funnel||!Funnel.start()){mode='map';toast('This ride needs a newer browser. Try another ride!');showMap();return;}
+  state='ride';document.body.classList.add('riding','runmode','travel');document.body.classList.remove('chillmode');show(null);blur();$('coinN').textContent=save.wallet;$('magicLbl').textContent=save.pup;
+  $('magic').setAttribute('aria-label',save.pup+' gives you a speed push');$('magic').classList.remove('cool');$('prog').style.visibility='hidden';$('hint').style.display='none';try{stopMusic();startMusic();}catch(e){}setTimeout(()=>howTo('funnel'),250);}
 /* ---------- Adventure Cave: pick one of 5 caves ---------- */
 let curCave=0;
 function showCaves(){state='caves';stopMusic();const C=window.Cave?Cave.CAVES:[];
@@ -967,8 +971,8 @@ $('cvBack').addEventListener('click',showMap);
 function startCave(i){curCave=i;mode='cave';parts=[];shots=[];initAudio();state='ride';document.body.classList.add('riding','runmode');document.body.classList.remove('chillmode','travel');
   show(null);blur();$('coinN').textContent=save.wallet;$('magicLbl').textContent=save.pup;$('magic').setAttribute('aria-label',save.pup+' lights up the cave');$('magic').classList.remove('cool');$('prog').style.visibility='hidden';
   $('hint').style.display='none';Cave.start(i);try{stopMusic();startMusic();}catch(e){}setTimeout(()=>howTo('cave'),250);}
-const EXT=()=>mode==='trick'?window.TrickRamp:mode==='cave'?window.Cave:window.SplashDash;
-const isExt=()=>mode==='runner'||mode==='trick'||mode==='cave';
+const EXT=()=>mode==='trick'?window.TrickRamp:mode==='cave'?window.Cave:mode==='funnel'?window.Funnel:window.SplashDash;
+const isExt=()=>mode==='runner'||mode==='trick'||mode==='cave'||mode==='funnel';
 function startTrick(){setTimeout(()=>howTo('trick'),250);mode='trick';parts=[];shots=[];initAudio();state='ride';document.body.classList.add('riding','runmode','travel');document.body.classList.remove('chillmode');
   show(null);blur();$('coinN').textContent=save.wallet;$('magicLbl').textContent=save.pup;$('magic').setAttribute('aria-label',save.pup+' holds you up in the air');$('magic').classList.remove('cool');$('prog').style.visibility='hidden';
   setHint('Tap to slide, then tap at the glowing ramp','In the air: swipe up or down to flip, sideways to spin, tap for a star pose');$('hint').style.display='flex';setTimeout(()=>{if(mode==='trick')$('hint').style.display='none';},6500);
@@ -983,10 +987,11 @@ function startRunner(opts){runOpts=opts;mode='runner';parts=[];shots=[];initAudi
   setHint('Swipe left or right to switch lanes','Swipe up to jump · Swipe down to slide · Press '+save.pup+' to clear the way');$('hint').style.display='flex';hintT=6;
   SplashDash.start(opts);try{stopMusic();startMusic();}catch(e){}setTimeout(()=>howTo('runner'),250);setTimeout(()=>{if(mode==='runner')$('hint').style.display='none';},6000);}
 function startChill(dest){chillDest=dest;curRide='chill';RIDES.chill.len=dest?.22:.5;$('prog').style.visibility='visible';document.body.classList.remove('travel');begin(1,true);}
-function arrive(r){state=r.kind==='over'||r.kind==='tricks'||r.kind==='cave'||r.kind==='caveFail'?'runover':'arrived';stopMusic();document.body.classList.remove('riding');
+function arrive(r){state=r.kind==='over'||r.kind==='tricks'||r.kind==='cave'||r.kind==='caveFail'||r.kind==='funnel'?'runover':'arrived';stopMusic();document.body.classList.remove('riding');
   const nm=charName(save.char);$('arImg').src='assets/'+charArt('wave')+'.webp';
   if(r.kind==='arrive'){const d=DESTS[r.dest];$('arT').textContent='You made it to the '+d.name+'!';$('arS').textContent=(r.coins?'You picked up '+r.coins+' coin'+(r.coins>1?'s':'')+' on the way. ':'')+'Ready to ride?';$('arGo').textContent="Let's ride!";arriveNext=()=>d.go();}
   else if(r.kind==='chill'){$('arT').textContent='What a chill float!';$('arS').textContent=nm+' picked up '+r.coins+' coin'+(r.coins===1?'':'s')+'.';$('arGo').textContent='Float again';arriveNext=()=>startChill(null);}
+  else if(r.kind==='funnel'){$('arT').textContent='Splashdown!';$('arS').textContent='You spun through all 3 funnels and grabbed '+r.coins+' coins and '+r.stars+' of '+r.starsTotal+' star crystals.'+(r.newBest?' New best!':' Best: '+r.best+' coins.');$('arGo').textContent='Ride again';arriveNext=()=>startFunnel();}
   else if(r.kind==='cave'){$('arT').textContent='You found the treasure!';$('arS').textContent=r.name+': '+r.gems+' of '+r.gemsTotal+' gems and '+r.stars+' of '+r.starsTotal+' star crystals. You earned '+r.coins+' coins.';
     if(r.last){$('arGo').textContent='Pick a cave';arriveNext=()=>showCaves();}else{$('arGo').textContent='Next cave';arriveNext=()=>startCave(r.cave+1);}}
   else if(r.kind==='caveFail'){$('arT').textContent='Oops! Out of hearts';$('arS').textContent='You can do it! Try '+r.name+' again.';$('arGo').textContent='Try again';arriveNext=()=>startCave(r.cave);}
@@ -1021,7 +1026,7 @@ $('buyBtn').addEventListener('click',()=>{if(save.bonus>=10){$('shopMsg').textCo
   $('shopCoins').textContent=save.wallet;$('shopBonus').textContent=save.bonus;shopBtn();});
 $('shopBack').addEventListener('click',()=>{if(shopFrom==='fail'){$('failS').textContent=save.pup+' says: let\'s try again! You\'ll start with '+startHearts(lvl)+' hearts this time.';show('fail');}else if(shopFrom==='map')showMap();else showLevels();});
 $('pauseBtn').addEventListener('click',pause);$('resumeBtn').addEventListener('click',resume);
-$('restartBtn').addEventListener('click',()=>{if(mode==='cave')startCave(curCave);else if(mode==='trick')startTrick();else if(mode==='runner')startRunner(runOpts);else if(curRide==='chill')startChill(chillDest);else begin(lvl,false);});$('pauseMap').addEventListener('click',showMap);
+$('restartBtn').addEventListener('click',()=>{if(mode==='funnel')startFunnel();else if(mode==='cave')startCave(curCave);else if(mode==='trick')startTrick();else if(mode==='runner')startRunner(runOpts);else if(curRide==='chill')startChill(chillDest);else begin(lvl,false);});$('pauseMap').addEventListener('click',showMap);
 $('nextBtn').addEventListener('click',()=>begin(Math.min(MAXL,lvl+1),true));$('clearLv').addEventListener('click',showLevels);$('clearMap').addEventListener('click',showMap);
 $('retryBtn').addEventListener('click',()=>begin(lvl,false));$('failShop').addEventListener('click',()=>showShop('fail'));$('failMap').addEventListener('click',showMap);
 $('magic').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();if(isExt()){if(state==='ride')EXT().special();}else toss();});
@@ -1040,7 +1045,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(state!=='
   if(e.code==='ArrowLeft'||e.code==='KeyA')keys.l=true;else if(e.code==='ArrowRight'||e.code==='KeyD')keys.r=true;
   else if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)hop();}
   else if(e.code==='KeyX'||e.code==='KeyJ'){if(!e.repeat)toss();}else if(e.code==='KeyP'||e.code==='Escape')pause();else if(e.code==='KeyM')toggleMute();});
-addEventListener('keyup',e=>{if(mode==='cave'&&window.Cave)Cave.keyUp(e.code);if(e.code==='ArrowLeft'||e.code==='KeyA')keys.l=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.r=false;});
+addEventListener('keyup',e=>{if(mode==='cave'&&window.Cave)Cave.keyUp(e.code);if(mode==='funnel'&&window.Funnel)Funnel.keyUp(e.code);if(e.code==='ArrowLeft'||e.code==='KeyA')keys.l=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.r=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 addEventListener('resize',()=>{resize();clearTimeout(resize.t);resize.t=setTimeout(()=>{if(state==='levels')renderGrid();else{const on=SCREENS.find(id=>$(id).classList.contains('on'));if(on)fitScreen($(on));}},120);});
 
@@ -1112,6 +1117,7 @@ function resize(){W=innerWidth;H=innerHeight;HY=H*(W>=H?.5:.38);DPR=Math.min(dev
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const raw=now-last,dt=Math.min(.033,raw/1000);last=now;
+  if(window.Funnel&&!(mode==='funnel'&&(state==='ride'||state==='paused'||state==='arrived'||state==='runover')))Funnel.hide();
   if(state==='ride'&&raw>0&&raw<250){Q.ft+=raw;Q.n++;if(Q.n>=90){const avg=Q.ft/Q.n;Q.ft=0;Q.n=0;
     if(avg>24){if(DPR>1.01){Q.dpr=Math.max(1,DPR-.25);resize();}else if(DRAW>100){DRAW-=20;}else if(!Q.lowest&&DPR>.76){Q.lowest=true;Q.dpr=.75;resize();}}}}
   try{if(isExt()&&(state==='ride'||state==='paused'||state==='arrived'||state==='runover')){const g=EXT();if(state==='ride'){T+=dt;g.update(dt);updParts(dt);}g.render();}
@@ -1138,5 +1144,6 @@ window.__mw={get mode(){return mode;},get s(){return {state,lvl,tier,pos:Math.ro
 <script src="js/home.js"></script>
 <script src="js/trick.js"></script>
 <script src="js/cave.js"></script>
+<script src="js/funnel.js"></script>
 </body>
 </html>

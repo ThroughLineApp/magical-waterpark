@@ -136,7 +136,7 @@ function build(){if(built)return;built=true;
   <div class="hbar bot" id="hBar"><button class="btn pk" id="hDeco" type="button">Decorate</button><button class="btn" id="hShop" type="button">Shop</button><button class="btn bl" id="hPets" type="button">Pets</button></div>
   <div id="hpanel" class="canscroll" hidden></div>`;
   document.body.appendChild(el);
-  $('hMap').addEventListener('click',()=>{close();MW.showMap();});
+  $('hMap').addEventListener('click',()=>{close();if(MW.goPark)MW.goPark();else MW.showMap();});
   $('hDeco').addEventListener('click',()=>{deco=!deco;sel=null;panel='';render();MW.sfx.toss();});
   $('hShop').addEventListener('click',()=>{panel=panel==='shop'?'':'shop';sel=null;render();});
   $('hPets').addEventListener('click',()=>{close();MW.showPets();});

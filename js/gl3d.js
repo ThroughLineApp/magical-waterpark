@@ -13,8 +13,8 @@ function lookAt(e,c,u){const z=V.norm(V.sub(e,c));let x=V.cross(u,z);if(V.len(x)
   m[0]=x[0];m[1]=y[0];m[2]=z[0];m[4]=x[1];m[5]=y[1];m[6]=z[1];m[8]=x[2];m[9]=y[2];m[10]=z[2];m[12]=-V.dot(x,e);m[13]=-V.dot(y,e);m[14]=-V.dot(z,e);m[15]=1;return m;}
 function mulv(m,p){return [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14],m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15]];}
 
-const VS_SURF=`attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;uniform mat4 uPr,uVw;varying vec2 vU;varying vec3 vN,vW;
-void main(){vU=aU;vN=aN;vW=aP;gl_Position=uPr*uVw*vec4(aP,1.);}`;
+const VS_SURF=`attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;uniform mat4 uPr,uVw,uMd;varying vec2 vU;varying vec3 vN,vW;
+void main(){vU=aU;vec4 w=uMd*vec4(aP,1.);vN=(uMd*vec4(aN,0.)).xyz;vW=w.xyz;gl_Position=uPr*uVw*w;}`;
 const FS_SURF=`precision mediump float;varying vec2 vU;varying vec3 vN,vW;uniform float uT,uMode;uniform vec3 uA,uB,uCam,uFog;uniform float uFogN,uFogF;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -29,6 +29,7 @@ void main(){vec3 n=normalize(vN);vec3 c;float lit=1.;
  else if(uMode<5.5){/* plain paint */c=uA;}
  else if(uMode<6.5){/* slide tube from the inside: stripes around and lights along */float k=fract(vU.x*6.),s=fract(vU.y*.35);
   c=mix(uA,uB,step(.5,k));c=mix(c,vec3(1.),smoothstep(.9,1.,s)*.6);c*=.85+.15*sin(vU.y*1.7-uT*8.);}
+ else if(uMode>7.5){/* painted stripes (awnings, funnels, the coaster track) */c=mix(uA,uB,step(.5,fract(vU.x*6.)));}
  else{/* glow (geyser ring) */float r=length(vU-.5)*2.;float a=smoothstep(1.,.62,r)*smoothstep(.15,.5,r)+smoothstep(.35,0.,r)*.5;c=mix(uA,vec3(1.),.35+.3*sin(uT*6.-r*8.));lit=0.;
   gl_FragColor=vec4(c,min(1.,a*(.85+.15*sin(uT*5.))));return;}
  vec3 L=normalize(vec3(.35,1.,.25));if(lit>.5)c*=max(dot(n,L),0.)*.45+.66;
@@ -94,7 +95,11 @@ function begin(o){const W=innerWidth,H=innerHeight,want=Math.min(devicePixelRati
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(S.p);
   gl.uniformMatrix4fv(S.u.uPr,false,st.proj);gl.uniformMatrix4fv(S.u.uVw,false,st.view);gl.uniform1f(S.u.uT,st.t);gl.uniform3fv(S.u.uCam,st.cam);gl.uniform3fv(S.u.uFog,f);
   gl.uniform1f(S.u.uFogN,st.fogN);gl.uniform1f(S.u.uFogF,st.fogF);}
-function surf(m,mode,A,B,opt){if(!m)return;opt=opt||{};gl.useProgram(S.p);gl.uniform1f(S.u.uMode,mode);gl.uniform3fv(S.u.uA,A||[1,1,1]);gl.uniform3fv(S.u.uB,B||A||[1,1,1]);
+const IDENT=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+/* a mesh placed in the world: moved to pos, turned so its local x,y,z point along basis [X,Y,Z], spun by ang around its local z, and scaled */
+function xform(pos,basis,ang,sc){const X=basis?basis[0]:[1,0,0],Y=basis?basis[1]:[0,1,0],Z=basis?basis[2]:[0,0,1],c=Math.cos(ang||0),s=Math.sin(ang||0),k=sc??1,m=new Float32Array(16);
+  for(let i=0;i<3;i++){m[i]=k*(c*X[i]+s*Y[i]);m[4+i]=k*(-s*X[i]+c*Y[i]);m[8+i]=k*Z[i];m[12+i]=pos[i];}m[15]=1;return m;}
+function surf(m,mode,A,B,opt){if(!m)return;opt=opt||{};gl.useProgram(S.p);gl.uniform1f(S.u.uMode,mode);gl.uniformMatrix4fv(S.u.uMd,false,opt.model||IDENT);gl.uniform3fv(S.u.uA,A||[1,1,1]);gl.uniform3fv(S.u.uB,B||A||[1,1,1]);
   if(opt.always)gl.depthFunc(gl.ALWAYS);if(opt.blend){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
   gl.bindBuffer(gl.ARRAY_BUFFER,m.vb);gl.enableVertexAttribArray(S.a.aP);gl.vertexAttribPointer(S.a.aP,3,gl.FLOAT,false,32,0);
   if(S.a.aN>=0){gl.enableVertexAttribArray(S.a.aN);gl.vertexAttribPointer(S.a.aN,3,gl.FLOAT,false,32,12);}if(S.a.aU>=0){gl.enableVertexAttribArray(S.a.aU);gl.vertexAttribPointer(S.a.aU,2,gl.FLOAT,false,32,24);}
@@ -117,6 +122,6 @@ function palmTex(){return canvasTex(128,256,(x)=>{x.strokeStyle='#8a5a32';x.line
   x.fillStyle='#2f9f55';for(let i=0;i<4;i++){const a=-Math.PI*.9+i*Math.PI/3.3;x.save();x.translate(66,72);x.rotate(a);x.beginPath();x.ellipse(26,0,26,7,0,0,TAU);x.fill();x.restore();}
   x.fillStyle='#7a4a24';x.beginPath();x.arc(60,78,8,0,TAU);x.arc(72,80,8,0,TAU);x.fill();});}
 function sparkTex(){return canvasTex(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);});}
-window.GL3D={init,get gl(){return gl;},get ok(){return ok;},V,mulv,mesh,free,grid,merge,box,cyl,disc,tube,texFrom,canvasTex,freeTex,show,hide,begin,surf,sprites,project,palmTex,sparkTex,st,TAU,
+window.GL3D={init,get gl(){return gl;},get ok(){return ok;},get canvas(){return cv;},xform,V,mulv,mesh,free,grid,merge,box,cyl,disc,tube,texFrom,canvasTex,freeTex,show,hide,begin,surf,sprites,project,palmTex,sparkTex,st,TAU,
   set onRestore(f){onLost=f;}};
 })();

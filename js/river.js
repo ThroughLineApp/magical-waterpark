@@ -23,7 +23,7 @@ const STOPS=[
  {id:'candy',f:.66,side:-1,name:'Heart Shop',kind:'dock',crop:[77,74]},
  {id:'snack2',f:.74,side:1,name:'Pizza Pier',kind:'snack',crop:null},
  {id:'castle',f:.82,side:-1,name:'Characters',kind:'dock',crop:[47,69]},
- {id:'ferris',f:.905,side:1,name:'Ferris Wheel',kind:'geyser',crop:[74.5,12],soon:true}];
+ {id:'ferris',f:.905,side:1,name:'Ferris Wheel',kind:'geyser',crop:[74.5,12]}];
 const TOWER_COL={tornado:[[1,.45,.75],[.62,.86,1]],speed:[[1,.85,.3],[1,.5,.7]],twisty:[[.62,.46,1],[.3,.85,.9]],ferris:[[1,.7,.3],[.7,.5,1]]};
 
 /* ---------- the path ---------- */
@@ -60,7 +60,7 @@ function build(){if(built)return;buildPath();for(const s of STOPS){s.d=s.f*L;s.g
     if(s.kind!=='geyser'){const p=world(s.d,s.side*(HW-.3),0);wood.push(rotY(G.box([0,.28,0],[5.5,.3,3.6],3),-ang,p));
       for(const [ox,oz] of [[-2.4,-1.5],[2.4,-1.5],[-2.4,1.5],[2.4,1.5]])wood.push(rotY(G.box([ox,-.3,oz],[.35,1.3,.35]),-ang,p));}
     else{const g=world(s.d,s.glat,.06);glow.push(G.disc(g,2.6,32));
-      if(s.id!=='ferris'){const tp=world(s.d,s.side*(HW+15),0),c=TOWER_COL[s.id];const k=s.id;
+      if(s.id!=='ferris'){const tp=world(s.d,s.side*(HW+15),0),c=TOWER_COL[s.id];const k=s.id;s.tp=tp;
         paint[k+'a']=G.merge([G.cyl(tp,2.2,22,18,1.8),G.disc([tp[0],22,tp[2]],4.4,24)]);
         const helix=[];for(let i=0;i<=90;i++){const t=i/90,an=t*TAU*2.6,r=5;helix.push([tp[0]+Math.cos(an)*r,22-t*21.2,tp[2]+Math.sin(an)*r]);}
         paint[k+'s']=G.tube(helix,1,14,false);paint[k+'c']=c;}}}
@@ -79,7 +79,7 @@ function build(){if(built)return;buildPath();for(const s of STOPS){s.d=s.f*L;s.g
   scen=[];const rnd=mulberry(7);for(let d=4;d<L;d+=7){if(STOPS.some(s=>Math.abs(((s.d-d)%L+L*1.5)%L-L/2)<9))continue;for(const side of [-1,1]){const r=rnd();
       const lat=side*(HW+3.4+rnd()*7),p=world(d+rnd()*3,lat,0);if(r<.55)scen.push({k:'palm',p:[p[0],3.6,p[2]],h:7.4+rnd()*1.5});else if(r<.85)scen.push({k:'bush',p:[p[0],1.1,p[2]],h:2.2});
       else{const q=world(d,side*(HW+3),0);scen.push({k:'umb',p:[q[0],2,q[2]],h:3.6});}}}
-  loadPosters();built=true;}
+  buildLandmarks(cx,cz);loadPosters();built=true;}
 let scen=[];
 function mulberry(a){return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
 function loadPosters(){const map=new Image();map.onload=()=>{for(const s of STOPS)s.tex=poster(map,s);posterReady=true;};map.src='assets/parkmap.webp';}
@@ -100,6 +100,113 @@ function poster(map,s){return G.canvasTex(320,430,(x,w)=>{x.lineJoin='round';
   const label=s.name;x.strokeText(label,w/2+(gy?22:0),262);x.fillText(label,w/2+(gy?22:0),262);
   if(s.kind==='geyser'){x.fillStyle='#fff';x.strokeStyle='#3b2a5a';x.lineWidth=4;x.beginPath();x.moveTo(42,276);x.lineTo(42,256);x.lineTo(32,256);x.lineTo(50,236);x.lineTo(68,256);x.lineTo(58,256);x.lineTo(58,276);x.closePath();x.fill();x.stroke();}
   if(s.soon){x.save();x.translate(160,120);x.rotate(-.18);x.fillStyle='#ffd84a';r(-130,-28,260,56,14);x.fill();x.stroke();x.fillStyle='#3b2a5a';x.font='800 30px Fredoka, Nunito, sans-serif';x.fillText('Coming soon!',0,2);x.restore();}});}
+
+/* ---------- the big things around the park (seen from the river and from the top of the Ferris Wheel) ---------- */
+const WH={R:21,Hh:26.8,n:16,gz:3.4,ang:-Math.PI/2,hub:null,base:null,A:null,P:null,Y:[0,1,0]};
+const ROOFS=[[1,.5,.75],[.66,.48,1],[.4,.8,.95],[1,.65,.3]];
+let LM={mats:[],spr:[],targets:{},track:[],pool:null,center:[0,0,0]};
+/* a part built facing +z: turn it to face f and move it to p */
+function orient(part,p,f){const fx=f[0],fz=f[2],v=part.v;for(let i=0;i<v.length;i+=8){const x=v[i],z=v[i+2],nx=v[i+3],nz=v[i+5];
+    v[i]=p[0]+x*fz+z*fx;v[i+1]+=p[1];v[i+2]=p[2]-x*fx+z*fz;v[i+3]=nx*fz+nz*fx;v[i+5]=-nx*fx+nz*fz;}return part;}
+function site(id,lat,dd){const s=STOPS.find(q=>q.id===id),p=world(s.d+(dd||0),s.side*lat,0),q=world(s.d+(dd||0),0,0),f=V.norm([q[0]-p[0],0,q[2]-p[2]]);
+  return {s,p,f,lw:(x,y,z)=>[p[0]+x*f[2]+z*f[0],y,p[2]-x*f[0]+z*f[2]]};}
+function semi(cx,cy,cz,r,seg){const v=[cx,cy,cz,0,0,1,.5,0],ix=[];for(let i=0;i<=seg;i++){const a=i/seg*Math.PI;v.push(cx+Math.cos(a)*r,cy+Math.sin(a)*r,cz,0,0,1,i/seg,1);if(i)ix.push(0,i,i+1);}return {v,ix};}
+function star(z,ro,ri){const v=[0,0,z,0,0,Math.sign(z),.5,.5],ix=[];for(let i=0;i<=10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?ri:ro;v.push(Math.cos(a)*r,Math.sin(a)*r,z,0,0,Math.sign(z),0,0);if(i)ix.push(0,i,i+1);}return {v,ix};}
+function ring(r,z,n){const pts=[];for(let i=0;i<=n;i++){const a=i/n*TAU;pts.push([Math.cos(a)*r,Math.sin(a)*r,z]);}return pts;}
+function buildLandmarks(cx,cz){const MAT={};
+  const m=(k,mode,A,B)=>{MAT[k]={mode,A,B,parts:[]};};const put=(k,part)=>MAT[k].parts.push(part);
+  m('pink',5,[1,.72,.85]);m('pinkL',5,[1,.88,.94]);m('white',5,[1,.97,.95]);m('blue',5,[.45,.62,1]);m('purple',5,[.66,.48,1]);m('yellow',5,[1,.85,.3]);m('dark',5,[.24,.15,.36]);
+  m('wood',3,[.78,.55,.33],[.55,.36,.2]);m('straw',2,[1,.86,.5],[.9,.72,.4]);m('rock',4,[.55,.5,.62],[.8,.76,.84]);m('sand',2,[.98,.9,.72],[.92,.82,.62]);m('water',0,[.18,.62,.92],[.48,.86,1]);
+  m('tornado',8,[1,.84,.28],[.68,.45,1]);m('awnP',8,[1,.5,.75],[1,1,1]);m('awnB',8,[.45,.75,1],[1,1,1]);m('coaster',8,[.68,.45,1],[1,.55,.8]);m('ramp',8,[1,.45,.7],[1,.85,.3]);m('leg',5,[.93,.88,1]);
+  const RB=[[1,.33,.33],[1,.6,.22],[1,.88,.3],[.38,.84,.42],[.33,.62,1],[.66,.45,1]];RB.forEach((c,i)=>m('rb'+i,5,c));
+  const T_=LM.targets,spr=LM.spr;
+  // the castle (Characters), with a rainbow in front
+  {const S=site('castle',HW+17),o=(k,part)=>put(k,orient(part,S.p,S.f));
+    o('pink',G.box([0,4,0],[12,8,7]));o('pinkL',G.box([0,8.4,0],[12.8,.8,7.8]));o('dark',G.box([0,1.9,3.56],[3,3.8,.15]));
+    for(const sx of [-1,1])for(const sz of [-1,1]){o('pinkL',G.cyl([sx*6.2,0,sz*3.6],1.7,11,14));o('blue',G.cyl([sx*6.2,11,sz*3.6],2.3,4.6,14,0));}
+    o('pinkL',G.cyl([0,0,-1],2.5,15,16));o('purple',G.cyl([0,15,-1],3.2,6,16,0));
+    RB.forEach((c,i)=>{const r=6.2-i*.6,pts=[];for(let k=0;k<=24;k++){const a=k/24*Math.PI;pts.push([Math.cos(a)*r,Math.sin(a)*r,9]);}o('rb'+i,G.tube(pts,.3,8));});
+    T_.castle={p:S.lw(0,8,0),r:9};}
+  // My Cabana
+  {const S=site('cabana',HW+13),o=(k,part)=>put(k,orient(part,S.p,S.f));
+    o('sand',G.disc([0,.36,0],9,28));o('wood',G.box([0,2.2,0],[6,4.4,5],2));o('straw',G.cyl([0,4.4,0],4.6,3.4,18,.2));o('dark',G.box([0,1.6,2.56],[1.8,3.2,.1]));
+    o('pink',G.box([-3.8,.42,4.4],[1.8,.06,3.4]));o('blue',G.box([3.8,.42,4.4],[1.8,.06,3.4]));
+    spr.push({k:'umb',p:S.lw(-6,2,1.5),h:3.6},{k:'umb',p:S.lw(6,2,1.5),h:3.6});T_.cabana={p:S.lw(0,3.5,0),r:6};}
+  // the Heart Shop
+  {const S=site('candy',HW+14),o=(k,part)=>put(k,orient(part,S.p,S.f));
+    o('pink',G.box([0,3,0],[9,6,6]));o('white',G.box([0,6.3,0],[9.6,.6,6.6]));o('dark',G.box([0,1.7,3.06],[2.4,3.4,.1]));o('white',G.box([-3,3.3,3.06],[2,1.6,.1]));o('white',G.box([3,3.3,3.06],[2,1.6,.1]));
+    o('awnP',G.grid(12,1,(u,v)=>[(u-.5)*9.4,5.3-v*1.3,3.1+v*2.2,0,.86,.5,u,v]));spr.push({k:'heart',p:S.lw(0,9.6,0),h:4.6});T_.heartshop={p:S.lw(0,5.5,0),r:7};}
+  // snack stands
+  for(const [id,aw,food] of [['snack1','awnB','icecream'],['snack2','awnP','pizza']]){const S=site(id,HW+10),o=(k,part)=>put(k,orient(part,S.p,S.f));
+    o('white',G.box([0,1.6,0],[5,3.2,3.6]));o(aw,G.grid(8,1,(u,v)=>[(u-.5)*5.6,3.4-v*.9,1.8+v*1.8,0,.86,.5,u,v]));spr.push({k:food,p:S.lw(0,5.8,0),h:4.6});}
+  // the Water Coaster: a looping track on stilts
+  {const S=site('coaster',HW+24),o=(k,part)=>put(k,orient(part,S.p,S.f)),pts=[];
+    for(let k=0;k<=120;k++){const a=k/120*TAU;pts.push([16*Math.cos(a),4+7*Math.pow(Math.sin(1.5*a),2),8.5*Math.sin(a)]);}
+    o('coaster',G.tube(pts,.9,12));for(let k=0;k<120;k+=8){const q=pts[k];o('white',G.cyl([q[0],0,q[2]],.25,q[1]-.6,6));}o('water',G.disc([0,.42,0],7,24));
+    LM.track=pts.map(q=>{const w=S.lw(q[0],q[1],q[2]);return w;});T_.coaster={p:S.lw(0,7,0),r:13};}
+  // the Tornado Funnel: a giant striped bowl
+  {const S=site('tornado',HW+31,7),o=(k,part)=>put(k,orient(part,S.p,S.f));o('white',G.cyl([0,0,0],2.2,7.5,14));
+    o('tornado',G.grid(32,10,(u,v)=>{const a=u*TAU,r=2.2+13.5*Math.pow(v,1.5),y=7+11*v,dr=13.5*1.5*Math.sqrt(v)/11,n=V.norm([Math.cos(a),-dr,Math.sin(a)]);return [r*Math.cos(a),y,r*Math.sin(a),...n,u,v*4];}));
+    o('white',G.tube(ring(15.7,0,40).map(q=>[q[0],18,q[1]]),.45,8));T_.tornado={p:S.lw(0,13,0),r:15};}
+  // the Super Slide: the drop capsule on top of its tower
+  {const s=STOPS.find(q=>q.id==='twisty'),tp=s.tp;put('purple',G.cyl([tp[0],22,tp[2]],2.3,3.2,16));put('pinkL',G.cyl([tp[0],25.2,tp[2]],2.9,2.6,16,0));T_.superslide={p:[tp[0],16,tp[2]],r:10};}
+  // the Trick Ramp: a rainbow ramp down from its tower
+  {const s=STOPS.find(q=>q.id==='speed'),tp=s.tp,q=world(s.d,0,0),f=V.norm([q[0]-tp[0],0,q[2]-tp[2]]),o=(k,part)=>put(k,orient(part,[tp[0],0,tp[2]],f));
+    o('ramp',G.grid(6,30,(u,v)=>{const y=21.5*Math.pow(1-v,1.3)+1.5*Math.pow(Math.max(0,(v-.82)/.18),2);return [(u-.5)*6,y+.3,-2.5-v*28,0,.8,-.6,u,v*20];}));o('water',G.disc([0,.42,-37],7,24));}
+  // Adventure Cave: a rocky hill with a waterfall
+  {const S=site('cave',HW+19),o=(k,part)=>put(k,orient(part,S.p,S.f));
+    o('rock',G.grid(28,10,(u,v)=>{const a=u*TAU,e=v*Math.PI/2,n=1+.12*Math.sin(a*5+1)+.08*Math.sin(a*9)*(1-v);return [Math.cos(a)*Math.cos(e)*12*n,Math.sin(e)*10,Math.sin(a)*Math.cos(e)*9*n,...V.norm([Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e)]),u*3,v];}));
+    o('dark',semi(3.4,0,10.7,3.2,16));
+    o('water',G.grid(1,12,(u,v)=>[-4.2+(u-.5)*3.4,lerp(8.2,.5,v),4.6+6.4*Math.pow(v,1.6),0,.3,1,v*3,u]));o('water',G.disc([-4.2,.42,11.6],3.8,20));
+    spr.push({k:'crystal',p:S.lw(6.4,1.4,10.6),h:2.8},{k:'crystal',p:S.lw(.4,1.1,11.2),h:2});T_.waterfall={p:S.lw(-4.2,4.5,8.5),r:6};}
+  // Splash Dash beach: the wave pool
+  {const S=site('wave',HW+24),o=(k,part)=>put(k,orient(part,S.p,S.f));o('sand',G.disc([0,.36,0],19,40));o('water',G.disc([0,.44,-1],15,40));
+    for(let k=0;k<7;k++){const a=Math.PI*.15+k*Math.PI*.7/6;spr.push({k:'umb',p:S.lw(Math.cos(a)*17.5,2,Math.sin(a)*17.5),h:3.6});}LM.pool=S.lw(0,.44,-1);LM.beach=S;}
+  // the Ferris Wheel
+  {const S=site('ferris',HW+26),p0=S.p,A=V.norm([cx-p0[0],0,cz-p0[2]]),P=[A[2],0,-A[0]];Object.assign(WH,{base:p0,A,P,hub:[p0[0],WH.Hh,p0[2]]});
+    const wl=(x,y,z)=>[p0[0]+P[0]*x+A[0]*z,y,p0[2]+P[2]*x+A[2]*z],o=(k,part)=>put(k,orient(part,p0,A));
+    for(const zz of [-1,1])for(const px of [-1,1]){put('leg',G.tube([wl(px*13,0,zz*8),wl(0,WH.Hh,zz*2.8)],.7,10));}
+    {const f=(WH.Hh-11.5)/WH.Hh;for(const zz of [-1,1])put('leg',G.tube([wl(-13*f,11.5,zz*(2.8+5.2*f)),wl(13*f,11.5,zz*(2.8+5.2*f))],.4,8));}
+    o('water',G.disc([0,.42,0],13,36));o('wood',G.box([0,1.2,0],[8,2.4,7],2));o('wood',G.box([0,.6,4.4],[3,1.2,1.8],1));
+    const R=WH.R,rim=[],spoke=[];for(const zz of [-1.8,1.8]){rim.push(G.tube(ring(R,zz,72),.38,8),G.tube(ring(R*.5,zz,40),.22,6));
+      for(let i=0;i<WH.n;i++){const a=i/WH.n*TAU;spoke.push(G.tube([[0,0,zz*.5],[Math.cos(a)*R,Math.sin(a)*R,zz]],.16,6));}}
+    for(let i=0;i<WH.n;i++){const a=i/WH.n*TAU;rim.push(G.tube([[Math.cos(a)*R,Math.sin(a)*R,-1.8],[Math.cos(a)*R,Math.sin(a)*R,WH.gz+.2]],.22,6));}
+    spoke.push(G.tube([[0,0,-2.6],[0,0,2.6]],1.5,16));
+    LM.wRim=G.mesh(...Object.values(G.merge(rim)));LM.wSpoke=G.mesh(...Object.values(G.merge(spoke)));LM.wStar=G.mesh(...Object.values(G.merge([star(2.75,4.6,2),star(-2.75,4.6,2)])));
+    LM.gCup=G.mesh(...Object.values(G.merge([G.cyl([0,-3.1,0],1.5,1.7,16),G.disc([0,-3.1,0],1.5,16)])));
+    LM.gRoof=G.mesh(...Object.values(G.merge([G.cyl([0,-1.45,0],1.85,1.05,16,.18),G.cyl([0,-.45,0],.12,.45,6)])));
+    T_.ferris={p:WH.hub.slice(),r:22};}
+  LM.center=[cx,0,cz];
+  LM.mats=Object.values(MAT).filter(q=>q.parts.length).map(q=>({mesh:G.mesh(...Object.values(G.merge(q.parts))),mode:q.mode,A:q.A,B:q.B}));
+  // pictures for the landmarks
+  const I=n=>MW.IMG[n]&&MW.IMG[n].width?MW.IMG[n]:null;if(I('heart'))T.heart=G.texFrom(I('heart'));
+  T.icecream=G.canvasTex(128,192,(x)=>{x.lineJoin='round';x.strokeStyle='#3b2a5a';x.lineWidth=6;x.fillStyle='#e8a957';x.beginPath();x.moveTo(34,92);x.lineTo(94,92);x.lineTo(64,186);x.closePath();x.fill();x.stroke();
+    for(const [c,y] of [['#ffd6e8',84],['#fff4c9',56],['#c9f0ff',30]]){x.fillStyle=c;x.beginPath();x.arc(64,y,30,0,TAU);x.fill();x.stroke();}x.fillStyle='#ff4f7a';x.beginPath();x.arc(64,4+8,9,0,TAU);x.fill();x.stroke();});
+  T.pizza=G.canvasTex(160,160,(x)=>{x.lineJoin='round';x.strokeStyle='#3b2a5a';x.lineWidth=6;x.fillStyle='#e0a64a';x.beginPath();x.moveTo(14,24);x.lineTo(146,24);x.lineTo(80,154);x.closePath();x.fill();x.stroke();
+    x.fillStyle='#ffcf5a';x.beginPath();x.moveTo(26,38);x.lineTo(134,38);x.lineTo(80,140);x.closePath();x.fill();x.fillStyle='#d9483b';for(const [a,b] of [[60,56],[96,58],[80,92],[72,72]]){x.beginPath();x.arc(a,b,9,0,TAU);x.fill();}});
+  T.crystal=G.canvasTex(96,128,(x)=>{x.lineJoin='round';x.strokeStyle='#3b2a5a';x.lineWidth=5;for(const [cx2,h,c] of [[30,80,'#b38cff'],[64,120,'#d6b8ff'],[78,70,'#9f7bff']]){x.fillStyle=c;x.beginPath();x.moveTo(cx2-14,126);x.lineTo(cx2-14,126-h*.7);x.lineTo(cx2,126-h);x.lineTo(cx2+14,126-h*.7);x.lineTo(cx2+14,126);x.closePath();x.fill();x.stroke();}});
+  T.bulb=T.spark;}
+/* the wheel turns: where gondola i hangs, and any point on the turning wheel */
+function gpos(i,ang){const a=(ang??WH.ang)+i/WH.n*TAU;return [WH.hub[0]+WH.P[0]*Math.cos(a)*WH.R+WH.A[0]*WH.gz,WH.hub[1]+Math.sin(a)*WH.R,WH.hub[2]+WH.P[2]*Math.cos(a)*WH.R+WH.A[2]*WH.gz];}
+function whPt(x,y,z){const c=Math.cos(WH.ang),s=Math.sin(WH.ang),X=x*c-y*s,Y=x*s+y*c;return [WH.hub[0]+WH.P[0]*X+WH.A[0]*z,WH.hub[1]+Y,WH.hub[2]+WH.P[2]*X+WH.A[2]*z];}
+function trackPt(u){const n=LM.track.length-1,f=((u%1)+1)%1*n,i=Math.floor(f),k=f-i;return V.lerp(LM.track[i],LM.track[Math.min(n,i+1)],k);}
+/* draw the whole park from any camera; returns the list of pictures so the caller can add its own and draw them */
+function drawWorld(o,opt){opt=opt||{};G.begin(o);
+  G.surf(M.ground,1,[.42,.78,.42],[.56,.86,.48]);
+  G.surf(M.water,0,[.18,.62,.92],[.48,.86,1],{always:!opt.depthWater});
+  G.surf(M.sand,2,[.98,.9,.72],[.92,.82,.62]);G.surf(M.wall,4,[.62,.58,.66],[.78,.74,.8]);G.surf(M.wood,3,[.78,.55,.33],[.55,.36,.2]);
+  for(const tw of M.towers){G.surf(tw.body,5,[1,.96,.9]);G.surf(tw.slide,6,tw.c[0],tw.c[1]);}
+  for(const q of LM.mats)G.surf(q.mesh,q.mode,q.A,q.B);
+  if(LM.wRim){const md=G.xform(WH.hub,[WH.P,WH.Y,WH.A],WH.ang);G.surf(LM.wRim,5,[.66,.44,1],null,{model:md});G.surf(LM.wSpoke,5,[1,.97,1],null,{model:md});G.surf(LM.wStar,5,[1,.85,.25],null,{model:md});
+    for(let i=0;i<WH.n;i++){if(i===opt.skipGondola)continue;const md2=G.xform(gpos(i),[WH.P,WH.Y,WH.A],0);G.surf(LM.gCup,5,[1,.84,.3],null,{model:md2});G.surf(LM.gRoof,5,ROOFS[i%4],null,{model:md2});}}
+  G.surf(M.glow,7,[.6,.9,1],null,{blend:true});
+  const list=[];const add=(tx,p,h,o2)=>{if(tx)list.push(Object.assign({tx,p,h},o2||{}));};
+  for(const s of scen)add(T[s.k],s.p,s.h);
+  for(const s of LM.spr)add(T[s.k],s.p,s.h);
+  if(posterReady)for(const s of STOPS){const p=world(s.d,s.side*(HW+4.8),0);add(s.tex,[p[0],3.1,p[2]],6.2);}
+  if(LM.wRim){const tw=t*3;for(let k=0;k<32;k++){const a=k/32*TAU;for(const zz of [-1.8,1.8])add(T.spark,whPt(Math.cos(a)*WH.R,Math.sin(a)*WH.R,zz*1.05),.9,{tn:(k+(zz>0?1:0))%3===0?[1,.6,.85]:(k%3===1?[1,.95,.5]:[.7,.9,1]),a:.75+.25*Math.sin(tw+k)});}}
+  if(LM.track.length&&T.tube)for(const u of [0,.5]){const q=trackPt(t*.045+u);add(T.tube,[q[0],q[1]+1.3,q[2]],2);}
+  return list;}
 
 /* ---------- state ---------- */
 let phase='idle',t=0,d=0,lat=0,latT=0,y=0,speed=4.3,boostT=0,coolT=0,lap=1,near=null,act=null,actT=0,ptr=null,keyDir=0,spr=[],prizes=[],ents=[],cam=[0,10,0],look=[0,0,10],coinsHere=0,btn=null,lastTipT=0;
@@ -141,7 +248,7 @@ function go(stop){const s=stop||near;if(!s||phase!=='float')return;
   act=s;actT=0;phase=s.kind==='geyser'?'lift':'dock';setBtn(null);if(phase==='lift'){MW.sfx.whoosh();MW.sfx.splash();}else MW.sfx.candy();}
 
 /* ---------- update ---------- */
-function update(dt){if(!built)return;t+=dt;coolT=Math.max(0,coolT-dt);if(coolT<=0)MW.magicCool(false);
+function update(dt){if(!built)return;t+=dt;WH.ang+=dt*TAU/40;coolT=Math.max(0,coolT-dt);if(coolT<=0)MW.magicCool(false);
   for(const q of spr){q.life-=dt;q.vel[1]-=(q.g??7)*dt;q.p=V.add(q.p,V.mul(q.vel,dt));}spr=spr.filter(q=>q.life>0);
   // geyser spray, always
   for(const s of STOPS)if(s.kind==='geyser'&&Math.abs(((s.d-d)%L+L*1.5)%L-L/2)<70&&Math.random()<dt*14){const g=world(s.d,s.glat,0);spr.push({p:[g[0]+(Math.random()-.5),.3,g[2]+(Math.random()-.5)],vel:[(Math.random()-.5)*1.2,6+Math.random()*4+(Math.sin(t*1.3+s.d)>.7?6:0),(Math.random()-.5)*1.2],life:1.6,max:1.6,col:[.75,.92,1],h:.9});}
@@ -175,15 +282,8 @@ function camUpdate(dt){const a=at(d),p=world(d,lat*.55,0);let ct,lk;
   const k=1-Math.exp(-dt*(phase==='lift'?4:3.5));cam=V.lerp(cam,ct,k);look=V.lerp(look,lk,k);}
 
 /* ---------- drawing ---------- */
-function render(){if(!built||!G.ok)return;G.begin({cam,look,up:[0,1,0],t,fogN:55,fogF:210,fog:[.85,.94,1],skyTop:[.36,.62,.98]});
-  G.surf(M.ground,1,[.42,.78,.42],[.56,.86,.48]);
-  G.surf(M.water,0,[.18,.62,.92],[.48,.86,1],{always:true});
-  G.surf(M.sand,2,[.98,.9,.72],[.92,.82,.62]);G.surf(M.wall,4,[.62,.58,.66],[.78,.74,.8]);G.surf(M.wood,3,[.78,.55,.33],[.55,.36,.2]);
-  for(const tw of M.towers){G.surf(tw.body,5,[1,.96,.9]);G.surf(tw.slide,6,tw.c[0],tw.c[1]);}
-  G.surf(M.glow,7,[.6,.9,1],null,{blend:true});
-  const list=[];const add=(tx,p,h,o)=>{if(tx)list.push(Object.assign({tx,p,h},o||{}));};
-  for(const s of scen)add(T[s.k],s.p,s.h);
-  if(posterReady)for(const s of STOPS){const p=world(s.d,s.side*(HW+4.8),0);add(s.tex,[p[0],3.1,p[2]],6.2);}
+function render(){if(!built||!G.ok)return;const list=drawWorld({cam,look,up:[0,1,0],t,fogN:55,fogF:210,fog:[.85,.94,1],skyTop:[.36,.62,.98]});
+  const add=(tx,p,h,o)=>{if(tx)list.push(Object.assign({tx,p,h},o||{}));};
   for(const q of prizes)if(!q.got){const p=world(q.d,q.lat,.75+Math.sin(t*3+q.d)*.12);add(q.k==='coin'?T.coin:q.k==='candy'?T.candy:T.gift,p,q.k==='coin'?.9:1.3,{rot:Math.sin(t*2+q.d)*.2});}
   for(const e of ents){const bob=Math.sin(t*2+e.ph)*.08,p=world(e.d,e.lat,0);if(e.k==='tube'){add(T.tube,[p[0],.55+bob,p[2]],1.3);continue;}
     if(e.tube)add(T.tube,[p[0],.55+bob,p[2]],1.35);add(e.tx,[p[0],(e.tube?1.35:1.05)+bob,p[2]],e.tube?1.9:2.2);}
@@ -205,6 +305,7 @@ function overlay(){const c=MW.ctx,W=innerWidth,H=innerHeight;c.clearRect(0,0,W,H
   MW.drawParts();}
 
 window.River={enter,update,render,down,move,up,key,keyUp,special,hide,go,STOPS,
+  world:{build:()=>{if(!G.init())return false;build();return true;},draw:drawWorld,WH,LM,T,STOPS,at,world:(d,l,y)=>world(d,l,y),wrap:x=>wrap(x),gpos,whPt,trackPt,get L(){return L;},set t(v){t=v;},get t(){return t;}},
   stopName:id=>{const s=STOPS.find(q=>q.id===id);return s?s.name:'';},
   _state(){return {phase,d:+d.toFixed(1),L,lat:+lat.toFixed(2),near:near&&near.id,lap,btn:!!(btn&&!btn.hidden)};},
   _goto(id){const s=STOPS.find(q=>q.id===id);if(s){d=wrap(s.d-6);lat=latT=0;}}};

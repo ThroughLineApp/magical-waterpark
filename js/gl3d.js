@@ -29,6 +29,7 @@ void main(){vec3 n=normalize(vN);vec3 c;float lit=1.;
  else if(uMode<5.5){/* plain paint */c=uA;}
  else if(uMode<6.5){/* slide tube from the inside: stripes around and lights along */float k=fract(vU.x*6.),s=fract(vU.y*.35);
   c=mix(uA,uB,step(.5,k));c=mix(c,vec3(1.),smoothstep(.9,1.,s)*.6);c*=.85+.15*sin(vU.y*1.7-uT*8.);}
+ else if(uMode>8.5){/* a waterfall curtain: see-through water pouring down */float f=sin(vU.y*22.-uT*14.+sin(vU.x*31.)*2.)*.5+.5,g=sin(vU.x*57.+vU.y*3.)*.5+.5;c=mix(uA,uB,f*.55+g*.25);c=mix(c,vec3(1.),smoothstep(.82,1.,vU.y)*.7+f*g*.2);gl_FragColor=vec4(c,.74);return;}
  else if(uMode>7.5){/* painted stripes (awnings, funnels, the coaster track) */c=mix(uA,uB,step(.5,fract(vU.x*6.)));}
  else{/* glow (geyser ring) */float r=length(vU-.5)*2.;float a=smoothstep(1.,.62,r)*smoothstep(.15,.5,r)+smoothstep(.35,0.,r)*.5;c=mix(uA,vec3(1.),.35+.3*sin(uT*6.-r*8.));lit=0.;
   gl_FragColor=vec4(c,min(1.,a*(.85+.15*sin(uT*5.))));return;}

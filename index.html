@@ -187,7 +187,7 @@ body.riding #magic{display:block}
 .prow>span{text-align:left;flex:1;min-width:0}.prow small{display:block;font:800 .72em/1.2 Nunito,sans-serif;color:#7a6d96;margin-top:.15em}.prow.pressed{transform:scale(.97)}
 .rvgo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:.55em;max-width:92vw;
   padding:.55em 1.3em .55em .6em;border:4px solid var(--ink);border-radius:999px;background:#ff6fb5;color:#fff;font:800 clamp(1.05em,2.6vw,1.45em)/1.1 Fredoka,sans-serif;box-shadow:0 6px 0 var(--ink);animation:rvpop .9s ease-in-out infinite alternate;cursor:pointer}
-.rvgo[hidden],.rvmap[hidden]{display:none}.rvmap{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:8;display:flex;align-items:center;gap:.3em}.rvgo i{flex:none;width:2em;height:2em;border-radius:50%;background:#fff;border:3px solid var(--ink);display:grid;place-items:center;font-style:normal;color:var(--ink)}
+.rvgo[hidden],.rvmap[hidden],.tiltb[hidden],.rvspd[hidden]{display:none}.rvspd{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);z-index:8;display:flex;align-items:center;gap:.35em}.rvspd i{font:900 1em/1 Fredoka,sans-serif;letter-spacing:-.15em;color:#ff4f9a;font-style:normal;min-width:1.6em}.rvspd[data-spd='0'] i{color:#5bc0eb}.tiltb{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:8;display:flex;align-items:center;gap:.35em}.tiltb.on{background:#c8f7d4}.rvmap{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:8;display:flex;align-items:center;gap:.3em}.rvgo i{flex:none;width:2em;height:2em;border-radius:50%;background:#fff;border:3px solid var(--ink);display:grid;place-items:center;font-style:normal;color:var(--ink)}
 .rvgo i::after{content:'';border-style:solid;border-width:.42em 0 .42em .7em;border-color:transparent transparent transparent var(--ink);margin-left:.15em}
 .rvgo i.up::after{border-width:0 .42em .7em .42em;border-color:transparent transparent var(--ink) transparent;margin:0 0 .15em}
 .rvgo i.snack{background:#ffd84a}.rvgo.soon{background:#b9b3d6}
@@ -201,7 +201,20 @@ body.riding #magic{display:block}
 .arpics figure.new{border-color:#ff6fb5;box-shadow:0 0 0 3px #ffd6ef}.arpics img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}
 .arpics span{width:100%;aspect-ratio:4/3;display:grid;place-items:center;background:#e9e4f7;border-radius:6px;font:800 22px Fredoka,sans-serif;color:#9a8fc0}.arpics figcaption{font:700 11px/1.2 Fredoka,sans-serif;color:var(--ink);padding:2px 0 3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .snb{background:#ffd84a!important;border-color:var(--ink)!important;color:var(--ink);font:800 .95em Fredoka,sans-serif;padding:.2em .6em!important}.snb[hidden]{display:none}
-.snlist{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em;margin:.5em 0}
+.snlist{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em;margin:.5em 0}.snlist[hidden],.snbuild[hidden],.snmake[hidden]{display:none}
+.sncard{position:relative;overflow:hidden;padding-top:2.2em}.snawn{position:absolute;left:0;right:0;top:0;height:1.5em;background:repeating-linear-gradient(90deg,#ff6fb5 0 34px,#fff 34px 68px);border-bottom:3px solid var(--ink)}
+.snawn::after{content:'';position:absolute;left:0;right:0;bottom:-12px;height:12px;background:radial-gradient(circle at 17px 0,#ff6fb5 11px,transparent 12px) 0 0/68px 12px repeat-x,radial-gradient(circle at 51px 0,#fff 11px,transparent 12px) 0 0/68px 12px repeat-x}
+.snhead{display:flex;align-items:center;gap:.6em;justify-content:center}.snhead img{height:clamp(56px,12vmin,110px);width:auto;flex:none}.snhead h2{margin:.1em 0}.snhead .sub{margin:.1em 0}
+.snmake{display:flex;align-items:center;gap:.4em;margin:.5em auto 0;font-size:1.1em}
+.snbuild{display:flex;gap:.8em;align-items:stretch;margin:.5em 0}.icprev{flex:0 0 38%;min-height:220px;display:grid;place-items:end center;background:radial-gradient(circle at 50% 60%,#fff6fb,#ffe3f4);border:3px solid var(--ink);border-radius:18px;padding:.4em}
+.icprev svg{width:100%;max-height:min(42vh,340px)}.icprev svg.plop{animation:icplop .35s ease-out}@keyframes icplop{0%{transform:translateY(-8px) scale(1.03)}100%{transform:none}}
+.icside{flex:1;display:flex;flex-direction:column;gap:.4em;min-width:0}.ictabs{display:flex;gap:.3em}.ictabs button{flex:1;font:800 .95em Fredoka,sans-serif;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);min-height:44px;cursor:pointer}
+.ictabs button[aria-pressed=true]{background:#ffd84a}.icopts{display:flex;flex-wrap:wrap;gap:.35em;align-content:flex-start;max-height:min(34vh,260px);overflow:auto}
+.icc{display:flex;align-items:center;gap:.3em;font:700 .95em Fredoka,sans-serif;border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);min-height:42px;padding:.2em .8em .2em .4em;cursor:pointer}
+.icc i{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);flex:none}.icc[aria-pressed=true]{background:#ffe3f4;box-shadow:0 0 0 3px #ff6fb5}.icnote{width:100%;margin:0 0 .2em;font:700 .9em Fredoka,sans-serif;color:var(--ink)}
+.icbtns{display:flex;gap:.4em;justify-content:flex-end;margin-top:auto}.icbtns .btn{font-size:1em}#icEat[disabled]{opacity:.55}
+@media (max-width:600px){.snbuild{flex-direction:column}.icprev{flex:none;min-height:0;height:30vh}.icprev svg{height:100%;width:auto}}
+@media (max-height:520px){.icprev{min-height:0}.icprev svg{max-height:60vh}.icopts{max-height:38vh}.snhead img{height:48px}.sncard{padding-top:1.7em}.snawn{height:1.1em}}
 .snk{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:.5em .3em;font:800 1em/1.1 Fredoka,sans-serif;color:var(--ink);cursor:pointer}
 .snk svg{width:clamp(56px,8vw,92px);height:clamp(56px,8vw,92px)}.snk small{display:inline-block;background:#ffd84a;border:2px solid var(--ink);border-radius:999px;padding:.05em .6em;font:800 .95em Fredoka,sans-serif}
 .snk.cant{opacity:.6}.snk.cant small{background:#e4dff2}
@@ -387,10 +400,13 @@ body.riding #magic{display:block}
   <div class="btns"><button class="btn pk" id="arGo">Let's go!</button><button class="btn alt" id="arMap">Park map</button></div>
 </div></div>
 
-<div class="scr dim mapbg" id="snacks"><div class="card wide">
-  <h2 id="snT">Snack Shack</h2>
-  <p class="sub">Every snack gives you <b>double coins</b> on your next ride!</p>
+<div class="scr dim mapbg" id="snacks"><div class="card wide sncard">
+  <div class="snawn" aria-hidden="true"></div>
+  <div class="snhead"><img id="snKeeper" alt=""><div><h2 id="snT">Snack Shack</h2><p class="sub" id="snSay">Every snack gives you <b>double coins</b> on your next ride!</p></div></div>
+  <button class="btn pk snmake" id="snMake" type="button"><svg viewBox="0 0 64 64" width="40" height="40"><path d="M22 30L32 60L42 30Z" fill="#f2c46b" stroke="#3b2a5a" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="24" r="11" fill="#ff9fd0" stroke="#3b2a5a" stroke-width="3"/><circle cx="32" cy="10" r="9" fill="#9ff0c8" stroke="#3b2a5a" stroke-width="3"/><circle cx="33" cy="1.5" r="3.5" fill="#e8344e"/></svg>Make your own ice cream!</button>
   <div class="snlist" id="snList"></div>
+  <div class="snbuild" id="snBuild" hidden><div class="icprev" id="icPrev"></div><div class="icside"><div class="ictabs"><button type="button" data-ict="base">1. Cone</button><button type="button" data-ict="scoops">2. Scoops</button><button type="button" data-ict="tops">3. Toppings</button></div>
+    <div class="icopts canscroll" id="icOpts"></div><div class="icbtns"><button class="btn alt" type="button" id="icUndo">Start over</button><button class="btn pk" type="button" id="icEat">Eat it!</button></div></div></div>
   <p class="snmsg" id="snMsg"></p>
   <div class="snbook"><b>Snack book</b><div id="snBook"></div></div>
   <div class="btns"><button class="btn alt" id="snBack">Back to the river</button></div>
@@ -446,7 +462,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[M
 const easeIn=(a,b,t)=>a+(b-a)*t*t,easeInOut=(a,b,t)=>a+(b-a)*(-Math.cos(t*Math.PI)/2+.5);
 const OL='#3b2a5a';
 /* version info: release.py keeps this in step with version.json and sw.js */
-const APP_BUILD=15,APP_NOTES=["New! The Ferris Wheel: ride up high with a friend and take pictures of the park", "Find 5 things each ride. Every picture goes in your photo album", "Surprises at the top of the wheel!", "The park has new places to see: a castle, the cabana, the Heart Shop, a coaster, a giant funnel and a cave waterfall"];
+const APP_BUILD=16,APP_NOTES=["New! Go inside your cabana and decorate your own room. Hang your Ferris Wheel pictures on the wall", "New! Make your own ice cream at the Snack Shack, plus more snacks", "Super Slide: you lie down and zoom like a superhero, and you can tilt the tablet to steer", "Lazy River: pick slow, medium or fast, ride the rapids and float through a waterfall", "Happier sounds and a better duck in Splash Dash"];
 {const E=CanvasRenderingContext2D.prototype.ellipse;CanvasRenderingContext2D.prototype.ellipse=function(x,y,rx,ry,r,a0,a1,ccw){return E.call(this,x,y,Math.max(0,rx),Math.max(0,ry),r,a0,a1,ccw);};}
 
 /* ---------- art ---------- */
@@ -474,8 +490,8 @@ const save={wallet:0,bonus:0,done:{},outfit:0,pup:'Bob',trail:'none',toss:'candy
 try{const s=JSON.parse(localStorage.getItem('mw2_save')||'{}');if(s&&typeof s==='object'){save.wallet=Math.max(0,Math.floor(+s.wallet||0));save.bonus=clamp(Math.floor(+s.bonus||0),0,10);
   if(Number.isInteger(s.outfit)&&s.outfit>=0&&s.outfit<OUTFITS.length)save.outfit=s.outfit;if(typeof s.pup==='string'&&s.pup.trim())save.pup=s.pup.trim().slice(0,12);if(typeof s.trail==='string')save.trail=s.trail.slice(0,20);
   if(s.rides&&typeof s.rides==='object')for(const r of RIDE_IDS){const m=s.rides[r];if(r!=='coaster'&&m&&typeof m==='object'){save.rides[r]={};for(const k in m){const n=+k;if(n>=1&&n<=MAXL)save.rides[r][n]=clamp(Math.floor(+m[k]||0),0,3);}}}
-  if(s.home&&typeof s.home==='object')save.home=s.home;if(s.seen&&typeof s.seen==='object')for(const k of ['coaster','chill','runner','trick','cabana','cave','funnel','river','drop','wheel'])if(s.seen[k])save.seen[k]=1;
-  if(typeof s.char==='string'&&CHARS[s.char])save.char=s.char;if(s.names&&typeof s.names==='object')for(const k in CHARS)if(typeof s.names[k]==='string'&&s.names[k].trim())save.names[k]=s.names[k].trim().slice(0,12);save.best=Math.max(0,Math.floor(+s.best||0));save.trickBest=Math.max(0,Math.floor(+s.trickBest||0));save.dropRides=Math.max(0,Math.floor(+s.dropRides||0));save.dropBest=Math.max(0,Math.floor(+s.dropBest||0));save.wheelRides=Math.max(0,Math.floor(+s.wheelRides||0));save.wheelBest=Math.max(0,Math.floor(+s.wheelBest||0));if(s.snacks&&typeof s.snacks==='object')for(const k of ['icecream','cotton','popsicle','pizza','pretzel','slushie'])if(s.snacks[k])save.snacks[k]=Math.max(0,Math.floor(+s.snacks[k]||0));save.snackPower=!!s.snackPower;save.funnelBest=Math.max(0,Math.floor(+s.funnelBest||0));if(s.caves&&typeof s.caves==='object')for(let k=1;k<=5;k++){const q=s.caves[k];if(q&&typeof q==='object')save.caves[k]={done:q.done?1:0,stars:Math.max(0,Math.min(3,Math.floor(+q.stars||0)))};}
+  if(s.home&&typeof s.home==='object')save.home=s.home;if(s.homeIn&&typeof s.homeIn==='object')save.homeIn=s.homeIn;if(s.seen&&typeof s.seen==='object')for(const k of ['coaster','chill','runner','trick','cabana','cave','funnel','river','drop','wheel'])if(s.seen[k])save.seen[k]=1;
+  if(typeof s.char==='string'&&CHARS[s.char])save.char=s.char;if(s.names&&typeof s.names==='object')for(const k in CHARS)if(typeof s.names[k]==='string'&&s.names[k].trim())save.names[k]=s.names[k].trim().slice(0,12);save.best=Math.max(0,Math.floor(+s.best||0));save.trickBest=Math.max(0,Math.floor(+s.trickBest||0));save.dropRides=Math.max(0,Math.floor(+s.dropRides||0));save.dropBest=Math.max(0,Math.floor(+s.dropBest||0));save.wheelRides=Math.max(0,Math.floor(+s.wheelRides||0));save.wheelBest=Math.max(0,Math.floor(+s.wheelBest||0));save.tilt=s.tilt?1:0;save.riverSpd=[0,1,2].includes(s.riverSpd)?s.riverSpd:1;if(s.snacks&&typeof s.snacks==='object')for(const k of ['icecream','cotton','popsicle','pizza','pretzel','slushie','snowcone','donut','lemonade','custom'])if(s.snacks[k])save.snacks[k]=Math.max(0,Math.floor(+s.snacks[k]||0));save.snackPower=!!s.snackPower;save.funnelBest=Math.max(0,Math.floor(+s.funnelBest||0));if(s.caves&&typeof s.caves==='object')for(let k=1;k<=5;k++){const q=s.caves[k];if(q&&typeof q==='object')save.caves[k]={done:q.done?1:0,stars:Math.max(0,Math.min(3,Math.floor(+q.stars||0)))};}
   if(s.pets&&typeof s.pets==='object')for(const k in save.pets)save.pets[k]=Math.max(0,Math.floor(+s.pets[k]||0));save.gc=Math.max(0,Math.floor(+s.gc||0));if(typeof s.toss==='string')save.toss=s.toss.slice(0,20);
   if(s.done&&typeof s.done==='object')for(const k in s.done){const n=+k;if(n>=1&&n<=MAXL)save.done[n]=clamp(Math.floor(+s.done[k]||0),0,3);}}}catch(e){}
 function persist(){try{localStorage.setItem('mw2_save',JSON.stringify(save));}catch(e){}}
@@ -510,6 +526,9 @@ const sfx={
  fanfare:()=>arp([523,659,784,1047,784,1047,1319],'triangle',.13,.13,.22),
  sad:()=>arp([523,494,440,392],'triangle',.1,.2,.3),
  bump:()=>tone(300,500,.12,'sine',.1),
+ chime:()=>arp([784,988,1175,1568],'triangle',.07,.075,.28),
+ fountain:()=>{noise(.8,.11,1600,0,'bandpass');for(const d of [0,.12,.26,.38])tone(380+d*600,900+d*500,.09,'sine',.045,d);},
+ bigsplash:()=>{noise(.75,.26,1100);noise(.45,.16,3200,.08,'bandpass');for(const d of [.15,.27,.4,.55])tone(300+d*400,800+d*300,.1,'sine',.05,d);arp([1047,1319,1568],'triangle',.05,.08,.2);},
  snap:()=>{noise(.06,.28,5000);tone(2200,1200,.04,'square',.04,.05);noise(.05,.18,3000,.06);},
  pop:()=>{noise(.4,.16,800);tone(180,60,.35,'sine',.08);arp([1568,2093,2637],'sine',.04,.05,.08);}
 };
@@ -944,8 +963,8 @@ const HOWTO={
  chill:{t:'Lazy River',rows:[['drag','Drag your finger to steer your tube'],['coin','No enemies here. Just float and grab coins!']]},
  runner:{t:'Splash Dash',rows:[['swipeLR','Swipe left or right to switch lanes'],['swipeU','Swipe up (or tap) to jump'],['swipeD','Swipe down to slide under things'],['bob',()=>'Press '+save.pup+' to clear the way']]},
  wheel:{t:'the Ferris Wheel',rows:[['drag','Drag to look all around the park'],['tap','Tap a thing on your list to take its picture'],['bob',()=>'Stuck? Press '+save.pup+' and he points the way'],['coin','Every picture earns coins. Find all 5 for a bonus!']]},
- drop:{t:'the Super Slide',rows:[['tap','Wait for 3, 2, 1... then the floor drops out!'],['drag','Drag left and right to slide around the tube'],['coin','Grab gems and star crystals as you zoom down'],['bob',()=>'Press '+save.pup+' to pull the gems in']]},
- river:{t:'the Lazy River',rows:[['drag','Drag left and right to steer your tube'],['coin','Grab coins, candy and surprise gifts on the water'],['tap','Tap the big button to get off at any ride, or keep floating around!'],['bob','Float into a geyser to blast up to the high rides']]},
+ drop:{t:'the Super Slide',rows:[['tap','Wait for 3, 2, 1... then the floor drops out!'],['drag','Drag left and right, or tap Tilt and tilt the tablet to steer'],['coin','Grab gems and star crystals as you zoom down'],['bob',()=>'Press '+save.pup+' to pull the gems in']]},
+ river:{t:'the Lazy River',rows:[['drag','Drag left and right to steer your tube'],['coin','Grab coins, candy and surprise gifts on the water'],['tap','Tap the big button to get off at any ride, or keep floating around!'],['bob','Tap Speed to float slow, medium or fast']]},
  funnel:{t:'Tornado Funnel',rows:[['swipeU','Drag up to ride high on the wall, down to dive low'],['coin','Grab coins and stars. Zoom through rainbow rings for speed!'],['bob',()=>'Press '+save.pup+' for a speed push'],['tap','Bonk a floatie and you slow down. Last stop: the drain!']]},
  cave:{t:'Adventure Cave',rows:[['arrows','Hold the arrow buttons to walk. Tap Jump to jump'],['crab','Hop on grumpy crabs and bats to cheer them up'],['coin','Grab gems and star crystals. Find the treasure chest!'],['bob',()=>'Press '+save.pup+' to light up the cave and pull in gems']]},
  trick:{t:'Trick Ramp',rows:[['tap','Tap to slide down the tower'],['ring','Tap at the glowing ramp for a super launch'],['swipeU','In the air, swipe up or down to flip, sideways to spin'],['tap','Tap in the air for a star pose. Finish before you splash!']]}};
@@ -1023,19 +1042,76 @@ function riverStop(id){lastStop=id;via='river';document.body.classList.remove('r
   if(id==='snack1'||id==='snack2')showSnacks(id);else if(id==='cabana')Home.show();else if(id==='wave')startRunner({mode:'free'});
   else if(p&&p.dest)DESTS[p.dest].go();else if(p&&p.act==='dress')showDress();else if(p&&p.act==='shop')showShop('river');else showMap();}
 /* ---------- snacks: buy a treat, get double coins on your next ride ---------- */
-const SNACKS={icecream:{name:'Ice cream',cost:5,svg:"<svg viewBox=\"0 0 64 64\"><path d=\"M22 30L32 60L42 30Z\" fill=\"#f2c46b\" stroke=\"#3b2a5a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M26 34l10 10M30 30l9 9M24 40l6 6\" stroke=\"#d9a24a\" stroke-width=\"2\"/><circle cx=\"25\" cy=\"26\" r=\"10\" fill=\"#ff9fd0\" stroke=\"#3b2a5a\" stroke-width=\"3\"/><circle cx=\"39\" cy=\"26\" r=\"10\" fill=\"#9fd8ff\" stroke=\"#3b2a5a\" stroke-width=\"3\"/><circle cx=\"32\" cy=\"16\" r=\"10\" fill=\"#fff3c4\" stroke=\"#3b2a5a\" stroke-width=\"3\"/><circle cx=\"33\" cy=\"5.5\" r=\"3.6\" fill=\"#e8344e\" stroke=\"#3b2a5a\" stroke-width=\"2\"/></svg>"},cotton:{name:'Cotton candy',cost:6,svg:"<svg viewBox=\"0 0 64 64\"><path d=\"M32 34L32 62\" stroke=\"#3b2a5a\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M32 34L32 62\" stroke=\"#f3e2c0\" stroke-width=\"3\" stroke-linecap=\"round\"/><g stroke=\"#3b2a5a\" stroke-width=\"3\"><circle cx=\"23\" cy=\"23\" r=\"11\" fill=\"#ffb3d9\"/><circle cx=\"41\" cy=\"21\" r=\"12\" fill=\"#b3e0ff\"/><circle cx=\"32\" cy=\"31\" r=\"11\" fill=\"#ffc9e6\"/><circle cx=\"31\" cy=\"13\" r=\"9\" fill=\"#ffd6ec\"/></g></svg>"},popsicle:{name:'Popsicle',cost:4,svg:"<svg viewBox=\"0 0 64 64\"><rect x=\"29\" y=\"40\" width=\"6\" height=\"21\" rx=\"3\" fill=\"#f3e2c0\" stroke=\"#3b2a5a\" stroke-width=\"2.5\"/><rect x=\"19\" y=\"4\" width=\"26\" height=\"40\" rx=\"13\" fill=\"#ff7fbf\" stroke=\"#3b2a5a\" stroke-width=\"3\"/><path d=\"M19.5 20h25\" stroke=\"#ffd84a\" stroke-width=\"7\"/><path d=\"M19.5 31h25\" stroke=\"#7be0e8\" stroke-width=\"7\"/><rect x=\"19\" y=\"4\" width=\"26\" height=\"40\" rx=\"13\" fill=\"none\" stroke=\"#3b2a5a\" stroke-width=\"3\"/><path d=\"M25 10v10\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".7\"/></svg>"},
+const SNACKS={snowcone:{name:'Snow cone',cost:4,svg:'<svg viewBox="0 0 64 64"><path d="M18 30h28L36 61h-8z" fill="#fff" stroke="#3b2a5a" stroke-width="3" stroke-linejoin="round"/><path d="M22 36h20M24 44h16" stroke="#5bc0eb" stroke-width="3"/><path d="M14 32a18 18 0 0 1 36 0z" fill="#ff6fb5" stroke="#3b2a5a" stroke-width="3"/><path d="M32 14a18 18 0 0 1 18 18H32z" fill="#7be0e8"/><path d="M14 32a18 18 0 0 1 18-18v18z" fill="#ffd84a" opacity=".85"/><path d="M14 32a18 18 0 0 1 36 0z" fill="none" stroke="#3b2a5a" stroke-width="3"/></svg>'},
+ donut:{name:'Sprinkle donut',cost:5,svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#e0a64a" stroke="#3b2a5a" stroke-width="3"/><path d="M10 30a22 20 0 0 1 44 0c-3 8-8 6-11 10s-8 2-11 0-7 4-11 0-9 0-11-10z" fill="#ff8fc8" stroke="#3b2a5a" stroke-width="2.5"/><circle cx="32" cy="32" r="8" fill="#fff" stroke="#3b2a5a" stroke-width="3"/><g stroke-width="3" stroke-linecap="round"><path d="M18 24l3 -2M42 20l3 2M46 32l2 3M20 36l-2 3" stroke="#ffd84a"/><path d="M28 18l3 -1M38 40l3 1M24 28l-1 3" stroke="#5bc0eb"/></g></svg>'},
+ lemonade:{name:'Pink lemonade',cost:3,svg:'<svg viewBox="0 0 64 64"><path d="M18 14h28l-4 46H22z" fill="#ffd6ec" stroke="#3b2a5a" stroke-width="3" stroke-linejoin="round"/><path d="M19.4 26h25.2l-3 32H22.4z" fill="#ff8fc8"/><path d="M18 14h28l-4 46H22z" fill="none" stroke="#3b2a5a" stroke-width="3" stroke-linejoin="round"/><circle cx="44" cy="16" r="9" fill="#ffe066" stroke="#3b2a5a" stroke-width="3"/><path d="M44 9v14M37 16h14" stroke="#fff" stroke-width="2"/><path d="M30 13L36 2" stroke="#5bc0eb" stroke-width="4" stroke-linecap="round"/></svg>'},
+ icecream:{name:'Ice cream',cost:5,svg:"<svg viewBox=\"0 0 64 64\"><path d=\"M22 30L32 60L42 30Z\" fill=\"#f2c46b\" stroke=\"#3b2a5a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M26 34l10 10M30 30l9 9M24 40l6 6\" stroke=\"#d9a24a\" stroke-width=\"2\"/><circle cx=\"25\" cy=\"26\" r=\"10\" fill=\"#ff9fd0\" stroke=\"#3b2a5a\" stroke-width=\"3\"/><circle cx=\"39\" cy=\"26\" r=\"10\" fill=\"#9fd8ff\" stroke=\"#3b2a5a\" stroke-width=\"3\"/><circle cx=\"32\" cy=\"16\" r=\"10\" fill=\"#fff3c4\" stroke=\"#3b2a5a\" stroke-width=\"3\"/><circle cx=\"33\" cy=\"5.5\" r=\"3.6\" fill=\"#e8344e\" stroke=\"#3b2a5a\" stroke-width=\"2\"/></svg>"},cotton:{name:'Cotton candy',cost:6,svg:"<svg viewBox=\"0 0 64 64\"><path d=\"M32 34L32 62\" stroke=\"#3b2a5a\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M32 34L32 62\" stroke=\"#f3e2c0\" stroke-width=\"3\" stroke-linecap=\"round\"/><g stroke=\"#3b2a5a\" stroke-width=\"3\"><circle cx=\"23\" cy=\"23\" r=\"11\" fill=\"#ffb3d9\"/><circle cx=\"41\" cy=\"21\" r=\"12\" fill=\"#b3e0ff\"/><circle cx=\"32\" cy=\"31\" r=\"11\" fill=\"#ffc9e6\"/><circle cx=\"31\" cy=\"13\" r=\"9\" fill=\"#ffd6ec\"/></g></svg>"},popsicle:{name:'Popsicle',cost:4,svg:"<svg viewBox=\"0 0 64 64\"><rect x=\"29\" y=\"40\" width=\"6\" height=\"21\" rx=\"3\" fill=\"#f3e2c0\" stroke=\"#3b2a5a\" stroke-width=\"2.5\"/><rect x=\"19\" y=\"4\" width=\"26\" height=\"40\" rx=\"13\" fill=\"#ff7fbf\" stroke=\"#3b2a5a\" stroke-width=\"3\"/><path d=\"M19.5 20h25\" stroke=\"#ffd84a\" stroke-width=\"7\"/><path d=\"M19.5 31h25\" stroke=\"#7be0e8\" stroke-width=\"7\"/><rect x=\"19\" y=\"4\" width=\"26\" height=\"40\" rx=\"13\" fill=\"none\" stroke=\"#3b2a5a\" stroke-width=\"3\"/><path d=\"M25 10v10\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".7\"/></svg>"},
   pizza:{name:'Pizza slice',cost:8,svg:"<svg viewBox=\"0 0 64 64\"><path d=\"M8 14Q32 2 56 14L32 61Z\" fill=\"#ffcf6b\" stroke=\"#3b2a5a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M8 14Q32 2 56 14l-2.5 5Q32 8 10.5 19Z\" fill=\"#d89a4a\" stroke=\"#3b2a5a\" stroke-width=\"2\"/><g fill=\"#e0483b\" stroke=\"#3b2a5a\" stroke-width=\"2\"><circle cx=\"24\" cy=\"24\" r=\"5\"/><circle cx=\"39\" cy=\"23\" r=\"5\"/><circle cx=\"32\" cy=\"38\" r=\"4.5\"/></g></svg>"},pretzel:{name:'Big pretzel',cost:6,svg:"<svg viewBox=\"0 0 64 64\"><path d=\"M32 54C12 54 6 30 19 22C31 15 44 31 32 42C20 31 33 15 45 22C58 30 52 54 32 54Z\" fill=\"none\" stroke=\"#3b2a5a\" stroke-width=\"12\" stroke-linejoin=\"round\"/><path d=\"M32 54C12 54 6 30 19 22C31 15 44 31 32 42C20 31 33 15 45 22C58 30 52 54 32 54Z\" fill=\"none\" stroke=\"#c97a34\" stroke-width=\"7\" stroke-linejoin=\"round\"/><g fill=\"#fff\"><circle cx=\"16\" cy=\"34\" r=\"1.6\"/><circle cx=\"46\" cy=\"28\" r=\"1.6\"/><circle cx=\"26\" cy=\"50\" r=\"1.6\"/><circle cx=\"40\" cy=\"48\" r=\"1.6\"/><circle cx=\"23\" cy=\"22\" r=\"1.6\"/></g></svg>"},slushie:{name:'Rainbow slushie',cost:5,svg:"<svg viewBox=\"0 0 64 64\"><path d=\"M18 18h28l-1.4 14H19.4z\" fill=\"#ff6fb5\"/><path d=\"M19.4 32h25.2l-1.4 14H20.8z\" fill=\"#ffd84a\"/><path d=\"M20.8 46h22.4L42 60H22z\" fill=\"#5bc0eb\"/><path d=\"M18 18h28l-4 42H22z\" fill=\"none\" stroke=\"#3b2a5a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M37 17L44 3\" stroke=\"#e8344e\" stroke-width=\"4\" stroke-linecap=\"round\"/><rect x=\"15\" y=\"13\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#fff\" stroke=\"#3b2a5a\" stroke-width=\"3\"/></svg>"}};
-const STANDS={snack1:{name:'Snack Shack',items:['icecream','cotton','popsicle']},snack2:{name:'Pizza Pier',items:['pizza','pretzel','slushie']}};
+const STANDS={snack1:{name:'Snack Shack',items:['icecream','cotton','popsicle','snowcone','donut','lemonade']},snack2:{name:'Pizza Pier',items:['pizza','pretzel','slushie']}};
 let snackStand='snack1',snackRun=null;
-function showSnacks(id){snackStand=STANDS[id]?id:'snack1';state='snacks';stopMusic();$('snT').textContent=STANDS[snackStand].name;$('snMsg').textContent=save.snackPower?'Your snack power is ready: double coins on your next ride!':'';drawSnacks();show('snacks');}
+function showSnacks(id){snackStand=STANDS[id]?id:'snack1';state='snacks';stopMusic();$('snT').textContent=STANDS[snackStand].name;icClose();{const fr=Object.keys(CHARS).filter(k=>k!==save.char),kp=fr[snackStand==='snack1'?0:fr.length-1]||'fairy';$('snKeeper').src='assets/'+charArt('wave',kp)+'.webp';$('snSay').innerHTML=charName(kp)+': '+(snackStand==='snack1'?'Hi! Pick a treat, or make your own ice cream!':'Hi! What would you like?')+' Every snack gives you <b>double coins</b> on your next ride.';}$('snMsg').textContent=save.snackPower?'Your snack power is ready: double coins on your next ride!':'';drawSnacks();show('snacks');}
 function drawSnacks(){$('snList').innerHTML=STANDS[snackStand].items.map(k=>{const q=SNACKS[k];return '<button class="snk'+(save.wallet<q.cost?' cant':'')+'" type="button" data-snack="'+k+'">'+q.svg+'<span>'+q.name+'</span><small>'+q.cost+' coins</small></button>';}).join('');
   $('snBook').innerHTML=Object.keys(SNACKS).map(k=>'<span class="'+(save.snacks[k]?'':'no')+'" title="'+SNACKS[k].name+'">'+SNACKS[k].svg+'</span>').join('');}
 $('snList').addEventListener('click',e=>{const b=e.target.closest('[data-snack]');if(!b)return;const k=b.dataset.snack,q=SNACKS[k];
   if(save.wallet<q.cost){$('snMsg').textContent='You need '+(q.cost-save.wallet)+' more coin'+(q.cost-save.wallet===1?'':'s')+'. Grab some on the river!';sfx.bump();return;}
   const first=!save.snacks[k];save.wallet-=q.cost;save.snacks[k]=(save.snacks[k]||0)+1;save.snackPower=true;persist();sfx.candy();
   const eat=$('snEat');eat.innerHTML=q.svg;eat.classList.remove('on');void eat.offsetWidth;eat.classList.add('on');const r=eat.getBoundingClientRect();heartBurst(r.left+r.width/2,r.top+r.height/2,10);
-  const all=Object.keys(SNACKS).every(s=>save.snacks[s]);$('snMsg').textContent='Yum! Double coins on your next ride!'+(first&&all?' You tried every snack!':first?' New snack in your book!':'');drawSnacks();updHUD();});
-$('snBack').addEventListener('click',backToPark);
+  const all=Object.keys(SNACKS).every(k2=>save.snacks[k2]);$('snMsg').textContent='Yum! Double coins on your next ride!'+(first&&all?' You tried every snack!':first?' New snack in your book!':'');drawSnacks();updHUD();});
+$('snBack').addEventListener('click',()=>{if(!$('snBuild').hidden){icClose();$('snMsg').textContent='';sfx.hop();return;}backToPark();});
+/* ---------- the ice cream maker at the Snack Shack ---------- */
+const ICB={waffle:['Waffle cone','#e0a64a'],pink:['Pink cone','#ff9fd0'],choc:['Chocolate cone','#8a5a3c'],cup:['Rainbow cup','#7fd4ff']};
+const ICF={straw:['Strawberry','#ff8fb8'],van:['Vanilla','#fff3d1'],choc:['Chocolate','#9a643f'],mint:['Mint','#9ff0c8'],blue:['Blueberry','#8fb8ff'],cotton:['Cotton candy','#d9b8ff'],mango:['Mango','#ffc04d'],rainbow:['Rainbow','rb']};
+const ICT={cream:'Whipped cream',cherry:'Cherry',sauce:'Chocolate sauce',sprinkles:'Sprinkles',gummy:'Gummy bear',star:'Star candy',wafer:'Wafer stick',sparkle:'Sparkles'};
+const IC_MAX=4;
+let ic={base:'waffle',scoops:[],tops:{}},icTab='base',icEating=false;
+const icCost=()=>1+ic.scoops.length*2+Object.keys(ic.tops).length;
+function icSvg(o,small){const ink='#3b2a5a',S='stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"',n=o.scoops.length,rb='url(#icrb)';let g='';
+  const defs='<defs><linearGradient id="icrb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fb8"/><stop offset=".25" stop-color="#ffe066"/><stop offset=".5" stop-color="#9ff0c8"/><stop offset=".75" stop-color="#8fb8ff"/><stop offset="1" stop-color="#d9b8ff"/></linearGradient></defs>';
+  const b=ICB[o.base]||ICB.waffle,cup=o.base==='cup',topY=cup?196:186;
+  if(cup)g+=`<path d="M52 196 L148 196 L134 290 L66 290 Z" fill="${b[1]}" ${S}/><path d="M58 220 h84 M62 246 h76 M64 270 h72" stroke="#fff" stroke-width="7" opacity=".85"/><path d="M52 196 L148 196 L134 290 L66 290 Z" fill="none" ${S}/>`;
+  else g+=`<path d="M58 ${topY} L142 ${topY} L100 292 Z" fill="${b[1]}" ${S}/><path d="M72 ${topY+8} L112 266 M92 ${topY+4} L120 248 M108 ${topY+4} L80 262 M128 ${topY+8} L92 270" stroke="rgba(59,42,90,.35)" stroke-width="3"/>`;
+  const pos=[];for(let i=0;i<n;i++){const r=44-i*2,x=100+(i%2?5:-4),y=topY-14-i*44+i*4;pos.push([x,y,r]);}
+  pos.forEach(([x,y,r],i)=>{const c=ICF[o.scoops[i]][1],fill=c==='rb'?rb:c;
+    g+=`<path d="M${x-r} ${y+6} Q${x-r} ${y-r} ${x} ${y-r} Q${x+r} ${y-r} ${x+r} ${y+6} q-8 14 -16 4 q-8 16 -18 2 q-8 14 -16 2 q-8 12 -16 -2 q-6 6 -10 -6 Z" fill="${fill}" ${S}/>`;
+    g+=`<ellipse cx="${x-r*.4}" cy="${y-r*.45}" rx="${r*.22}" ry="${r*.13}" fill="#fff" opacity=".6"/>`;});
+  const top=pos.length?pos[pos.length-1]:[100,topY,30],tx=top[0],ty=top[1]-top[2];const t=o.tops;
+  if(t.sauce&&pos.length)g+=`<path d="M${tx-top[2]+4} ${ty+top[2]*.55} Q${tx} ${ty-6} ${tx+top[2]-4} ${ty+top[2]*.55} l-4 18 l-6 -14 l-6 22 l-8 -20 l-8 16 l-8 -18 l-8 20 l-6 -22 Z" fill="#6b3a1f" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(t.sprinkles&&pos.length){const cs=['#ff5f7a','#ffd84a','#6bdc8b','#5bc0eb','#b388eb','#fff'];pos.forEach(([x,y,r],i)=>{for(let k=0;k<9;k++){const a=k*2.4+i,d=r*(.25+((k*37)%60)/100);g+=`<rect x="${(x+Math.cos(a)*d).toFixed(1)}" y="${(y-r*.35+Math.sin(a)*d*.55).toFixed(1)}" width="9" height="3.5" rx="1.7" fill="${cs[(k+i)%6]}" transform="rotate(${(k*47)%180} ${(x+Math.cos(a)*d).toFixed(1)} ${(y-r*.35+Math.sin(a)*d*.55).toFixed(1)})"/>`;}});}
+  if(t.gummy&&pos.length){const [x,y,r]=pos[0];g+=`<g transform="translate(${x+r-12} ${y-10})"><circle cx="0" cy="-12" r="8" fill="#ff5f7a" ${S}/><circle cx="-6" cy="-19" r="3.5" fill="#ff5f7a" ${S}/><circle cx="6" cy="-19" r="3.5" fill="#ff5f7a" ${S}/><ellipse cx="0" cy="4" rx="10" ry="12" fill="#ff5f7a" ${S}/></g>`;}
+  if(t.star&&pos.length){const [x,y,r]=pos[Math.min(1,pos.length-1)];g+=`<path transform="translate(${x-r+4} ${y-14})" d="M0 -16 L5 -5 L17 -4 L8 4 L11 16 L0 9 L-11 16 L-8 4 L-17 -4 L-5 -5 Z" fill="#ffd84a" ${S}/>`;}
+  let cy=ty;if(t.cream){g+=`<path d="M${tx-30} ${ty+8} q30 -22 60 0 q-6 -16 -22 -18 q-8 -14 -16 0 q-16 2 -22 18 Z" fill="#fffdf6" ${S}/><path d="M${tx-12} ${ty-16} q12 -18 24 0 q-12 -6 -24 0Z" fill="#fffdf6" ${S}/>`;cy=ty-24;}
+  if(t.wafer)g+=`<rect x="${tx+8}" y="${cy-38}" width="12" height="52" rx="3" fill="#f2c46b" ${S} transform="rotate(18 ${tx+14} ${cy})"/>`;
+  if(t.cherry)g+=`<path d="M${tx} ${cy-14} q4 -18 16 -22" fill="none" stroke="${ink}" stroke-width="3"/><circle cx="${tx}" cy="${cy-6}" r="11" fill="#e8344e" ${S}/><circle cx="${tx-4}" cy="${cy-10}" r="3" fill="#fff" opacity=".8"/>`;
+  if(t.sparkle)for(const [sx,sy] of [[40,60],[160,90],[150,30],[46,150],[166,170]])g+=`<path transform="translate(${sx} ${sy})" d="M0 -12 Q2 -2 12 0 Q2 2 0 12 Q-2 2 -12 0 Q-2 -2 0 -12Z" fill="#fff6b8" stroke="${ink}" stroke-width="2"/>`;
+  if(!n&&!small)g+=`<text x="100" y="120" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="20" fill="${ink}">Add scoops!</text>`;
+  const vbTop=Math.min(0,(pos.length?pos[pos.length-1][1]-pos[pos.length-1][2]:topY)-60);return `<svg viewBox="0 ${vbTop} 200 ${300-vbTop}" xmlns="http://www.w3.org/2000/svg">${defs}${g}</svg>`;}
+function icDraw(){$('icPrev').innerHTML=icSvg(ic);
+  document.querySelectorAll('#snBuild [data-ict]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ict===icTab));
+  const chip=(attr,k,label,on,sw)=>`<button type="button" class="icc" ${attr}="${k}" aria-pressed="${!!on}">${sw?'<i style="background:'+(sw==='rb'?'linear-gradient(135deg,#ff8fb8,#ffe066,#9ff0c8,#8fb8ff,#d9b8ff)':sw)+'"></i>':''}${label}</button>`;
+  let h='';if(icTab==='base')h=Object.keys(ICB).map(k=>chip('data-icb',k,ICB[k][0],ic.base===k,ICB[k][1])).join('');
+  else if(icTab==='scoops')h='<p class="icnote">'+(ic.scoops.length>=IC_MAX?'That’s the biggest tower! Tap a scoop in the list to take the top one off.':'Tap a flavor to add a scoop ('+ic.scoops.length+' of '+IC_MAX+')')+'</p>'+Object.keys(ICF).map(k=>chip('data-icf',k,ICF[k][0],false,ICF[k][1])).join('')+(ic.scoops.length?'<button type="button" class="icc" data-icpop="1">Take one off</button>':'');
+  else h=Object.keys(ICT).map(k=>chip('data-ictop',k,ICT[k],ic.tops[k])).join('');
+  $('icOpts').innerHTML=h;const c=icCost();$('icEat').textContent=ic.scoops.length?'Eat it! ('+c+' coins)':'Add a scoop first';$('icEat').disabled=!ic.scoops.length||icEating;}
+function icOpen(){ic={base:'waffle',scoops:[],tops:{}};icTab='base';icEating=false;$('snBuild').hidden=false;$('snList').hidden=true;$('snMake').hidden=true;$('snBack').textContent='Back to the snacks';
+  $('snMsg').textContent='Pick a cone, stack your scoops, then add toppings!';icDraw();}
+function icClose(){$('snBuild').hidden=true;$('snList').hidden=false;$('snMake').hidden=snackStand!=='snack1';$('snBack').textContent='Back to the river';icEating=false;}
+$('snMake').addEventListener('click',()=>{icOpen();sfx.toss();});
+$('snBuild').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||icEating)return;
+  if(b.dataset.ict){icTab=b.dataset.ict;sfx.hop();}
+  else if(b.dataset.icb){ic.base=b.dataset.icb;sfx.coin();icTab='scoops';}
+  else if(b.dataset.icf){if(ic.scoops.length<IC_MAX){ic.scoops.push(b.dataset.icf);sfx.toss();}else sfx.bump();}
+  else if(b.dataset.icpop){ic.scoops.pop();sfx.hop();}
+  else if(b.dataset.ictop){const k=b.dataset.ictop;if(ic.tops[k])delete ic.tops[k];else ic.tops[k]=1;sfx.candy();}
+  else if(b.id==='icUndo'){ic={base:ic.base,scoops:[],tops:{}};icTab='scoops';sfx.hop();}
+  else if(b.id==='icEat'){icEat();return;}
+  icDraw();const sc=$('icPrev').querySelector('svg');if(sc&&b.dataset.icf){sc.classList.remove('plop');void sc.offsetWidth;sc.classList.add('plop');}});
+function icEat(){if(!ic.scoops.length)return;const c=icCost();if(save.wallet<c){$('snMsg').textContent='You need '+(c-save.wallet)+' more coin'+(c-save.wallet===1?'':'s')+'. Try fewer scoops or toppings, or grab coins on the river!';sfx.bump();return;}
+  save.wallet-=c;save.snacks.custom=(save.snacks.custom||0)+1;save.snackPower=true;persist();updHUD();icEating=true;icDraw();$('snMsg').textContent='Mmm!';
+  const o=JSON.parse(JSON.stringify(ic));let k=0;const step=()=>{if(!$('snBuild')||$('snBuild').hidden)return;if(o.scoops.length){o.scoops.pop();if(!o.scoops.length)o.tops={};else if(k===0)o.tops={};k++;sfx.chomp();
+      const r=$('icPrev').getBoundingClientRect();heartBurst(r.left+r.width/2,r.top+r.height*.35,6);$('icPrev').innerHTML=icSvg(o,true);setTimeout(step,420);}
+    else{sfx.candy();$('icPrev').innerHTML='';$('snMsg').textContent='Yum! The best ice cream ever! Double coins on your next ride!'+(save.snacks.custom===1?' Your first ice cream creation!':'');icEating=false;
+      setTimeout(()=>{if(!$('snBuild').hidden){ic={base:ic.base,scoops:[],tops:{}};icTab='scoops';icDraw();}},1200);drawSnacks();}};setTimeout(step,300);}
+
 function snackStart(){if(snackRun||!save.snackPower)return;snackRun={w0:save.wallet};save.snackPower=false;persist();$('snackBadge').hidden=false;}
 function snackEnd(){if(!snackRun){$('snackBadge').hidden=true;return;}const bonus=Math.max(0,save.wallet-snackRun.w0);snackRun=null;$('snackBadge').hidden=true;
   if(bonus>0){save.wallet+=bonus;persist();updHUD();setTimeout(()=>toast('Snack bonus! +'+bonus+' coins'),400);}}
@@ -1201,8 +1277,8 @@ let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const raw=now-last,dt=Math.min(.033,raw/1000);last=now;
   if(window.Funnel&&!(mode==='funnel'&&(state==='ride'||state==='paused'||state==='arrived'||state==='runover')))Funnel.hide();
   if(window.GL3D&&!((mode==='river'||mode==='drop'||mode==='wheel')&&(state==='ride'||state==='paused'||state==='arrived'||state==='runover')))GL3D.hide();
-  {const wp=$('whPick');if(wp&&!wp.hidden&&!(mode==='wheel'&&state==='ride'))wp.hidden=true;}
-  {const rb=$('rvGo'),rm=$('rvMap');if(rb&&!rb.hidden&&!(mode==='river'&&state==='ride'))rb.hidden=true;if(rm)rm.hidden=!(mode==='river'&&state==='ride');}
+  {const wp=$('whPick');if(wp&&!wp.hidden&&!(mode==='wheel'&&state==='ride'))wp.hidden=true;const tb=$('tiltBtn');if(tb&&!tb.hidden&&!(mode==='drop'&&state==='ride'))tb.hidden=true;}
+  {const rb=$('rvGo'),rm=$('rvMap'),rs=$('rvSpd');if(rb&&!rb.hidden&&!(mode==='river'&&state==='ride'))rb.hidden=true;if(rm)rm.hidden=!(mode==='river'&&state==='ride');if(rs)rs.hidden=!(mode==='river'&&state==='ride');}
   if(state==='ride'&&raw>0&&raw<250){Q.ft+=raw;Q.n++;if(Q.n>=90){const avg=Q.ft/Q.n;Q.ft=0;Q.n=0;
     if(avg>24){if(DPR>1.01){Q.dpr=Math.max(1,DPR-.25);resize();}else if(DRAW>100){DRAW-=20;}else if(!Q.lowest&&DPR>.76){Q.lowest=true;Q.dpr=.75;resize();}}}}
   try{if(isExt()&&(state==='ride'||state==='paused'||state==='arrived'||state==='runover')){const g=EXT();if(state==='ride'){T+=dt;g.update(dt);updParts(dt);}g.render();}
@@ -1211,6 +1287,7 @@ function frame(now){requestAnimationFrame(frame);const raw=now-last,dt=Math.min(
     else if(state==='ending'){T+=dt;endT+=dt;speed*=.97;pos+=speed*dt;updParts(dt);if(Math.random()<dt*5)burst(rand(W*.2,W*.8),rand(H*.15,H*.45),20,['#ff6fa8','#b388ff','#5bc0eb','#ffd84a','#fff'],380);if(endT>2.2)finishLevel();}
     if(segs.length)render();
   }}catch(err){if(!frame.warned){frame.warned=1;console.warn(err);}ctx.restore&&ctx.setTransform(DPR,0,0,DPR,0,0);}}
+try{if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{if(!p&&navigator.storage.persist)navigator.storage.persist();}).catch(()=>{});}catch(e){}/* ask the browser to keep her saves and photos */
 setMute();buildPins();resize();
 loadArt(()=>{$('titleEllie').src='assets/'+charArt('wave')+'.webp';state='title';show('title');requestAnimationFrame(frame);if(justUpdated)setTimeout(()=>toast('Yay! You have the newest version!'),300);checkForUpdate(true);});
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))&&window.top===window.self&&!/claude|anthropic/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;checkForUpdate(true);}).catch(()=>{});});}}catch(e){}
@@ -1232,6 +1309,7 @@ window.__mw={get mode(){return mode;},get s(){return {state,lvl,tier,pos:Math.ro
 <script src="js/funnel.js"></script>
 <script src="js/gl3d.js"></script>
 <script src="js/river.js"></script>
+<script src="js/doll.js"></script>
 <script src="js/drop.js"></script>
 <script src="js/wheel.js"></script>
 </body>

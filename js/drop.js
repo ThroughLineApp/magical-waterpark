@@ -51,12 +51,29 @@ function layout(){gems=[];let k=0;for(let q=FALL_END+8;q<len-10;q+=3.2){const ph
   const starAt=[.42,.66,.86];starsTotal=starAt.length;for(const f of starAt)gems.push({s:FALL_END+(len-FALL_END)*f,phi:(f>.6?-1:1)*1.35,got:false,k:'star'});}
 function start(){if(!G.init())return false;build();const sv=MW.save;lvl=Math.min(9,(sv.dropRides||0)+1);
   phase='count';t=0;pt=0;s=0;v=0;phi=0;steer=0;ptr=null;keyDir=0;got=0;stars=0;top=0;magT=0;coolT=0;spr=[];count=3;done=false;coins=0;layout();
-  const tp=CTRL[0];cam=[0,tp[1]-.6,9];look=[0,tp[1]-1.4,0];camUp=[0,1,0];MW.magicCool(false);MW.setLabel('Super Slide · Speed level '+lvl);MW.updHUD();G.show();return true;}
-function hide(){G.hide();}
+  const tp=CTRL[0];cam=[0,tp[1]-.6,9];look=[0,tp[1]-1.4,0];camUp=[0,1,0];MW.magicCool(false);MW.setLabel('Super Slide · Speed level '+lvl);MW.updHUD();G.show();
+  ensureTilt();tilt.s0=null;if(MW.save.tilt&&typeof window.DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission!=='function')enableTilt(true);return true;}
+function hide(){G.hide();if(tiltBtn)tiltBtn.hidden=true;}
 const mult=()=>1+(lvl-1)*.12;
 
+/* tilt the tablet to steer (iPad asks once for permission; Kindle just works) */
+const tilt={on:false,s0:null,raw:0,last:0,asked:false};let tiltBtn=null;
+function onOrient(e){if(e.beta==null||e.gamma==null)return;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,gx=Math.cos(b)*Math.sin(g),gy=-Math.sin(b);
+  const deg=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(+window.orientation||0),an=deg*Math.PI/180;
+  tilt.raw=gx*Math.cos(an)-gy*Math.sin(an);if(tilt.s0===null)tilt.s0=tilt.raw;tilt.last=performance.now();}
+async function enableTilt(quiet){if(tilt.on)return;if(typeof window.DeviceOrientationEvent==='undefined'){if(!quiet)MW.toast('This tablet can\u2019t tilt to steer. Drag with your finger instead!');return;}
+  try{if(typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){if(!quiet)MW.toast('Tilt is turned off. Drag with your finger instead!');return;}}}
+  catch(err){if(!quiet)MW.toast('Tap the Tilt button to turn tilting on.');return;}
+  addEventListener('deviceorientation',onOrient);tilt.on=true;tilt.s0=null;tilt.last=0;MW.save.tilt=1;MW.persist();tiltLabel();
+  setTimeout(()=>{if(tilt.on&&!tilt.last){disableTilt(true);if(!quiet)MW.toast('This tablet didn\u2019t send any tilting. Drag with your finger instead!');}},2000);
+  if(!quiet)MW.say('Tilt to steer!',innerWidth/2,innerHeight*.35,'#fff3a8',30);}
+function disableTilt(keepPref){removeEventListener('deviceorientation',onOrient);tilt.on=false;if(!keepPref){MW.save.tilt=0;MW.persist();}tiltLabel();}
+function tiltLabel(){if(!tiltBtn)return;tiltBtn.classList.toggle('on',tilt.on);tiltBtn.querySelector('b').textContent=tilt.on?'Tilt is on':'Tilt to steer';}
+function ensureTilt(){if(tiltBtn)return;tiltBtn=document.createElement('button');tiltBtn.id='tiltBtn';tiltBtn.type='button';tiltBtn.className='chip tiltb';tiltBtn.hidden=true;
+  tiltBtn.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22"><rect x="7" y="3" width="10" height="18" rx="2.5" fill="#bfe8ff" stroke="#3b2a5a" stroke-width="2" transform="rotate(-18 12 12)"/><path d="M2 9 q-1 3 0 6 M22 9 q1 3 0 6" stroke="#3b2a5a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b>Tilt to steer</b>';
+  tiltBtn.addEventListener('click',()=>{if(tilt.on)disableTilt();else enableTilt(false);MW.sfx.hop();});document.body.appendChild(tiltBtn);tiltLabel();}
 /* controls: drag sideways to slide around the tube */
-function down(e){ptr={id:e.pointerId,x:e.clientX,s0:steer};}
+function down(e){if(MW.save.tilt&&!tilt.on&&!tilt.asked){tilt.asked=true;enableTilt(true);}ptr={id:e.pointerId,x:e.clientX,s0:steer};}
 function move(e){if(!ptr||e.pointerId!==ptr.id)return;steer=clamp(ptr.s0+(e.clientX-ptr.x)/(innerWidth*.28),-1,1);}
 function up(e){if(ptr&&e.pointerId===ptr.id)ptr=null;}
 function key(c){if(c==='ArrowLeft'||c==='KeyA')keyDir=-1;else if(c==='ArrowRight'||c==='KeyD')keyDir=1;}
@@ -66,6 +83,7 @@ function special(){if(coolT>0||phase==='splash'||phase==='count')return;magT=3.5
 function update(dt){if(!built)return;t+=dt;pt+=dt;coolT=Math.max(0,coolT-dt);if(coolT<=0)MW.magicCool(false);magT=Math.max(0,magT-dt);
   for(const q of spr){q.life-=dt;q.vel[1]-=(q.g??6)*dt;q.p=V.add(q.p,V.mul(q.vel,dt));}spr=spr.filter(q=>q.life>0);
   if(keyDir)steer=clamp(steer+keyDir*dt*2.5,-1,1);
+  if(tilt.on&&!ptr&&tilt.last&&performance.now()-tilt.last<1000){const want=clamp((tilt.raw-(tilt.s0??0))/.36,-1,1);steer+=(want-steer)*Math.min(1,dt*10);}
   if(phase==='count'){const c=3-Math.floor(pt);if(c!==count&&c>=1){count=c;MW.sfx.candy();}if(pt>=3){phase='fall';pt=0;MW.sfx.whoosh();MW.sfx.splash();
       const tp=CTRL[0];for(let i=0;i<24;i++)spr.push({p:[(Math.random()-.5)*2,tp[1]-3,(Math.random()-.5)*2],vel:[(Math.random()-.5)*6,Math.random()*3,(Math.random()-.5)*6],life:1,max:1,col:[1,.9,.6],h:.6});}}
   else if(phase==='fall'||phase==='slide'){const q=sample(s),m=mult();
@@ -89,7 +107,7 @@ function riderPos(){if(phase==='count'){const tp=CTRL[0];return [0,tp[1]-1.5,0];
 function camUpdate(dt){let ct,lk,upv;const p=riderPos();
   if(phase==='count'){const tp=CTRL[0],sw=Math.sin(t*.6)*.8;ct=[sw,tp[1]-1.2,6.2];lk=[0,tp[1]-1.6,0];upv=[0,1,0];}
   else if(phase==='fall'){const q=sample(s);ct=V.add(sample(Math.max(0,s-7)).c,V.mul(q.u,.6));lk=sample(s+6).c;upv=q.u;}
-  else if(phase==='slide'){const qb=sample(Math.max(0,s-5.5)),q=sample(s);ct=V.add(qb.c,V.add(V.mul(qb.u,.55),V.mul(qb.r,Math.sin(phi)*.35)));lk=V.add(sample(s+5).c,V.mul(q.u,-.2));
+  else if(phase==='slide'){const qb=sample(Math.max(0,s-4.4)),q=sample(s);ct=V.add(qb.c,V.add(V.mul(qb.u,.8),V.mul(qb.r,Math.sin(phi)*.45)));lk=V.add(sample(s+5).c,V.mul(q.u,-.2));
     upv=V.norm(V.add(V.mul(q.u,Math.cos(phi*.45)),V.mul(q.r,-Math.sin(phi*.45))));}
   else{const ex=S[S.length-1].c;ct=[ex[0]+7,7,ex[2]-6];lk=[ex[0],1.2,ex[2]+6];upv=[0,1,0];}
   const k=1-Math.exp(-dt*(phase==='slide'||phase==='fall'?14:3));cam=V.lerp(cam,ct,k);look=V.lerp(look,lk,k);camUp=V.norm(V.lerp(camUp,upv,Math.min(1,dt*8)));}
@@ -99,7 +117,17 @@ function finish(){const sv=MW.save;sv.dropRides=(sv.dropRides||0)+1;const best=s
 /* ---------- drawing ---------- */
 let rTex={},rSrc={};
 function charTex(pose){const im=MW.charImg(pose)||MW.charImg('back')||MW.charImg('front');if(!im||!im.width)return null;if(rSrc[pose]!==im){if(rTex[pose])G.freeTex(rTex[pose]);rTex[pose]=G.texFrom(im);rSrc[pose]=im;}return rTex[pose];}
-function render(){if(!built||!G.ok)return;const inside=phase==='fall'||phase==='slide';
+/* her 3D self: standing and waving in the capsule, lying on her back feet first down the tube, arms up at the splash */
+function drawDoll(){const id=MW.save.char,tp=CTRL[0],w=Math.sin(t*9);
+  if(phase==='count'){Doll.draw(id,[0,tp[1]-2.95+.62*1.15,0],[[1,0,0],[0,1,0],[0,0,1]],-.25,Math.PI-.55+.35*w,1.15);return;}
+  if(phase==='splash'){const p=riderPos(),z=V.norm([cam[0]-p[0],0,cam[2]-p[2]]),Y=[0,1,0];Doll.draw(id,p,[V.cross(Y,z),Y,z],Math.PI-.3+.2*w,Math.PI-.3-.2*w,1.05);return;}
+  // lying on her tummy, head first, arms stretched out in front like she's flying
+  const q=sample(s),n=V.norm(V.sub(V.mul(q.u,Math.cos(phi)),V.mul(q.r,Math.sin(phi)))),Y=q.t,Zt=V.mul(n,-1),X=V.norm(V.cross(Y,Zt)),Z=V.cross(X,Y);
+  const a1=Math.PI-.12+.12*Math.sin(t*6),a2=Math.PI-.12+.12*Math.sin(t*6+1.7);let P=onWall(s,phi,RT-.44),B=[X,Y,Z];
+  if(phase==='fall'&&pt<.45){const k=pt/.45,th=Math.PI*k*k*(3-2*k),c=Math.cos(th),sn=Math.sin(th),tp=CTRL[0];
+    B=[[1,0,0],[0,c,sn],[0,-sn,c]];P=V.lerp([0,tp[1]-2.95+.62*1.15,0],P,k);}
+  Doll.draw(id,P,B,a1,a2,1.12);}
+function render(){if(!built||!G.ok)return;const inside=phase==='fall'||phase==='slide';if(tiltBtn)tiltBtn.hidden=!(MW.state==='ride'&&phase!=='splash');
   G.begin({cam,look,up:camUp,t,fogN:inside?20:80,fogF:inside?70:320,fog:inside?[.35,.2,.55]:[.85,.94,1],skyTop:[.36,.62,.98],skyLow:[.85,.94,1],near:.1});
   const tp=CTRL[0];
   if(!inside){G.surf(M.ground,1,[.42,.78,.42],[.56,.86,.48]);G.surf(M.pool,0,[.2,.65,.95],[.5,.88,1]);G.surf(M.poolRim,5,[1,.95,.85]);G.surf(M.tower,5,[1,.85,.92]);G.surf(M.deck,3,[.85,.62,.4],[.6,.4,.24]);
@@ -109,7 +137,7 @@ function render(){if(!built||!G.ok)return;const inside=phase==='fall'||phase==='
   if(!inside)for(const p of palms)add(T.palm,p,7.4);
   for(const g of gems){if(g.got)continue;if(inside&&(g.s<s-2||g.s>s+40))continue;add(g.k==='star'?T.star:T.gem,onWall(g.s,g.phi,RR-.05),g.k==='star'?1.4:.75,{rot:Math.sin(t*3+g.s)*.3});}
   for(const q of spr)add(T.spark,q.p,(q.h||.5)*(q.life/q.max*.7+.3),{a:Math.min(1,q.life/q.max*1.5),tn:q.col});
-  const p=riderPos(),pose=phase==='count'?'front':phase==='splash'?'jump':'back';add(charTex(pose),p,phase==='count'?2.4:1.9,{rot:phase==='slide'?-phi*.35:0});
+  const p=riderPos();if(window.Doll&&Doll.has(MW.save.char))drawDoll();else{const pose=phase==='count'?'front':phase==='splash'?'jump':'back';add(charTex(pose),p,phase==='count'?2.4:1.9,{rot:phase==='slide'?-phi*.35:0});}
   if(phase==='count')add(T.bob,[1.4,tp[1]-.6+Math.sin(t*4)*.12,.8],1.1);
   G.sprites(list);overlay();}
 function overlay(){const c=MW.ctx,W=innerWidth,H=innerHeight;c.clearRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle';
@@ -120,7 +148,7 @@ function overlay(){const c=MW.ctx,W=innerWidth,H=innerHeight;c.clearRect(0,0,W,H
   if(phase==='fall'||phase==='slide'){const sp=clamp(v/(40*mult()),0,1);c.save();c.strokeStyle='rgba(255,255,255,'+(.15+sp*.45).toFixed(2)+')';c.lineWidth=2;
       for(let i=0;i<22;i++){const a=i/22*TAU+t*.5,r0=Math.max(W,H)*.36,r1=r0+30+((t*1100+i*83)%140)*sp;c.beginPath();c.moveTo(W/2+Math.cos(a)*r0,H/2+Math.sin(a)*r0);c.lineTo(W/2+Math.cos(a)*r1,H/2+Math.sin(a)*r1);c.stroke();}c.restore();
     c.font='800 '+Math.round(Math.max(16,Math.min(26,H*.035)))+'px Fredoka, Nunito, sans-serif';const mph=Math.round(v*2.237);c.fillStyle='#fff';c.strokeStyle='#3b2a5a';c.lineWidth=4;
-    const txt=mph+' mph';c.strokeText(txt,W/2,H-Math.max(30,H*.06));c.fillText(txt,W/2,H-Math.max(30,H*.06));}
+    const txt=mph+' mph',my=H-Math.max(30,H*.06)-(W<560&&tiltBtn&&!tiltBtn.hidden?58:0);c.strokeText(txt,W/2,my);c.fillText(txt,W/2,my);}
   if(phase==='splash')big('Splash!',H*.3,'#ffffff',Math.round(Math.min(W,H)*.12));
   MW.drawParts();}
 

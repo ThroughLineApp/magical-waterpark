@@ -1,0 +1,55 @@
+/* Doll — a real 3D version of each character, built from simple rounded shapes in her colors
+   (big head, hair, face, outfit, arms that move). Used where she needs to look solid, like lying down
+   on the Super Slide. Drawn with GL3D; arms swing around the shoulders. */
+(function(){
+'use strict';
+const G=window.GL3D,V=G.V,TAU=Math.PI*2;
+// colors picked from each character's picture
+const LOOK={
+ ellie:{skin:[1,.85,.76],hair:[1,.55,.78],hair2:[1,.72,.88],top:[.45,.83,.86],skirt:[.76,.62,.96],shoe:[.55,.82,.9],eye:[.36,.22,.5],acc:'unicorn',style:'long'},
+ fairy:{skin:[.72,.5,.38],hair:[.56,.32,.84],hair2:[.3,.8,.82],top:[1,.33,.6],skirt:[.28,.8,.8],shoe:[1,.3,.56],eye:[.3,.18,.12],acc:'stars',style:'pigtails',wings:[1,.8,.95]},
+ mermaid:{skin:[.66,.45,.34],hair:[.48,.88,.78],hair2:[.72,.96,.9],top:[1,.56,.56],skirt:[.76,.7,.96],shoe:[.86,.8,1],eye:[.3,.18,.12],acc:'shell',style:'braid',tail:true},
+ _:{skin:[.95,.8,.7],hair:[.5,.34,.2],hair2:[.6,.42,.26],top:[.4,.62,1],skirt:[.3,.42,.9],shoe:[1,1,1],eye:[.3,.2,.15],acc:'',style:'short'}};
+const HIP=.62;
+function ell(c,r,nu,nv,fn){nu=nu||16;nv=nv||10;return G.grid(nu,nv,(u,v)=>{const a=u*TAU,b=(v-.5)*Math.PI;let d=[Math.cos(b)*Math.cos(a),Math.sin(b),Math.cos(b)*Math.sin(a)],k=1;if(fn)k=fn(d);
+  return [c[0]+d[0]*r[0]*k,c[1]+d[1]*r[1]*k-HIP,c[2]+d[2]*r[2]*k,...V.norm([d[0]/r[0],d[1]/r[1],d[2]/r[2]]),u,v];});}
+function cone(c,r0,h,r1,seg){return G.cyl([c[0],c[1]-HIP,c[2]],r0,h,seg||16,r1);}
+function caps(a,b,r){const A=[a[0],a[1]-HIP,a[2]],B=[b[0],b[1]-HIP,b[2]];return G.merge([G.tube([A,B],r,10),ell(a,[r,r,r],10,6),ell(b,[r,r,r],10,6)]);}
+function spin(part,axis,ang,about){const c=Math.cos(ang),s=Math.sin(ang),v=part.v,o=[about[0],about[1]-HIP,about[2]];
+  for(let i=0;i<v.length;i+=8)for(const off of [0,3]){const x=v[i+off]-(off?0:o[0]),y=v[i+off+1]-(off?0:o[1]),z=v[i+off+2]-(off?0:o[2]);let X=x,Y=y,Z=z;
+    if(axis==='z'){X=x*c-y*s;Y=x*s+y*c;}else if(axis==='y'){X=x*c+z*s;Z=-x*s+z*c;}else{Y=y*c-z*s;Z=y*s+z*c;}
+    v[i+off]=X+(off?0:o[0]);v[i+off+1]=Y+(off?0:o[1]);v[i+off+2]=Z+(off?0:o[2]);}return part;}
+const cache={};
+function build(id){if(cache[id])return cache[id];const L=LOOK[id]||LOOK._,P={};const put=(k,col,part)=>{(P[k]=P[k]||{c:col,parts:[]}).parts.push(part);};
+  // head and face
+  put('skin',L.skin,ell([0,1.42,0],[.36,.35,.34],20,14));put('skin',L.skin,G.cyl([0,.98-HIP,0],.075,.14,10));
+  for(const sx of [-1,1]){put('eye',L.eye,ell([sx*.135,1.4,.305],[.078,.1,.04],14,10));put('white',[1,1,1],ell([sx*.135+.028,1.445,.34],[.028,.028,.014],8,6));put('white',[1,1,1],ell([sx*.135-.02,1.37,.342],[.013,.013,.008],6,4));
+    put('blush',[1,.62,.7],ell([sx*.21,1.31,.27],[.055,.032,.015],10,6));}
+  put('mouth',[.85,.35,.45],ell([0,1.27,.325],[.045,.024,.012],10,6));
+  // hair: a cap that leaves the face open, then the style
+  put('hair',L.hair,ell([0,1.47,-.02],[.405,.4,.4],22,16,d=>{const f=d[2]-1.6*d[1];const k=Math.min(1,Math.max(0,(f-.5)/.2));return 1-.3*k*k*(3-2*k);}));
+  if(L.style==='long'){put('hair',L.hair,ell([0,1.12,-.2],[.34,.46,.17]));put('hair2',L.hair2,ell([0,.86,-.2],[.27,.24,.14]));for(const sx of [-1,1])put('hair',L.hair,ell([sx*.33,1.2,.02],[.1,.3,.12]));}
+  else if(L.style==='pigtails'){for(const sx of [-1,1]){put('hair',L.hair,ell([sx*.42,1.6,-.05],[.21,.21,.21]));put('hair2',L.hair2,ell([sx*.47,1.34,-.05],[.17,.17,.17]));put('hair2',L.hair2,ell([sx*.46,1.13,-.05],[.13,.13,.13]));}}
+  else if(L.style==='braid'){for(let i=0;i<6;i++)put(i%2?'hair2':'hair',i%2?L.hair2:L.hair,ell([0,1.18-i*.13,-.31-i*.025],[.12-i*.01,.09,.11-i*.01]));}
+  // things she wears on her head
+  if(L.acc==='unicorn'){put('gold',[1,.84,.4],spin(cone([0,1.78,.1],.065,.3,0,12),'x',.25,[0,1.78,.1]));
+    const ring=[];for(let i=0;i<=20;i++){const a=Math.PI*(-.15+i/20*1.3);ring.push([Math.cos(a)*.34,1.66-HIP,Math.sin(a)*.34]);}put('silver',[.86,.92,1],G.tube(ring,.03,6));put('gem',[1,.45,.7],ell([0,1.7,.33],[.05,.05,.03],10,6));}
+  else if(L.acc==='stars'){for(const sx of [-1,1])put('gold',[1,.86,.3],ell([sx*.22,1.8,.12],[.08,.08,.04],10,6));}
+  else if(L.acc==='shell'){put('pinkL',[1,.82,.88],cone([0,1.8,.06],.08,.16,0,10));for(const sx of [-1,1])put('pinkL',[1,.82,.88],cone([sx*.13,1.76,.08],.06,.12,0,10));}
+  // body and outfit
+  put('top',L.top,G.merge([caps([0,.8,0],[0,1.02,0],.17)]));
+  if(L.tail){put('skirt',L.skirt,G.grid(16,8,(u,v)=>{const a=u*TAU,y=.82-v*.72,r=.19*(1-v*.65)+.02,cz=-Math.sin(v*1.4)*.06;return [Math.cos(a)*r,y-HIP,Math.sin(a)*r+cz,Math.cos(a),0,Math.sin(a),u,v];}));
+    for(const sx of [-1,1])put('shoe',L.shoe,spin(ell([sx*.13,.06,-.06],[.16,.06,.06],12,6),'z',sx*.5,[sx*.04,.1,-.06]));}
+  else{put('skirt',L.skirt,cone([0,.56,0],.3,.28,.18,18));
+    for(const sx of [-1,1]){put('skin',L.skin,caps([sx*.1,.6,0],[sx*.1,.13,0],.075));put('shoe',L.shoe,ell([sx*.1,.07,.04],[.09,.075,.13],12,8));}}
+  if(L.wings)for(const sx of [-1,1])put('wing',L.wings,spin(ell([sx*.3,1.02,-.24],[.27,.36,.02],14,8),'y',sx*.5,[sx*.08,1.02,-.2]));
+  const meshes=Object.values(P).map(q=>({m:G.mesh(...Object.values(G.merge(q.parts))),c:q.c}));
+  // arms hang down from the shoulder; the shoulder is the arm's own centre
+  const arm=sx=>{const a=G.merge([G.tube([[0,0,0],[sx*.07,-.3,0]],.058,10),ell([sx*.075,-.34+HIP,0],[.07,.07,.07],10,6)]);return G.mesh(...Object.values(a));};
+  return cache[id]={meshes,armL:arm(-1),armR:arm(1),skin:L.skin,sh:[[-.22,1.0-HIP,0],[.22,1.0-HIP,0]]};}
+/* draw at pos with her body axes basis=[X (her left-right), Y (feet to head), Z (back to face)]; aL/aR = arm swing (0 down, PI over her head, -PI/2 straight out in front) */
+function draw(id,pos,basis,aL,aR,scale){const d=build(id),k=scale||1,[X,Y,Z]=basis,md=G.xform(pos,basis,0,k);for(const q of d.meshes)G.surf(q.m,5,q.c,null,{model:md});
+  [[d.armL,d.sh[0],aL],[d.armR,d.sh[1],aR]].forEach(([m,sh,a])=>{const sp=V.add(pos,V.mul(V.add(V.add(V.mul(X,sh[0]),V.mul(Y,sh[1])),V.mul(Z,sh[2])),k));
+    const Y2=V.add(V.mul(Y,Math.cos(a)),V.mul(Z,Math.sin(a))),Z2=V.add(V.mul(Y,-Math.sin(a)),V.mul(Z,Math.cos(a)));G.surf(m,5,d.skin,null,{model:G.xform(sp,[X,Y2,Z2],0,k)});});}
+window.Doll={build,draw,has:id=>!!LOOK[id],LOOK};
+})();

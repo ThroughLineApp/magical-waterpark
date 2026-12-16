@@ -79,7 +79,7 @@ function build(){if(built)return;buildPath();for(const s of STOPS){s.d=s.f*L;s.g
   scen=[];const rnd=mulberry(7);for(let d=4;d<L;d+=7){if(STOPS.some(s=>Math.abs(((s.d-d)%L+L*1.5)%L-L/2)<9))continue;for(const side of [-1,1]){const r=rnd();
       const lat=side*(HW+3.4+rnd()*7),p=world(d+rnd()*3,lat,0);if(r<.55)scen.push({k:'palm',p:[p[0],3.6,p[2]],h:7.4+rnd()*1.5});else if(r<.85)scen.push({k:'bush',p:[p[0],1.1,p[2]],h:2.2});
       else{const q=world(d,side*(HW+3),0);scen.push({k:'umb',p:[q[0],2,q[2]],h:3.6});}}}
-  buildLandmarks(cx,cz);loadPosters();built=true;}
+  buildLandmarks(cx,cz);buildWater();loadPosters();built=true;}
 let scen=[];
 function mulberry(a){return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
 function loadPosters(){const map=new Image();map.onload=()=>{for(const s of STOPS)s.tex=poster(map,s);posterReady=true;};map.src='assets/parkmap.webp';}
@@ -138,7 +138,10 @@ function buildLandmarks(cx,cz){const MAT={};
     o('awnP',G.grid(12,1,(u,v)=>[(u-.5)*9.4,5.3-v*1.3,3.1+v*2.2,0,.86,.5,u,v]));spr.push({k:'heart',p:S.lw(0,9.6,0),h:4.6});T_.heartshop={p:S.lw(0,5.5,0),r:7};}
   // snack stands
   for(const [id,aw,food] of [['snack1','awnB','icecream'],['snack2','awnP','pizza']]){const S=site(id,HW+10),o=(k,part)=>put(k,orient(part,S.p,S.f));
-    o('white',G.box([0,1.6,0],[5,3.2,3.6]));o(aw,G.grid(8,1,(u,v)=>[(u-.5)*5.6,3.4-v*.9,1.8+v*1.8,0,.86,.5,u,v]));spr.push({k:food,p:S.lw(0,5.8,0),h:4.6});}
+    o('white',G.box([0,1.6,0],[5,3.2,3.6]));o(aw,G.grid(8,1,(u,v)=>[(u-.5)*5.6,3.4-v*.9,1.8+v*1.8,0,.86,.5,u,v]));spr.push({k:food,p:S.lw(0,5.8,0),h:4.6});
+    if(id==='snack1'){// the Snack Shack has a bigger spread: a second cart, giant treats, picnic umbrellas and a sign
+      o('white',G.box([-6.2,1.3,-.6],[3.6,2.6,3]));o('awnP',G.grid(6,1,(u,v)=>[-6.2+(u-.5)*4,2.9-v*.7,.9+v*1.4,0,.86,.5,u,v]));o('pinkL',G.box([6,.9,1.2],[2.6,.2,2.6]));o('white',G.cyl([6,0,1.2],.18,.9,6));
+      spr.push({k:'popsicle',p:S.lw(-6.2,4.6,-.6),h:3.4},{k:'cotton',p:S.lw(3.6,4.4,-1.2),h:3.6},{k:'umb',p:S.lw(6,2.4,1.2),h:4},{k:'umb',p:S.lw(-9.6,2.2,2.6),h:3.6},{k:'donut',p:S.lw(-2.8,4.4,-1.4),h:2.6});}}
   // the Water Coaster: a looping track on stilts
   {const S=site('coaster',HW+24),o=(k,part)=>put(k,orient(part,S.p,S.f)),pts=[];
     for(let k=0;k<=120;k++){const a=k/120*TAU;pts.push([16*Math.cos(a),4+7*Math.pow(Math.sin(1.5*a),2),8.5*Math.sin(a)]);}
@@ -184,6 +187,12 @@ function buildLandmarks(cx,cz){const MAT={};
     for(const [c,y] of [['#ffd6e8',84],['#fff4c9',56],['#c9f0ff',30]]){x.fillStyle=c;x.beginPath();x.arc(64,y,30,0,TAU);x.fill();x.stroke();}x.fillStyle='#ff4f7a';x.beginPath();x.arc(64,4+8,9,0,TAU);x.fill();x.stroke();});
   T.pizza=G.canvasTex(160,160,(x)=>{x.lineJoin='round';x.strokeStyle='#3b2a5a';x.lineWidth=6;x.fillStyle='#e0a64a';x.beginPath();x.moveTo(14,24);x.lineTo(146,24);x.lineTo(80,154);x.closePath();x.fill();x.stroke();
     x.fillStyle='#ffcf5a';x.beginPath();x.moveTo(26,38);x.lineTo(134,38);x.lineTo(80,140);x.closePath();x.fill();x.fillStyle='#d9483b';for(const [a,b] of [[60,56],[96,58],[80,92],[72,72]]){x.beginPath();x.arc(a,b,9,0,TAU);x.fill();}});
+  T.popsicle=G.canvasTex(96,192,(x)=>{x.lineJoin='round';x.strokeStyle='#3b2a5a';x.lineWidth=6;x.fillStyle='#f3e2c0';x.fillRect(40,120,16,66);x.strokeRect(40,120,16,66);
+    x.beginPath();x.roundRect?x.roundRect(14,6,68,124,34):x.rect(14,6,68,124);x.fillStyle='#ff7fbf';x.fill();x.save();x.clip();x.fillStyle='#ffd84a';x.fillRect(0,52,96,22);x.fillStyle='#7be0e8';x.fillRect(0,86,96,22);x.restore();x.stroke();});
+  T.cotton=G.canvasTex(128,192,(x)=>{x.lineJoin='round';x.strokeStyle='#3b2a5a';x.lineWidth=6;x.fillStyle='#f3e2c0';x.fillRect(58,100,12,88);x.strokeRect(58,100,12,88);
+    for(const [cx2,cy2,r,c] of [[44,70,34,'#ffb3d9'],[84,64,36,'#b3e0ff'],[64,94,30,'#ffc9e6'],[62,36,30,'#ffd6ec']]){x.fillStyle=c;x.beginPath();x.arc(cx2,cy2,r,0,TAU);x.fill();x.stroke();}});
+  T.donut=G.canvasTex(128,128,(x)=>{x.lineWidth=6;x.strokeStyle='#3b2a5a';x.fillStyle='#e0a64a';x.beginPath();x.arc(64,64,56,0,TAU);x.fill();x.stroke();x.fillStyle='#ff8fc8';x.beginPath();x.arc(64,60,48,0,TAU);x.fill();
+    x.fillStyle='#fff';x.beginPath();x.arc(64,64,18,0,TAU);x.fill();x.stroke();const cs=['#ffd84a','#5bc0eb','#fff','#7be08f'];for(let i=0;i<16;i++){const a=i*.9,r=30+(i%3)*6;x.fillStyle=cs[i%4];x.fillRect(64+Math.cos(a)*r,60+Math.sin(a)*r,9,4);}});
   T.crystal=G.canvasTex(96,128,(x)=>{x.lineJoin='round';x.strokeStyle='#3b2a5a';x.lineWidth=5;for(const [cx2,h,c] of [[30,80,'#b38cff'],[64,120,'#d6b8ff'],[78,70,'#9f7bff']]){x.fillStyle=c;x.beginPath();x.moveTo(cx2-14,126);x.lineTo(cx2-14,126-h*.7);x.lineTo(cx2,126-h);x.lineTo(cx2+14,126-h*.7);x.lineTo(cx2+14,126);x.closePath();x.fill();x.stroke();}});
   T.bulb=T.spark;}
 /* the wheel turns: where gondola i hangs, and any point on the turning wheel */
@@ -199,8 +208,11 @@ function drawWorld(o,opt){opt=opt||{};G.begin(o);
   for(const q of LM.mats)G.surf(q.mesh,q.mode,q.A,q.B);
   if(LM.wRim){const md=G.xform(WH.hub,[WH.P,WH.Y,WH.A],WH.ang);G.surf(LM.wRim,5,[.66,.44,1],null,{model:md});G.surf(LM.wSpoke,5,[1,.97,1],null,{model:md});G.surf(LM.wStar,5,[1,.85,.25],null,{model:md});
     for(let i=0;i<WH.n;i++){if(i===opt.skipGondola)continue;const md2=G.xform(gpos(i),[WH.P,WH.Y,WH.A],0);G.surf(LM.gCup,5,[1,.84,.3],null,{model:md2});G.surf(LM.gRoof,5,ROOFS[i%4],null,{model:md2});}}
-  G.surf(M.glow,7,[.6,.9,1],null,{blend:true});
+  if(WF)G.surf(WF.rock,4,[.55,.5,.62],[.8,.76,.84]);
+  G.surf(M.glow,7,[.6,.9,1],null,{blend:true});if(WF)G.surf(WF.curtain,9,[.55,.85,1],[.88,.97,1],{blend:true});
   const list=[];const add=(tx,p,h,o2)=>{if(tx)list.push(Object.assign({tx,p,h},o2||{}));};
+  for(const r of RAPIDS)for(const f of r.foam){const p=world(f.d+((t*2.2+f.ph)%1.1),f.lat,.25);add(T.spark,p,.8+.4*Math.sin(t*5+f.ph),{a:.85,tn:[1,1,1]});}
+  if(WF)for(let i=0;i<10;i++){const p=world(WF.d+.8,lerp(-HW+.3,HW-.3,i/9),.35);add(T.spark,p,1.7+.5*Math.sin(t*7+i*1.3),{a:.9});}
   for(const s of scen)add(T[s.k],s.p,s.h);
   for(const s of LM.spr)add(T[s.k],s.p,s.h);
   if(posterReady)for(const s of STOPS){const p=world(s.d,s.side*(HW+4.8),0);add(s.tex,[p[0],3.1,p[2]],6.2);}
@@ -210,7 +222,17 @@ function drawWorld(o,opt){opt=opt||{};G.begin(o);
 
 /* ---------- state ---------- */
 let phase='idle',t=0,d=0,lat=0,latT=0,y=0,speed=4.3,boostT=0,coolT=0,lap=1,near=null,act=null,actT=0,ptr=null,keyDir=0,spr=[],prizes=[],ents=[],cam=[0,10,0],look=[0,0,10],coinsHere=0,btn=null,lastTipT=0;
-const BASE=4.3;
+const BASE=4.3,SPEEDS=[['Slow',.6],['Medium',1],['Fast',1.7]];
+let RAPIDS=[],WF=null,wfT=0,inRap=false,drops=[];
+function buildWater(){RAPIDS=[];for(const k of [2,7]){const a=STOPS[k].d,b=STOPS[k+1].d,m=(a+b)/2;RAPIDS.push({a:m-13,b:m+13,foam:[]});}
+  const rnd=mulberry(11);for(const r of RAPIDS)for(let d=r.a;d<r.b;d+=1.1)for(let i=0;i<2;i++)r.foam.push({d:d+rnd(),lat:(rnd()-.5)*2*(HW-.6),ph:rnd()*6});
+  // a waterfall pours over the river just before the Adventure Cave: she floats right through it
+  const cave=STOPS.find(q=>q.id==='cave');WF={d:cave.d-17};const parts=[],a=at(WF.d),ang=Math.atan2(a.tz,a.tx);
+  for(const sd of [-1,1]){const p=world(WF.d,sd*(HW+1.4),0);parts.push(G.cyl([p[0],0,p[2]],1.5,8.2,12,1.2));}
+  const L0=world(WF.d,-(HW+2.6),0),L1=world(WF.d,HW+2.6,0);parts.push(G.tube([[L0[0],8,L0[2]],[L1[0],8,L1[2]]],1.3,10));
+  WF.rock=G.mesh(...Object.values(G.merge(parts)));
+  WF.curtain=G.mesh(...Object.values(G.grid(10,8,(u,v)=>{const p=world(WF.d+Math.sin(v*1.5)*.6,lerp(-HW-.4,HW+.4,u),lerp(7.2,.1,v));return [p[0],p[1],p[2],-a.tx,0,-a.tz,u,v];})));}
+const inRapids=x=>RAPIDS.find(r=>{const dd=((x-r.a)%L+L)%L;return dd<r.b-r.a;});
 function makePrizes(){prizes=[];const rnd=mulberry(lap*13+5);
   for(let k=0;k<STOPS.length;k++){const a=STOPS[k].d+12,b=STOPS[(k+1)%STOPS.length].d+(k+1===STOPS.length?L:0)-12;if(b-a<8)continue;
     const mid=(a+b)/2,pat=k%3;
@@ -226,15 +248,19 @@ function ensureBtn(){if(btn)return;btn=document.createElement('button');btn.id='
   btn.addEventListener('click',()=>go());document.body.appendChild(btn);
   mapBtn=document.createElement('button');mapBtn.id='rvMap';mapBtn.type='button';mapBtn.className='chip rvmap';mapBtn.hidden=true;mapBtn.setAttribute('aria-label','Park map');
   mapBtn.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z M9 4v13.5 M15 6.5V20" fill="#bfe8ff" stroke="#3b2a5a" stroke-width="2.2" stroke-linejoin="round"/></svg><b>Map</b>';
-  mapBtn.addEventListener('click',()=>{if(phase==='float'&&MW.openMap)MW.openMap();});document.body.appendChild(mapBtn);}
+  mapBtn.addEventListener('click',()=>{if(phase==='float'&&MW.openMap)MW.openMap();});document.body.appendChild(mapBtn);
+  spdBtn=document.createElement('button');spdBtn.id='rvSpd';spdBtn.type='button';spdBtn.className='chip rvspd';spdBtn.hidden=true;spdBtn.innerHTML='<i></i><b></b>';
+  spdBtn.addEventListener('click',()=>{MW.save.riverSpd=(spdI()+1)%3;MW.persist();spdLabel();MW.sfx.hop();MW.say(SPEEDS[spdI()][0]+'!',innerWidth/2,innerHeight*.3,'#fff3a8',30);});document.body.appendChild(spdBtn);spdLabel();}
+let spdBtn=null;const spdI=()=>{const v=MW.save.riverSpd;return v===0||v===2?v:1;};
+function spdLabel(){if(!spdBtn)return;const i=spdI();spdBtn.querySelector('b').textContent=SPEEDS[i][0];spdBtn.querySelector('i').textContent='>'.repeat(i+1);spdBtn.dataset.spd=i;}
 function setBtn(s){ensureBtn();if(!s||phase!=='float'){btn.hidden=true;return;}const ic=s.kind==='geyser'?'⬆':'';
   const txt=s.soon?'Ferris Wheel: coming soon!':s.kind==='geyser'?'Geyser up to '+s.name:s.kind==='snack'?'Stop at the '+s.name:s.id==='cabana'?'Get off at My Cabana':'Get off at '+s.name;
   btn.querySelector('span').textContent=txt;btn.querySelector('i').className=s.kind==='geyser'?'up':s.kind==='snack'?'snack':'dock';btn.classList.toggle('soon',!!s.soon);btn.dataset.stop=s.id;btn.hidden=false;}
-function enter(stopId,after){if(!G.init())return false;build();ensureBtn();mapBtn.hidden=false;const s=STOPS.find(q=>q.id===stopId);d=s?wrap(s.d+(after?2.5:-11)):wrap(STOPS[0].d+2.5);
+function enter(stopId,after){if(!G.init())return false;build();ensureBtn();mapBtn.hidden=false;spdBtn.hidden=false;spdLabel();inRap=false;drops=[];const s=STOPS.find(q=>q.id===stopId);d=s?wrap(s.d+(after?2.5:-11)):wrap(STOPS[0].d+2.5);
   lat=latT=s&&!after?0:0;y=0;phase='float';act=null;near=null;ptr=null;keyDir=0;boostT=0;spr=[];if(!prizes.length)makePrizes();makeEnts();
   const a=at(d);cam=[a.x-a.tx*10,6,a.z-a.tz*10];look=world(d+7,0,.6);MW.magicCool(coolT>0);label();G.show();return true;}
 function label(){MW.setLabel('Lazy River · Lap '+lap);MW.updHUD();}
-function hide(){G.hide();if(btn)btn.hidden=true;if(mapBtn)mapBtn.hidden=true;}
+function hide(){G.hide();if(btn)btn.hidden=true;if(mapBtn)mapBtn.hidden=true;if(spdBtn)spdBtn.hidden=true;}
 
 /* controls: drag sideways to steer */
 function down(e){if(phase!=='float')return;ptr={id:e.pointerId,x:e.clientX,lat0:latT,moved:false};}
@@ -248,16 +274,21 @@ function go(stop){const s=stop||near;if(!s||phase!=='float')return;
   act=s;actT=0;phase=s.kind==='geyser'?'lift':'dock';setBtn(null);if(phase==='lift'){MW.sfx.whoosh();MW.sfx.splash();}else MW.sfx.candy();}
 
 /* ---------- update ---------- */
-function update(dt){if(!built)return;t+=dt;WH.ang+=dt*TAU/40;coolT=Math.max(0,coolT-dt);if(coolT<=0)MW.magicCool(false);
+function update(dt){if(!built)return;t+=dt;WH.ang+=dt*TAU/40;coolT=Math.max(0,coolT-dt);wfT=Math.max(0,wfT-dt);for(const q of drops)q.y+=q.v*dt;drops=drops.filter(q=>q.y<1.2);if(coolT<=0)MW.magicCool(false);
   for(const q of spr){q.life-=dt;q.vel[1]-=(q.g??7)*dt;q.p=V.add(q.p,V.mul(q.vel,dt));}spr=spr.filter(q=>q.life>0);
   // geyser spray, always
   for(const s of STOPS)if(s.kind==='geyser'&&Math.abs(((s.d-d)%L+L*1.5)%L-L/2)<70&&Math.random()<dt*14){const g=world(s.d,s.glat,0);spr.push({p:[g[0]+(Math.random()-.5),.3,g[2]+(Math.random()-.5)],vel:[(Math.random()-.5)*1.2,6+Math.random()*4+(Math.sin(t*1.3+s.d)>.7?6:0),(Math.random()-.5)*1.2],life:1.6,max:1.6,col:[.75,.92,1],h:.9});}
-  if(phase==='float'){boostT=Math.max(0,boostT-dt);const sp=BASE*(boostT>0?2.1:1)*(near&&!near.soon?.55:1);/* the water slows by each stop so there is time to tap */const od=d;d=wrap(d+sp*dt);if(d<od-L/2){lap++;makePrizes();label();MW.say('Lap '+lap+'!',innerWidth/2,innerHeight*.3,'#ffffff',30);}
+  if(phase==='float'){boostT=Math.max(0,boostT-dt);const rap=inRapids(d),sk=SPEEDS[spdI()][1];
+    if(!!rap!==inRap){inRap=!!rap;if(inRap){MW.sfx.whoosh();MW.say('Rapids! Wheee!',innerWidth/2,innerHeight*.3,'#ffffff',30);}}
+    const sp=BASE*sk*(boostT>0?2.1:1)*(rap?1.9:1)*(near&&!near.soon?.55:1);/* the water slows by each stop so there is time to tap */const od=d;d=wrap(d+sp*dt);
+    if(WF){const a0=((WF.d-od)%L+L)%L,a1=((WF.d-d)%L+L)%L;if(a1>a0&&a0<5){wfT=1.4;MW.sfx.bigsplash();MW.say('Splash!',innerWidth/2,innerHeight*.32,'#bfe8ff',40);
+      for(let i=0;i<40;i++)drops.push({x:Math.random(),y:-Math.random()*.3,v:.6+Math.random()*.9,r:4+Math.random()*9});const p=world(d,lat,1.5);for(let i=0;i<30;i++)spr.push({p:p.slice(),vel:[(Math.random()-.5)*5,2+Math.random()*4,(Math.random()-.5)*5],life:1,max:1,col:[.85,.96,1],h:.6});}}
+    if(rap)y=Math.abs(Math.sin(t*6))*.25;else y*=.9;if(d<od-L/2){lap++;makePrizes();label();MW.say('Lap '+lap+'!',innerWidth/2,innerHeight*.3,'#ffffff',30);}
     if(keyDir)latT=clamp(latT+keyDir*dt*7,-LANE,LANE);lat+=(latT-lat)*Math.min(1,dt*4);
     collect();friends(dt);
     // which stop is coming up?
     let best=null,bd=1e9;for(const s of STOPS){const dd=((s.d-d)%L+L)%L;const v=dd<13?dd:(dd>L-3?dd-L:1e9);if(v<bd&&v<13){bd=v;best=s;}}
-    if(best!==near){near=best;setBtn(near);if(near&&!near.soon)MW.sfx.candy();}
+    if(best!==near){near=best;setBtn(near);if(near&&!near.soon){if(near.kind==='geyser')MW.sfx.fountain();else MW.sfx.chime();}}
     // steering into a geyser launches her
     for(const s of STOPS)if(s.kind==='geyser'&&!s.soon){const dd=Math.abs(((s.d-d)%L+L*1.5)%L-L/2);if(dd<1.5&&Math.abs(lat-s.glat)<1.4){go(s);break;}}
     if(Math.random()<dt*8*(boostT>0?3:1)){const p=world(d-1.2,lat+(Math.random()-.5)*1.4,.2);spr.push({p,vel:[(Math.random()-.5),1.2,(Math.random()-.5)],life:.7,max:.7,col:[.9,.97,1],h:.45});}}
@@ -300,6 +331,7 @@ function overlay(){const c=MW.ctx,W=innerWidth,H=innerHeight;c.clearRect(0,0,W,H
   for(const e of ents){if(e.k!=='friend')continue;const sc=G.project(world(e.d,e.lat,3.4));if(!sc||sc.x<0||sc.x>W||sc.y<0||sc.y>H||sc.w>60)continue;
     const tw=c.measureText(e.name).width+18;c.fillStyle='rgba(255,255,255,.9)';c.strokeStyle='#3b2a5a';c.lineWidth=2.5;c.beginPath();c.roundRect?c.roundRect(sc.x-tw/2,sc.y-14,tw,28,14):c.rect(sc.x-tw/2,sc.y-14,tw,28);c.fill();c.stroke();
     c.fillStyle='#3b2a5a';c.fillText(e.name,sc.x,sc.y+1);}
+  if(drops.length){c.save();for(const q of drops){c.fillStyle='rgba(200,235,255,.55)';c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2;c.beginPath();c.ellipse(q.x*W,q.y*H,q.r*.7,q.r,0,0,TAU);c.fill();c.stroke();}c.restore();}
   if(phase==='lift'&&actT>1.2){c.save();c.globalAlpha=Math.min(1,(actT-1.2)*2);const fs=Math.round(Math.min(W,H)*.08);c.font='800 '+fs+'px Fredoka, Nunito, sans-serif';c.lineWidth=fs*.16;c.strokeStyle='#3b2a5a';c.fillStyle='#fff';
     c.strokeText('Whoosh!',W/2,H*.3);c.fillText('Whoosh!',W/2,H*.3);c.restore();}
   MW.drawParts();}
@@ -307,6 +339,6 @@ function overlay(){const c=MW.ctx,W=innerWidth,H=innerHeight;c.clearRect(0,0,W,H
 window.River={enter,update,render,down,move,up,key,keyUp,special,hide,go,STOPS,
   world:{build:()=>{if(!G.init())return false;build();return true;},draw:drawWorld,WH,LM,T,STOPS,at,world:(d,l,y)=>world(d,l,y),wrap:x=>wrap(x),gpos,whPt,trackPt,get L(){return L;},set t(v){t=v;},get t(){return t;}},
   stopName:id=>{const s=STOPS.find(q=>q.id===id);return s?s.name:'';},
-  _state(){return {phase,d:+d.toFixed(1),L,lat:+lat.toFixed(2),near:near&&near.id,lap,btn:!!(btn&&!btn.hidden)};},
-  _goto(id){const s=STOPS.find(q=>q.id===id);if(s){d=wrap(s.d-6);lat=latT=0;}}};
+  _state(){return {phase,d:+d.toFixed(1),L,lat:+lat.toFixed(2),near:near&&near.id,lap,btn:!!(btn&&!btn.hidden),spd:spdI(),rapids:inRap,wf:WF&&+WF.d.toFixed(1),splash:wfT>0};},
+  _goto(id){const s=STOPS.find(q=>q.id===id);if(s){d=wrap(s.d-6);lat=latT=0;}},_at(x){d=wrap(x);lat=latT=0;},_rapids(){return RAPIDS.map(r=>[+r.a.toFixed(1),+r.b.toFixed(1)]);}};
 })();

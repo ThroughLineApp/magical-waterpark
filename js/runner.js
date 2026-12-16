@@ -227,11 +227,16 @@ function drawPlayer(){
   const fy=proj(px,py,pz);if(!img||!img.width||!fy)return;
   const run=py<=.01&&slideT<=0&&boostT<=0&&phase==='run',bob=run?Math.abs(Math.sin(t*11))*.09:0;
   let sy=1,sx=1,rot=lean*.16+(run?Math.sin(t*11)*.05:0);
-  if(slideT>0){sy=.58;sx=1.12;rot=0;if(Math.random()<.5)MW.splashAt(p.x+rnd(-20,20),p.y-4,1);}
+  const sliding=slideT>0;if(sliding){rot=-.06;if(Math.random()<.6)MW.splashAt(p.x+rnd(-26,26),p.y-6,1);}
   if(py>.01&&boostT<=0){rot+=-.08;sy=1.04;}
   if(crashT>0){rot+=Math.sin(t*30)*.18;}
   const h=PH*fy.s,w=h*img.width/img.height,blink=inv>0&&crashT<=0&&Math.floor(inv*12)%2;
-  c.save();c.globalAlpha=blink?.45:1;c.translate(fy.x,fy.y-bob*fy.s);c.rotate(rot);c.scale(sx,sy);c.drawImage(img,-w/2,-h,w,h);c.restore();
+  if(sliding){// sliding low through the water: she sinks down (same shape, not squashed) with a big splash in front
+    const dip=h*.44*Math.min(1,(.8-slideT)*8,slideT*8+.2);c.save();c.globalAlpha=blink?.45:1;c.beginPath();c.rect(fy.x-w,fy.y-h*1.2,w*2,h*1.2-h*.02);c.clip();c.translate(fy.x,fy.y+dip);c.rotate(rot);c.drawImage(img,-w/2,-h,w,h);c.restore();
+    c.save();c.translate(fy.x,fy.y);c.fillStyle='rgba(255,255,255,.92)';c.strokeStyle='rgba(91,192,235,.95)';c.lineWidth=Math.max(2,w*.05);
+    for(let i=-2;i<=2;i++){const sw=w*(.34-Math.abs(i)*.04),sh=h*(.22-Math.abs(i)*.04)*(1+.15*Math.sin(t*20+i));c.beginPath();c.ellipse(i*w*.2,-sh*.35,sw*.5,sh,0,Math.PI,0);c.fill();c.stroke();}
+    c.restore();}
+  else{c.save();c.globalAlpha=blink?.45:1;c.translate(fy.x,fy.y-bob*fy.s);c.rotate(rot);c.scale(sx,sy);c.drawImage(img,-w/2,-h,w,h);c.restore();}
   if(shield){c.strokeStyle='rgba(170,225,255,.9)';c.lineWidth=4;c.fillStyle='rgba(190,235,255,.22)';c.beginPath();c.ellipse(fy.x,fy.y-h*.5,w*.85,h*.62,0,0,Math.PI*2);c.fill();c.stroke();}
   if(magT>0){c.strokeStyle='rgba(255,79,154,'+(.4+.3*Math.sin(t*10))+')';c.lineWidth=3;c.beginPath();c.arc(fy.x,fy.y-h*.5,h*.75,0,Math.PI*2);c.stroke();}
   // Bob flies beside her (or carries her during the lift)

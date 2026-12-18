@@ -175,9 +175,10 @@ function render(){if(ui)ui.hidden=!(phase==='pick'&&MW.state==='ride');if(!W_||!
   if(rbOn&&rb){const c=rainbowAt(),WH=W_.WH,md=G.xform(c,[WH.P,WH.Y,WH.A],0,70*rbK);for(const q of rb)G.surf(q.m,5,q.c,null,{model:md});}
   const add=(tx,p,h,o)=>{if(tx)list3.push(Object.assign({tx,p,h},o||{}));};
   for(const id of ['balloon','gull','bob','butterfly','friend','unifloat','shark','kite']){const q=tpos(id);if(!q||!q.vis)continue;
-    if(id==='friend'){add(T.tube,[q.p[0],.6,q.p[2]],1.9);add(friendTx(other),q.p,q.h);continue;}
+    if(id==='friend'){add(T.tube,[q.p[0],.6,q.p[2]],1.9,{stand:1});add(friendTx(other),q.p,q.h,{stand:1,lit:1});continue;}
     if(id==='butterfly'){add(T.butterfly,q.p,q.h,{w:q.h*1.16*(.35+.65*Math.abs(Math.sin(t*14)))});continue;}
-    add(T[id],q.p,q.h,{flip:q.flip||0,rot:q.rot||0});}
+    const who=id==='bob'||id==='gull'||id==='shark';
+    add(T[id],q.p,q.h,{flip:q.flip||0,rot:q.rot||0,stand:who?1:0,lit:who?1:0});}
   for(const q of fw)if(q.boom&&1.7-q.life<.3)add(T.spark,q.c,18*(1-(1.7-q.life)/.3)+3,{tn:[1,1,.9]});
   G.sprites(list3);
   if(snapReq){const r=snapReq;snapReq=null;afterSnap(r,grabPhoto(r));}

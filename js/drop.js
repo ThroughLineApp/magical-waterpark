@@ -91,7 +91,7 @@ function update(dt){if(!built)return;t+=dt;pt+=dt;coolT=Math.max(0,coolT-dt);if(
     if(phase==='fall'&&s>FALL_END){phase='slide';pt=0;}
     // where she settles in the tube: gravity plus the turn pushing her out, plus steering
     const D=V.sub([0,-9.8,0],V.mul(q.k,v*v*.38)),dr=V.dot(D,q.r),du=V.dot(D,q.u);const rest=Math.atan2(dr,-du);
-    const tgt=phase==='fall'?steer*1.2:clamp(rest,-1.2,1.2)+steer*1.05;phi+=(tgt-phi)*Math.min(1,dt*(phase==='fall'?3:4.5));
+    const tgt=phase==='fall'?steer*1.2:clamp(rest,-1.2,1.2)+steer*1.05;phi+=(tgt-phi)*(1-Math.exp(-dt*(phase==='fall'?7:10)));
     // gems
     for(const g of gems){if(g.got)continue;const ds=g.s-s;if(ds<-1.5)continue;if(ds>4)break;
       const near=Math.abs(ds)<1.3&&Math.abs(((g.phi-phi+Math.PI*3)%TAU)-Math.PI)*RR<1.05;if(near||(magT>0&&ds<3&&ds>-1)){g.got=true;
@@ -110,7 +110,7 @@ function camUpdate(dt){let ct,lk,upv;const p=riderPos();
   else if(phase==='slide'){const qb=sample(Math.max(0,s-4.4)),q=sample(s);ct=V.add(qb.c,V.add(V.mul(qb.u,.8),V.mul(qb.r,Math.sin(phi)*.45)));lk=V.add(sample(s+5).c,V.mul(q.u,-.2));
     upv=V.norm(V.add(V.mul(q.u,Math.cos(phi*.45)),V.mul(q.r,-Math.sin(phi*.45))));}
   else{const ex=S[S.length-1].c;ct=[ex[0]+7,7,ex[2]-6];lk=[ex[0],1.2,ex[2]+6];upv=[0,1,0];}
-  const k=1-Math.exp(-dt*(phase==='slide'||phase==='fall'?14:3));cam=V.lerp(cam,ct,k);look=V.lerp(look,lk,k);camUp=V.norm(V.lerp(camUp,upv,Math.min(1,dt*8)));}
+  const k=1-Math.exp(-dt*(phase==='slide'||phase==='fall'?14:3));cam=V.lerp(cam,ct,k);look=V.lerp(look,lk,k);camUp=V.norm(V.lerp(camUp,upv,1-Math.exp(-dt*8)));}
 function finish(){const sv=MW.save;sv.dropRides=(sv.dropRides||0)+1;const best=sv.dropBest||0,nb=got+stars*5>best;if(nb)sv.dropBest=got+stars*5;MW.persist();
   MW.done({kind:'drop',gems:got,gemsTotal:gems.filter(g=>g.k==='gem').length,stars,starsTotal,coins,top:Math.round(top*2.237),level:lvl,newBest:nb&&best>0});}
 
@@ -137,8 +137,9 @@ function render(){if(!built||!G.ok)return;const inside=phase==='fall'||phase==='
   if(!inside)for(const p of palms)add(T.palm,p,7.4);
   for(const g of gems){if(g.got)continue;if(inside&&(g.s<s-2||g.s>s+40))continue;add(g.k==='star'?T.star:T.gem,onWall(g.s,g.phi,RR-.05),g.k==='star'?1.4:.75,{rot:Math.sin(t*3+g.s)*.3});}
   for(const q of spr)add(T.spark,q.p,(q.h||.5)*(q.life/q.max*.7+.3),{a:Math.min(1,q.life/q.max*1.5),tn:q.col});
-  const p=riderPos();if(window.Doll&&Doll.has(MW.save.char))drawDoll();else{const pose=phase==='count'?'front':phase==='splash'?'jump':'back';add(charTex(pose),p,phase==='count'?2.4:1.9,{rot:phase==='slide'?-phi*.35:0});}
-  if(phase==='count')add(T.bob,[1.4,tp[1]-.6+Math.sin(t*4)*.12,.8],1.1);
+  const p=riderPos();if(window.Doll&&Doll.has(MW.save.char))drawDoll();else{const flying=phase==='slide'||phase==='fall',pose=phase==='count'?'front':phase==='splash'?'jump':'back';
+    add(charTex(pose),p,phase==='count'?2.4:1.9,{rot:phase==='slide'?-phi*.35:0,stand:!flying,lit:1});}
+  if(phase==='count')add(T.bob,[1.4,tp[1]-.6+Math.sin(t*4)*.12,.8],1.1,{stand:1,lit:1});
   G.sprites(list);overlay();}
 function overlay(){const c=MW.ctx,W=innerWidth,H=innerHeight;c.clearRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle';
   const big=(txt,y,col,fs)=>{c.font='800 '+fs+'px Fredoka, Nunito, sans-serif';c.lineWidth=fs*.16;c.strokeStyle='#3b2a5a';c.fillStyle=col;c.strokeText(txt,W/2,y);c.fillText(txt,W/2,y);};

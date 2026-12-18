@@ -40,8 +40,10 @@ const FS_SKY=`precision mediump float;varying float vY;uniform vec3 uTop,uLow;vo
 const VS_SPR=`attribute vec2 aC;uniform mat4 uPr,uVw;uniform vec3 uPos,uR,uUp,uCam;uniform vec2 uSz;uniform float uRot,uFlip,uFogN,uFogF;varying vec2 vT;varying float vF;
 void main(){float cs=cos(uRot),sn=sin(uRot);vec2 c=vec2(aC.x*cs-aC.y*sn,aC.x*sn+aC.y*cs);vec3 p=uPos+uR*c.x*uSz.x+uUp*c.y*uSz.y;
  vT=vec2(uFlip>0.?.5-aC.x:aC.x+.5,.5-aC.y);vF=clamp((length(uPos-uCam)-uFogN)/(uFogF-uFogN),0.,.8);gl_Position=uPr*uVw*vec4(p,1.);}`;
-const FS_SPR=`precision mediump float;varying vec2 vT;varying float vF;uniform sampler2D uTx;uniform float uAl;uniform vec3 uTn,uFog;
-void main(){vec4 c=texture2D(uTx,vT);if(c.a<.04)discard;gl_FragColor=vec4(mix(c.rgb*uTn,uFog,vF),c.a*uAl);}`;
+const FS_SPR=`precision mediump float;varying vec2 vT;varying float vF;uniform sampler2D uTx;uniform float uAl,uLit;uniform vec3 uTn,uFog;
+void main(){vec4 c=texture2D(uTx,vT);if(c.a<.04)discard;
+  float shade=mix(1.,mix(1.06,.8,smoothstep(.08,.95,vT.y)),clamp(uLit,0.,1.));
+  gl_FragColor=vec4(mix(c.rgb*uTn*shade,uFog,vF),c.a*uAl);}`;
 
 let cv=null,gl=null,ok=null,S,K,P,quad,cssW=0,cssH=0,dpr=1,slow=0,perf={n:0,ms:0,last:0},onLost=null;
 const st={proj:null,view:null,cam:[0,0,0],look:[0,0,-1],up:[0,1,0],fogN:60,fogF:260,fog:[.86,.94,1],t:0};
@@ -87,10 +89,13 @@ function freeTex(x){if(x&&gl)gl.deleteTexture(x.t);}
 function show(){if(cv&&cv.style.display==='none')cv.style.display='block';}
 function hide(){if(cv&&cv.style.display!=='none')cv.style.display='none';}
 /* one frame: sky, then surfaces, then sprites far to near */
+/* Portrait used to open the lens past 90° to keep the same horizontal view, which stretched
+   everyone at the edges. Cap the vertical lens near 74° so tablets stay in proportion. */
+function fitFov(fov,asp){if(!(asp>0)||asp>=1)return fov;return Math.min(1.29,2*Math.atan(Math.tan(fov/2)/Math.max(asp,.35)));}
 function begin(o){const W=innerWidth,H=innerHeight,want=Math.min(devicePixelRatio||1,1.5)*(slow>2?.75:1);
   if(W!==cssW||H!==cssH||want!==dpr){cssW=W;cssH=H;dpr=want;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}show();
   const now=performance.now();if(perf.last&&now-perf.last<250){perf.ms+=now-perf.last;perf.n++;if(perf.n>=60){if(perf.ms/perf.n>28&&slow<3)slow++;perf.n=0;perf.ms=0;}}perf.last=now;
-  Object.assign(st,o);const asp=cv.width/cv.height,fov=o.fov||1.08;st.proj=persp(asp<1?Math.min(1.75,2*Math.atan(Math.tan(fov/2)/asp)):fov,asp,o.near||.3,o.far||600);
+  Object.assign(st,o);const asp=cv.width/cv.height,fov=o.fov||1.08;st.proj=persp(fitFov(fov,asp),asp,o.near||.3,o.far||600);
   st.view=lookAt(st.cam,st.look,st.up||[0,1,0]);gl.viewport(0,0,cv.width,cv.height);const f=st.fog;gl.clearColor(f[0],f[1],f[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.disable(gl.DEPTH_TEST);gl.useProgram(K.p);gl.uniform3fv(K.u.uTop,o.skyTop||[.33,.6,.98]);gl.uniform3fv(K.u.uLow,o.skyLow||f);bindQuad(K.a.aC);gl.drawArrays(gl.TRIANGLES,0,6);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(S.p);
@@ -108,14 +113,27 @@ function surf(m,mode,A,B,opt){if(!m)return;opt=opt||{};gl.useProgram(S.p);gl.uni
   if(opt.always)gl.depthFunc(gl.LEQUAL);if(opt.blend){gl.disable(gl.BLEND);gl.depthMask(true);}
   gl.disableVertexAttribArray(S.a.aP);if(S.a.aN>=0)gl.disableVertexAttribArray(S.a.aN);if(S.a.aU>=0)gl.disableVertexAttribArray(S.a.aU);}
 function bindQuad(loc){gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);}
-/* sprites: [{tx, p:[x,y,z], h, a, tn, rot, flip, w}] — p is the centre; w overrides width */
+/* sprites: [{tx, p:[x,y,z], h, a, tn, rot, flip, w, stand, lit}] — p is the centre; w overrides width.
+   stand:1 keeps people upright (yaw-only billboard) so they don't lie flat when the camera looks down.
+   A steep top-down glance blends back toward the camera so they don't turn into a sliver. */
+function spriteBasis(stand){const vw=st.view,sphR=[vw[0],vw[4],vw[8]],sphU=[vw[1],vw[5],vw[9]];
+  if(!stand)return {r:sphR,u:sphU};
+  const fw=V.norm(V.sub(st.look,st.cam));let fx=fw[0],fz=fw[2],fl=Math.hypot(fx,fz);
+  if(fl<1e-4){fx=sphR[0];fz=sphR[2];fl=Math.hypot(fx,fz)||1;}fx/=fl;fz/=fl;
+  const yawR=[fz,0,-fx],yawU=[0,1,0],pitch=Math.abs(fw[1]),b=pitch<.62?0:pitch>.92?1:(pitch-.62)/.3;
+  const mix=(a,c)=>[a[0]+(c[0]-a[0])*b,a[1]+(c[1]-a[1])*b,a[2]+(c[2]-a[2])*b];
+  return {r:V.norm(mix(yawR,sphR)),u:V.norm(mix(yawU,sphU))};}
 function sprites(list){const fw=V.norm(V.sub(st.look,st.cam));for(const q of list)q.d=V.dot(V.sub(q.p,st.cam),fw);list.sort((a,b)=>b.d-a.d);
   gl.useProgram(P.p);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-  const vw=st.view;gl.uniformMatrix4fv(P.u.uPr,false,st.proj);gl.uniformMatrix4fv(P.u.uVw,false,vw);gl.uniform3f(P.u.uR,vw[0],vw[4],vw[8]);gl.uniform3f(P.u.uUp,vw[1],vw[5],vw[9]);
+  const vw=st.view;gl.uniformMatrix4fv(P.u.uPr,false,st.proj);gl.uniformMatrix4fv(P.u.uVw,false,vw);
   gl.uniform3fv(P.u.uCam,st.cam);gl.uniform3fv(P.u.uFog,st.fog);gl.uniform1f(P.u.uFogN,st.fogN);gl.uniform1f(P.u.uFogF,st.fogF);
   bindQuad(P.a.aC);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(P.u.uTx,0);
-  for(const q of list){if(!q.tx||q.d<.3||q.d>st.fogF+40)continue;gl.bindTexture(gl.TEXTURE_2D,q.tx.t);gl.uniform3fv(P.u.uPos,q.p);gl.uniform2f(P.u.uSz,q.w||q.h*q.tx.asp,q.h);
-    gl.uniform1f(P.u.uRot,q.rot||0);gl.uniform1f(P.u.uFlip,q.flip||0);gl.uniform1f(P.u.uAl,q.a??1);gl.uniform3fv(P.u.uTn,q.tn||[1,1,1]);gl.drawArrays(gl.TRIANGLES,0,6);}
+  const upright=spriteBasis(true),flat=spriteBasis(false);
+  for(const q of list){if(!q.tx||q.d<.3||q.d>st.fogF+40)continue;const b=q.stand?upright:flat;
+    gl.uniform3f(P.u.uR,b.r[0],b.r[1],b.r[2]);gl.uniform3f(P.u.uUp,b.u[0],b.u[1],b.u[2]);
+    gl.bindTexture(gl.TEXTURE_2D,q.tx.t);gl.uniform3fv(P.u.uPos,q.p);gl.uniform2f(P.u.uSz,q.w||q.h*q.tx.asp,q.h);
+    gl.uniform1f(P.u.uRot,q.rot||0);gl.uniform1f(P.u.uFlip,q.flip||0);gl.uniform1f(P.u.uAl,q.a??1);gl.uniform3fv(P.u.uTn,q.tn||[1,1,1]);
+    gl.uniform1f(P.u.uLit,q.lit!=null?q.lit:(q.stand?1:0));gl.drawArrays(gl.TRIANGLES,0,6);}
   gl.disableVertexAttribArray(P.a.aC);gl.depthMask(true);gl.disable(gl.BLEND);}
 function project(p){if(!st.proj)return null;const q=mulv(st.view,p),c=mulv(st.proj,[q[0],q[1],q[2]]),w=c[3];if(w<=.05)return null;return {x:(c[0]/w*.5+.5)*innerWidth,y:(1-(c[1]/w*.5+.5))*innerHeight,w};}
 function palmTex(){return canvasTex(128,256,(x)=>{x.strokeStyle='#8a5a32';x.lineWidth=14;x.lineCap='round';x.beginPath();x.moveTo(64,250);x.quadraticCurveTo(52,160,66,70);x.stroke();

@@ -7,7 +7,7 @@
 (function(){
 'use strict';
 const MW=window.MW;
-const ROWS=14,G=38,JUMP=15.8,BOUNCE=24,STOMP=12,RUN=6.4,ACC=46,AIRACC=30,FRIC=34,MAXFALL=19,PW=.34,PH=1.36,COYOTE=.12,BUFFER=.14;
+const ROWS=14,G_UP=38,G_DN=64,G_CUT=108,JUMP=15.8,BOUNCE=24,STOMP=12,RUN=7.8,ACC=76,AIRACC=50,FRIC=40,MAXFALL=22,PW=.34,PH=1.36,COYOTE=.12,BUFFER=.14;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 
 /* ---------- the pieces caves are made of (14 rows each) ----------
@@ -85,7 +85,7 @@ const water=(x,y)=>code(x,y)===4;
 
 /* ---------- start / reset ---------- */
 function start(i){n=clamp(i|0,0,CAVES.length-1);th=THEMES[n];L=build(n);phase='play';t=0;endT=0;hearts=3;gems=0;stars=0;coinsGot=0;glowT=0;coolT=0;signNow=null;
-  p={x:L.start.x,y:L.start.y,vx:0,vy:0,ground:true,face:1,coy:0,buf:0,inv:0,plat:null,cp:{x:L.start.x,y:L.start.y},anim:0,idle:0,squash:0};
+  p={x:L.start.x,y:L.start.y,vx:0,vy:0,ground:true,face:1,coy:0,buf:0,inv:0,plat:null,cp:{x:L.start.x,y:L.start.y},anim:0,idle:0,squash:0,jumping:false};
   bob.x=p.x-1.2;bob.y=p.y-2;resetInput();snapCam();MW.magicCool(false);hud();lastUpd=performance.now();}
 function resetInput(){inp.l=inp.r=inp.jump=false;jumpPress=false;ptrs.clear();}
 function hud(){MW.setLabel(CAVES[n].name+' · '+stars+' of '+L.starsTotal+' stars');MW.setHearts(hearts);MW.updHUD();}
@@ -106,7 +106,7 @@ function special(){if(phase!=='play'||coolT>0)return;glowT=6;coolT=13;MW.magicCo
 
 /* ---------- camera ---------- */
 function viewTiles(){return {w:MW.W/ts,h:MW.H/ts};}
-function camTarget(){const v=viewTiles(),b=btns();let x=p.x-v.w*.4+p.face*1.2,y;
+function camTarget(){const v=viewTiles(),b=btns();let x=p.x-v.w*.38+p.face*1.15+clamp(p.vx*.1,-1.1,1.1),y;
   x=v.w>=L.w?(L.w-v.w)/2:clamp(x,0,L.w-v.w);
   if(v.h>=ROWS){const ctl=b.r*2.6/ts;y=Math.min(ctl-(v.h-ROWS),1.5);}// tall screens: whole cave fits, sit it just above the buttons
   else y=clamp(p.y-v.h*.62,0,ROWS-v.h);
@@ -133,7 +133,7 @@ function supportAt(x,y){// is there something to stand on right under (x,y)?
   for(const q of L.plats)if(x>q.x&&x<q.x+q.w&&Math.abs(q.top-y)<.15)return true;return false;}
 
 function update(dt){if(!L)return;const now=performance.now();if(now-lastUpd>250)resetInput();lastUpd=now;
-  dt=Math.min(dt,1/20);t+=dt;const nts=tileSize();if(Math.abs(nts-ts)>.5){ts=nts;}
+  dt=Math.min(Math.max(0,dt),.1);t+=dt;const nts=tileSize();if(Math.abs(nts-ts)>.5){ts=nts;}
   // floating rocks
   for(const q of L.plats){if(!q.om)continue;q.t+=dt;const u=.5-.5*Math.cos(q.t*q.om);if(q.k==='h'){const nx=q.a+(q.b-q.a)*u;q.dx=nx-q.x;q.dy=0;q.x=nx;}else{const ny=q.b+(q.a-q.b)*u;q.dy=ny-q.top;q.dx=0;q.top=ny;}}
   // wobbly rocks
@@ -146,7 +146,7 @@ function update(dt){if(!L)return;const now=performance.now();if(now-lastUpd>250)
     critters(dt);}
   // Bob flies along behind her
   const bx=p.x-p.face*1.15,by=p.y-2.1+Math.sin(t*3)*.15;bob.x=lerp(bob.x,bx,Math.min(1,dt*5));bob.y=lerp(bob.y,by,Math.min(1,dt*5));
-  const c=camTarget(),k=Math.min(1,dt*6);cam.x=lerp(cam.x,c.x,k);cam.y=lerp(cam.y,c.y,Math.min(1,dt*4));
+  const c=camTarget();cam.x=lerp(cam.x,c.x,1-Math.exp(-dt*10));cam.y=lerp(cam.y,c.y,1-Math.exp(-dt*8));
   signNow=null;for(const s of L.signs)if(Math.abs(s.x-p.x)<2.2&&Math.abs(s.y-p.y)<2.5){signNow=s;break;}}
 function player(dt){const ax=(inp.r?1:0)-(inp.l?1:0);
   if(p.plat){const q=p.plat;p.x+=q.dx;if(p.vy>=0)p.y=q.top;if(!(p.x+PW>q.x&&p.x-PW<q.x+q.w)){p.plat=null;p.ground=false;}}
@@ -155,8 +155,10 @@ function player(dt){const ax=(inp.r?1:0)-(inp.l?1:0);
   p.vx=clamp(p.vx,-RUN,RUN);
   if(p.ground)p.coy=COYOTE;else p.coy-=dt;
   if(jumpPress){p.buf=BUFFER;jumpPress=false;}else p.buf-=dt;
-  if(p.buf>0&&p.coy>0){p.vy=-JUMP;p.buf=0;p.coy=0;p.ground=false;p.plat=null;MW.sfx.hop();}
-  p.vy=Math.min(p.vy+G*dt,MAXFALL);const wasGround=p.ground;p.ground=false;
+  if(p.buf>0&&p.coy>0){p.vy=-JUMP;p.buf=0;p.coy=0;p.ground=false;p.plat=null;p.jumping=true;MW.sfx.hop();}
+  if(p.vy>=0)p.jumping=false;
+  const g=p.jumping?(inp.jump||auto?G_UP:G_CUT):G_DN;
+  p.vy=Math.min(p.vy+g*dt,MAXFALL);const wasGround=p.ground;p.ground=false;
   const steps=Math.max(1,Math.ceil(Math.max(Math.abs(p.vx),Math.abs(p.vy))*dt/.3));
   for(let s=0;s<steps;s++){moveX(p.vx*dt/steps);moveY(p.vy*dt/steps);}
   if(!p.ground&&wasGround&&p.vy>=0&&!p.plat){// walking onto a floating rock that is level with the ground

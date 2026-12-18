@@ -48,7 +48,9 @@ function build(id){if(cache[id])return cache[id];const L=LOOK[id]||LOOK._,P={};c
   const arm=sx=>{const a=G.merge([G.tube([[0,0,0],[sx*.07,-.3,0]],.058,10),ell([sx*.075,-.34+HIP,0],[.07,.07,.07],10,6)]);return G.mesh(...Object.values(a));};
   return cache[id]={meshes,armL:arm(-1),armR:arm(1),skin:L.skin,sh:[[-.22,1.0-HIP,0],[.22,1.0-HIP,0]]};}
 /* draw at pos with her body axes basis=[X (her left-right), Y (feet to head), Z (back to face)]; aL/aR = arm swing (0 down, PI over her head, -PI/2 straight out in front) */
-function draw(id,pos,basis,aL,aR,scale){const d=build(id),k=scale||1,[X,Y,Z]=basis,md=G.xform(pos,basis,0,k);for(const q of d.meshes)G.surf(q.m,5,q.c,null,{model:md});
+function draw(id,pos,basis,aL,aR,scale){const d=build(id),k=scale||1;let [X,Y,Z]=basis;
+  Y=V.norm(Y);X=V.norm(V.sub(X,V.mul(Y,V.dot(X,Y))));if(V.len(X)<1e-4)X=V.norm(V.cross(Y,[0,0,1]));Z=V.norm(V.cross(X,Y));basis=[X,Y,Z];
+  const md=G.xform(pos,basis,0,k);for(const q of d.meshes)G.surf(q.m,5,q.c,null,{model:md});
   [[d.armL,d.sh[0],aL],[d.armR,d.sh[1],aR]].forEach(([m,sh,a])=>{const sp=V.add(pos,V.mul(V.add(V.add(V.mul(X,sh[0]),V.mul(Y,sh[1])),V.mul(Z,sh[2])),k));
     const Y2=V.add(V.mul(Y,Math.cos(a)),V.mul(Z,Math.sin(a))),Z2=V.add(V.mul(Y,-Math.sin(a)),V.mul(Z,Math.cos(a)));G.surf(m,5,d.skin,null,{model:G.xform(sp,[X,Y2,Z2],0,k)});});}
 window.Doll={build,draw,has:id=>!!LOOK[id],LOOK};

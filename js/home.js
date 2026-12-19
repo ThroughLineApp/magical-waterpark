@@ -270,6 +270,9 @@ function render(){
     box.innerHTML=h;for(const it of H.items){const n=box.querySelector('.hitem[data-u="'+it.u+'"]');if(n)place(n,it);}renderPanel();addX();return;}
   h+=`<div class="hitem" data-u="me" style="width:11%;left:35%;top:88%;transform:translate(-50%,-100%);z-index:860"><img src="assets/${MW.charArt('wave')}.webp" alt=""></div>`;
   h+=`<div class="hitem" data-u="bob" style="width:7%;left:27%;top:63%;transform:translate(-50%,-100%);z-index:9000"><img src="assets/pup_fly.webp" alt=""></div>`;
+  const pals=(MW.parkPals?MW.parkPals():Object.keys(MW.chars||{})).filter(id=>id!==MW.save.char);
+  pals.forEach((id,k)=>{const x=[14,50,66,80,93][k]||50,y=[94,92,90,94,72][k]||90,w=id==='maya'?9:10;
+    h+=`<div class="hitem" data-u="pal-${id}" style="width:${w}%;left:${x}%;top:${y}%;transform:translate(-50%,-100%);z-index:${Math.round(y*10)}"><img src="assets/${MW.charArt('wave',id)}.webp" alt="${MW.charName(id)}"></div>`;});
   const pets=MW.petsHave();PETS.forEach(([id,im],k)=>{if(!pets.includes(id))return;const x=[12,30,52,70,92][k],y=[97,99,98,97,72][k],w=id==='unicorn'?11:id==='gull'?6:7;
     h+=`<div class="hitem hpet" data-u="pet-${id}" style="width:${w}%;left:${x}%;top:${y}%;transform:translate(-50%,-100%);z-index:${Math.round(y*10)}"><img src="assets/${im}.webp" alt=""></div>`;});
   box.innerHTML=h;

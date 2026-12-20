@@ -90,10 +90,11 @@ button.chip{cursor:pointer;color:var(--ink)}
 .chars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45em;margin:.2em 0 .5em}
 .chars .out img{height:min(16vh,140px)}
 #outWrap .out img{height:min(13vh,110px)}
+#outWrap .outs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-height:620px){.chars .out img{height:min(22vh,110px)}#outWrap .out img{height:min(14vh,80px)}}
 @media (max-height:620px) and (min-aspect-ratio:4/3){#outWrap .outs{grid-template-columns:repeat(6,minmax(0,1fr))}}
 #dress .namerows{display:flex;flex-wrap:wrap;justify-content:center;gap:.3em 1.2em}
-@media (max-width:520px){#dress h2{font-size:1.4em;margin:0}#charName{width:7.5em}.chars .out img{height:11vh}.chars{grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em;margin:.2em 0 .3em}#outWrap h3{margin:.2em 0}#outWrap .outs{grid-template-columns:repeat(6,minmax(0,1fr));gap:.25em;margin:.2em 0 .4em}#outWrap .out{padding:.2em .1em}#outWrap .out img{height:7vh}#outWrap .out span{display:none}#dress .pupname img{height:34px}#dress .pupname input{width:7.5em}}
+@media (max-width:520px){#dress h2{font-size:1.4em;margin:0}#charName{width:7.5em}.chars .out img{height:11vh}.chars{grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em;margin:.2em 0 .3em}#outWrap h3{margin:.2em 0}#outWrap .outs{grid-template-columns:repeat(6,minmax(0,1fr));gap:.25em;margin:.2em 0 .4em}#outWrap .outs.four{grid-template-columns:repeat(4,minmax(0,1fr))}#outWrap .out{padding:.2em .1em}#outWrap .out img{height:7vh}#outWrap .out span{display:none}#dress .pupname img{height:34px}#dress .pupname input{width:7.5em}}
 @media (max-height:430px){#dress h2{font-size:1.3em;margin:0}.chars .out img{height:17vh}.chars{margin:.1em 0 .2em}#outWrap h3{display:none}#outWrap .outs{margin:.1em 0 .3em}#outWrap .out img{height:12vh}#outWrap .out span{display:none}#dress .pupname img{display:none}#dress .btns{margin-top:.3em}}
 .out{display:flex;flex-direction:column;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:.4em .3em .5em;cursor:pointer;font:700 1em/1.1 Fredoka,sans-serif;color:var(--ink);box-shadow:0 4px 0 var(--ink)}
 .out img{height:min(22vh,170px);max-width:100%;object-fit:contain}
@@ -340,7 +341,7 @@ body.riding #magic{display:block}
 <div class="scr dim mapbg" id="dress"><div class="card wide">
   <h2>Pick your character</h2>
   <div class="chars" id="chars"></div>
-  <div id="outWrap"><h3 class="przh">Ellie's outfits</h3><div class="outs" id="outs"></div></div>
+  <div id="outWrap"><h3 class="przh" id="outTitle">Ellie's outfits</h3><div class="outs" id="outs"></div></div>
 <div class="namerows">
   <div class="pupname" id="charNameRow"><label for="charName">Name</label><input id="charName" maxlength="12" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" inputmode="text"></div>
   <div class="pupname"><img src="assets/pup_wag.webp" alt=""><label for="pupName">Puppy's name</label><input id="pupName" maxlength="12" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" inputmode="text"></div>
@@ -472,8 +473,8 @@ const APP_BUILD=16,APP_NOTES=["New! Go inside your cabana and decorate your own 
 const NAMES=['coin','candy','heart','key','tube','unifloat','shell','burger','spatula','apron','gull_g_front','gull_h_front','crab_g_front','crab_h_front','shark_g_front','shark_h_front','gator_g_front','gator_h_front','pup_fly','pup_front','pup_back','pup_wag','pup_toss','ellie_princess','ellie_pop','ellie_fairy','ellie_mermaid','ellie_chef','ellie_astro','ellie_tube_back','ellie_tube_front','ellie_wave','ellie_front','horizon'];
 const IMG={};
 function loadArt(done){let left=NAMES.length;for(const n of NAMES){const im=new Image();im.onload=im.onerror=()=>{if(--left===0)done();};im.src='assets/'+n+'.webp';IMG[n]=im;}}
-/* characters: each is a pack of poses. Hair/outfit slots are reserved for later; for now each pack is one look
-   (Ellie also has her 6 outfits for menus). Missing poses fall back to the closest one. */
+/* characters: each is a pack of poses. Ellie and Sam also have outfit pictures for standing/front looks.
+   Missing poses fall back to the closest one. */
 const CHARS={
  ellie:{name:'Ellie',fixedName:true,art:{back:'ellie_back',front:'ellie_front',wave:'ellie_wave',tube_back:'ellie_tube_back',tube_front:'ellie_tube_front',jump:'chars/ellie/jump',side:'ellie_side'},slots:{hair:null,outfit:null}},
  sam:{name:'Sam',art:{back:'chars/sam/back',front:'chars/sam/front',wave:'chars/sam/wave',tube_back:'chars/sam/tube_back',tube_front:'chars/sam/tube_front',jump:'chars/sam/jump',side:'chars/sam/side'},slots:{hair:null,outfit:null}},
@@ -485,9 +486,21 @@ const SIDE={
 const POSE_FALLBACK={wave:'front',tube_front:'front',jump:'side',side:'front',tube_back:null};
 for(const c of Object.values(CHARS))for(const f of Object.values(c.art))if(!NAMES.includes(f))NAMES.push(f);
 for(const c of Object.values(SIDE))for(const f of Object.values(c.art))if(!NAMES.includes(f))NAMES.push(f);
-for(const f of ['chars/fairy/front','chars/fairy/wave','chars/fairy/back','chars/fairy/side','chars/fairy/jump','chars/fairy/tube_back','chars/fairy/tube_front','chars/mermaid/34','chars/fairy/34'])if(!NAMES.includes(f))NAMES.push(f);
+for(const f of ['chars/fairy/front','chars/fairy/wave','chars/fairy/back','chars/fairy/side','chars/fairy/jump','chars/fairy/tube_back','chars/fairy/tube_front','chars/mermaid/34','chars/fairy/34','chars/sam/sam_monster_truck','chars/sam/sam_shark','chars/sam/sam_astronaut'])if(!NAMES.includes(f))NAMES.push(f);
 function charDef(id){id=id||save.char;return CHARS[id]||SIDE[id]||CHARS.ellie;}
-function charArt(pose,id){const c=charDef(id);let f=c.art[pose];if(!f&&POSE_FALLBACK[pose])f=c.art[POSE_FALLBACK[pose]];return f||c.art.front;}
+function outfitsFor(id){id=id||save.char;if(id==='ellie')return OUTFITS;if(id==='sam')return SAM_OUTFITS;return null;}
+function outfitIndex(id){id=id||save.char;const list=outfitsFor(id);if(!list)return 0;let i=0;
+  if(id==='ellie')i=Number.isInteger(save.outfit)?save.outfit:0;
+  else if(save.charOutfits&&Number.isInteger(save.charOutfits[id]))i=save.charOutfits[id];
+  else if(id==='sam'&&Number.isInteger(save.samOutfit))i=save.samOutfit;
+  return i>=0&&i<list.length?i:0;}
+function setOutfit(i,id){id=id||save.char;const list=outfitsFor(id);if(!list||!Number.isInteger(i)||i<0||i>=list.length)return;
+  save.charOutfits=save.charOutfits||{ellie:0,sam:0};save.charOutfits[id]=i;
+  if(id==='ellie')save.outfit=i;if(id==='sam')save.samOutfit=i;}
+function samCostumeArt(id){id=id||save.char;if(id!=='sam')return null;const i=outfitIndex('sam');if(!i)return null;const o=SAM_OUTFITS[i];return o&&o[1]||null;}
+function portraitFor(id){id=id||save.char;if(id==='ellie')return OUTFITS[outfitIndex('ellie')][1];if(id==='sam')return samCostumeArt('sam')||CHARS.sam.art.front;return (CHARS[id]||SIDE[id]||CHARS.ellie).art.front;}
+function charArt(pose,id){id=id||save.char;const costume=samCostumeArt(id);if(costume&&(pose==='front'||pose==='wave'))return costume;
+  const c=charDef(id);let f=c.art[pose];if(!f&&POSE_FALLBACK[pose])f=c.art[POSE_FALLBACK[pose]];return f||c.art.front;}
 function hasPose(id,pose){id=id||save.char;const c=CHARS[id]||SIDE[id];return !!(c&&c.art&&c.art[pose]);}
 function charImg(pose){const c=charDef(save.char);if(pose==='tube_back'&&!c.art.tube_back)return null;return IMG[charArt(pose)];}
 /* Which picture faces the camera. face is her horizontal look direction [x,z].
@@ -502,16 +515,21 @@ function viewPose(face,cam,pos,tube,id){id=id||save.char;
   else pose=hasPose(id,'side')?'side':(dot<0?pick('tube_back','back'):pick('tube_front','front'));
   return {pose,flip:pose==='side'&&onRight?1:0};}
 function charName(id){id=id||save.char;const c=CHARS[id]||SIDE[id];return save.names[id]||(c&&c.name)||'Ellie';}
-function charPortrait(){return save.char==='ellie'?OUTFITS[save.outfit][1]:charArt('front');}
+function charPortrait(){return portraitFor(save.char);}
 const OUTFITS=[['Princess','ellie_princess'],['Pop Star','ellie_pop'],['Star Fairy','ellie_fairy'],['Mermaid','ellie_mermaid'],['Candy Chef','ellie_chef'],['Space Explorer','ellie_astro']];
+const SAM_OUTFITS=[['Swim Trunks','chars/sam/front'],['Monster Truck Rider','chars/sam/sam_monster_truck'],['Shark Hoodie','chars/sam/sam_shark'],['Space Explorer','chars/sam/sam_astronaut']];
 function parkPals(){return Object.keys(CHARS).concat(Object.keys(SIDE));}
 
 /* ---------- saved progress ---------- */
 const MAXL=150; // highest level number
 const RIDE_IDS=['coaster','river','twisty','speed','ferris','tornado','wave','cave'];
-const save={wallet:0,bonus:0,done:{},outfit:0,pup:'Bob',trail:'none',toss:'candy',rides:{},pets:{gull:0,crab:0,shark:0,gator:0},gc:0,char:'ellie',names:{},best:0,seen:{},caves:{},snacks:{},snackPower:false};
+const save={wallet:0,bonus:0,done:{},outfit:0,samOutfit:0,charOutfits:{ellie:0,sam:0},pup:'Bob',trail:'none',toss:'candy',rides:{},pets:{gull:0,crab:0,shark:0,gator:0},gc:0,char:'ellie',names:{},best:0,seen:{},caves:{},snacks:{},snackPower:false};
 try{const s=JSON.parse(localStorage.getItem('mw2_save')||'{}');if(s&&typeof s==='object'){save.wallet=Math.max(0,Math.floor(+s.wallet||0));save.bonus=clamp(Math.floor(+s.bonus||0),0,10);
-  if(Number.isInteger(s.outfit)&&s.outfit>=0&&s.outfit<OUTFITS.length)save.outfit=s.outfit;if(typeof s.pup==='string'&&s.pup.trim())save.pup=s.pup.trim().slice(0,12);if(typeof s.trail==='string')save.trail=s.trail.slice(0,20);
+  if(Number.isInteger(s.outfit)&&s.outfit>=0&&s.outfit<OUTFITS.length)save.outfit=s.outfit;save.charOutfits.ellie=save.outfit;
+  if(s.charOutfits&&typeof s.charOutfits==='object'){if(Number.isInteger(s.charOutfits.ellie)&&s.charOutfits.ellie>=0&&s.charOutfits.ellie<OUTFITS.length){save.charOutfits.ellie=s.charOutfits.ellie;save.outfit=s.charOutfits.ellie;}
+    if(Number.isInteger(s.charOutfits.sam)&&s.charOutfits.sam>=0&&s.charOutfits.sam<SAM_OUTFITS.length)save.charOutfits.sam=s.charOutfits.sam;}
+  if(Number.isInteger(s.samOutfit)&&s.samOutfit>=0&&s.samOutfit<SAM_OUTFITS.length)save.charOutfits.sam=s.samOutfit;save.samOutfit=save.charOutfits.sam;
+  if(typeof s.pup==='string'&&s.pup.trim())save.pup=s.pup.trim().slice(0,12);if(typeof s.trail==='string')save.trail=s.trail.slice(0,20);
   if(s.rides&&typeof s.rides==='object')for(const r of RIDE_IDS){const m=s.rides[r];if(r!=='coaster'&&m&&typeof m==='object'){save.rides[r]={};for(const k in m){const n=+k;if(n>=1&&n<=MAXL)save.rides[r][n]=clamp(Math.floor(+m[k]||0),0,3);}}}
   if(s.home&&typeof s.home==='object')save.home=s.home;if(s.homeIn&&typeof s.homeIn==='object')save.homeIn=s.homeIn;if(s.seen&&typeof s.seen==='object')for(const k of ['coaster','chill','runner','trick','cabana','cave','funnel','river','drop','wheel'])if(s.seen[k])save.seen[k]=1;
   if(typeof s.char==='string'){if(CHARS[s.char])save.char=s.char;else if(s.char==='fairy'||s.char==='mermaid')save.char='ellie';}if(s.names&&typeof s.names==='object')for(const k in CHARS)if(typeof s.names[k]==='string'&&s.names[k].trim())save.names[k]=s.names[k].trim().slice(0,12);save.best=Math.max(0,Math.floor(+s.best||0));save.trickBest=Math.max(0,Math.floor(+s.trickBest||0));save.dropRides=Math.max(0,Math.floor(+s.dropRides||0));save.dropBest=Math.max(0,Math.floor(+s.dropBest||0));save.wheelRides=Math.max(0,Math.floor(+s.wheelRides||0));save.wheelBest=Math.max(0,Math.floor(+s.wheelBest||0));save.tilt=s.tilt?1:0;save.riverSpd=[0,1,2].includes(s.riverSpd)?s.riverSpd:1;if(s.snacks&&typeof s.snacks==='object')for(const k of ['icecream','cotton','popsicle','pizza','pretzel','slushie','snowcone','donut','lemonade','custom'])if(s.snacks[k])save.snacks[k]=Math.max(0,Math.floor(+s.snacks[k]||0));save.snackPower=!!s.snackPower;save.funnelBest=Math.max(0,Math.floor(+s.funnelBest||0));if(s.caves&&typeof s.caves==='object')for(let k=1;k<=5;k++){const q=s.caves[k];if(q&&typeof q==='object')save.caves[k]={done:q.done?1:0,stars:Math.max(0,Math.min(3,Math.floor(+q.stars||0)))};}
@@ -973,9 +991,11 @@ function renderGrid(){
 function showShop(from){shopFrom=from;$('shopCoins').textContent=save.wallet;$('shopBonus').textContent=save.bonus;$('shopMsg').textContent='Extra hearts are added the next time you start a ride.';shopBtn();show('shop');}
 function shopBtn(){$('buyBtn').classList.toggle('cant',save.wallet<25||save.bonus>=10);}
 function showDress(){state='dress';
-  $('chars').innerHTML=Object.keys(CHARS).map(id=>'<button class="out ch" type="button" data-c="'+id+'" aria-pressed="'+(save.char===id)+'"><img src="assets/'+(id==='ellie'?OUTFITS[save.outfit][1]:CHARS[id].art.front)+'.webp" alt=""><span>'+charName(id)+'</span></button>').join('');
-  $('outWrap').hidden=save.char!=='ellie';$('charNameRow').hidden=!!(CHARS[save.char]&&CHARS[save.char].fixedName);$('charName').value=charName(save.char);
-  $('outs').innerHTML=OUTFITS.map(([n,f],i)=>'<button class="out" type="button" data-i="'+i+'" aria-pressed="'+(save.outfit===i)+'"><img src="assets/'+f+'.webp" alt=""><span>'+n+'</span></button>').join('');$('pupName').value=save.pup;show('dress');}
+  $('chars').innerHTML=Object.keys(CHARS).map(id=>'<button class="out ch" type="button" data-c="'+id+'" aria-pressed="'+(save.char===id)+'"><img src="assets/'+portraitFor(id)+'.webp" alt=""><span>'+charName(id)+'</span></button>').join('');
+  const list=outfitsFor(save.char);$('outWrap').hidden=!list;$('charNameRow').hidden=!!(CHARS[save.char]&&CHARS[save.char].fixedName);$('charName').value=charName(save.char);
+  if(list){const cur=outfitIndex(save.char);$('outTitle').textContent=charName(save.char)+"'s outfits";$('outs').classList.toggle('four',list.length===4);
+    $('outs').innerHTML=list.map(([n,f],i)=>'<button class="out" type="button" data-i="'+i+'" aria-pressed="'+(cur===i)+'"><img src="assets/'+f+'.webp" alt=""><span>'+n+'</span></button>').join('');}
+  $('pupName').value=save.pup;show('dress');}
 
 function goFull(){if(!IS_ANDROID||document.fullscreenElement||document.webkitFullscreenElement)return;if(matchMedia&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)return;const el=document.documentElement;try{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});}catch(e){}}
 $('startBtn').addEventListener('click',()=>{initAudio();goFull();glide(()=>Home.show());});
@@ -984,7 +1004,7 @@ function goPlace(id){const p=PINS.find(q=>q.id===id);if(!p)return;initAudio();vi
   if(p.soon)toast('Matt is building '+p.soon+'. Coming soon!');else if(p.act==='chill')startRiver(null);else if(p.dest||p.act==='run'){if(!startRiver(id)){if(p.dest)DESTS[p.dest].go();else startRunner({mode:'free'});}}
   else if(p.act==='dress')showDress();else if(p.act==='shop')showShop('map');else if(p.act==='cabana')Home.show();}
 $('mapMute').addEventListener('click',toggleMute);$('muteBtn').addEventListener('click',toggleMute);
-$('outs').addEventListener('click',e=>{const b=e.target.closest('.out');if(!b)return;save.outfit=+b.dataset.i;persist();showDress();});
+$('outs').addEventListener('click',e=>{const b=e.target.closest('.out');if(!b)return;setOutfit(+b.dataset.i);persist();showDress();});
 $('chars').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b)return;save.char=b.dataset.c;persist();sfx.toss();showDress();});
 $('charName').addEventListener('input',()=>{const v=$('charName').value.trim().slice(0,12);if(v)save.names[save.char]=v;else delete save.names[save.char];persist();});
 $('pupName').addEventListener('input',()=>{save.pup=$('pupName').value.trim().slice(0,12)||'Bob';persist();});
@@ -1346,7 +1366,7 @@ window.MW={get W(){return W;},get H(){return H;},get ctx(){return ctx;},IMG,save
   updHUD:()=>{$('coinN').textContent=save.wallet;},setProg:f=>{$('progFill').style.width=f*100+'%';$('progMe').style.left=f*100+'%';},
   setLabel:t=>{$('lvlI').textContent=t;},setHearts:n=>{$('heartN').textContent=n;},magicCool:on=>$('magic').classList.toggle('cool',on),
   charImg:p=>charImg(p),hasPose:(id,pose)=>hasPose(id,pose),viewPose:(face,cam,pos,tube,id)=>viewPose(face,cam,pos,tube,id),pupName:()=>save.pup,done:r=>arrive(r),
-  hideHint:()=>{$('hint').style.display='none';},swipeClose:(el,f)=>swipeClose(el,f),charArt:(p,id)=>charArt(p,id),riverStop:id=>riverStop(id),openMap:()=>{via='map';snackEnd();showMap();},goPark:()=>{if(!startRiver('cabana',true))showMap();},chars:CHARS,side:SIDE,parkPals:()=>parkPals(),charName:id=>charName(id),toast,show,showMap,setState:v=>{state=v;},get state(){return state;},showPets:()=>showCabana(),
+  hideHint:()=>{$('hint').style.display='none';},swipeClose:(el,f)=>swipeClose(el,f),charArt:(p,id)=>charArt(p,id),outfitsFor:id=>outfitsFor(id),outfitIndex:id=>outfitIndex(id),setOutfit:(i,id)=>setOutfit(i,id),portraitFor:id=>portraitFor(id),riverStop:id=>riverStop(id),openMap:()=>{via='map';snackEnd();showMap();},goPark:()=>{if(!startRiver('cabana',true))showMap();},chars:CHARS,side:SIDE,parkPals:()=>parkPals(),charName:id=>charName(id),toast,show,showMap,setState:v=>{state=v;},get state(){return state;},showPets:()=>showCabana(),
   petsHave:()=>PETS.filter(q=>(q.gc?save.gc:save.pets[q.id])>=q.need).map(q=>q.id)};
 window.__mw={get mode(){return mode;},get s(){return {state,lvl,tier,pos:Math.round(pos),fin:finishSeg*SEG,hearts,coins:levelCoins,gotC,cheered,px:+px.toFixed(2),alt:Math.round(alt),inTunnel,objs:objs.length}},begin,skip(f){pos=finishSeg*SEG*f;},god(){inv=1e9;},steer(v){tx=v;},hurt(d){inv=0;hurt(d);},coins(n){save.wallet+=n;persist();},get save(){return JSON.parse(JSON.stringify(save));},get page(){return page;}};
 }

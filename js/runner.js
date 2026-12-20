@@ -9,13 +9,14 @@ const LANE=1.7,TW=LANE*1.5+.8,CAM_BACK=5.6,CAM_Y=2.7,FAR=150,PH=1.55,G=24,JUMP_V
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const laneX=l=>(l-1)*LANE;
 let o={},pz=0,v=0,vmax=0,acc=0,lane=1,px=0,py=0,vy=0,slideT=0,crashT=0,inv=0,coins=0,bumps=0,objs=[],scen=[],nextZ=0,nextScen=0,t=0,
-  magT=0,shield=false,boostT=0,blastCD=0,sw=null,phase='run',endT=0,camX=0,lean=0,goal=0,lastPow=0,pupT=0,shake=0,flash=0,started=false;
+  magT=0,shield=false,boostT=0,blastCD=0,sw=null,phase='run',endT=0,camX=0,lean=0,goal=0,lastPow=0,pupT=0,shake=0,flash=0,started=false,jumpBuf=0;
 
 function start(opts){
   o=Object.assign({mode:'travel',dest:null,destName:'',goal:650},opts||{});
   pz=0;t=0;lane=1;px=0;py=0;vy=0;slideT=0;crashT=0;inv=1.2;coins=0;bumps=0;objs=[];scen=[];magT=0;shield=false;boostT=0;blastCD=0;sw=null;
   phase='run';endT=0;camX=0;lean=0;pupT=0;shake=0;flash=0;lastPow=60;
-  if(o.mode==='travel'){v=10;vmax=15.5;acc=.16;goal=o.goal;}else{v=10.5;vmax=24;acc=.075;goal=0;}
+  if(o.mode==='travel'){v=13;vmax=17.5;acc=.95;goal=o.goal;}else{v=12.5;vmax=26;acc=.62;goal=0;}
+  jumpBuf=0;
   nextZ=38;nextScen=-10;fillScenery();
   while(nextZ<pz+FAR)spawnRow();
   started=true;hud();
@@ -58,8 +59,8 @@ function fillScenery(){
 
 /* ---------- controls ---------- */
 function move(d){if(phase!=='run')return;const nl=clamp(lane+d,0,2);if(nl!==lane){lane=nl;lean=d;MW.sfx.bump();}}
-function jump(){if(phase!=='run')return;if(py<=.01&&boostT<=0){vy=JUMP_V;slideT=0;MW.sfx.hop();}}
-function slide(){if(phase!=='run')return;if(py>.05)vy=-14;slideT=.8;MW.sfx.whoosh&&MW.sfx.splash();}
+function jump(){if(phase!=='run')return;jumpBuf=.15;}
+function slide(){if(phase!=='run')return;jumpBuf=0;if(py>.05)vy=-14;slideT=.8;MW.sfx.whoosh&&MW.sfx.splash();}
 function down(e){sw={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),acted:false};}
 function moveP(e){if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,th=Math.max(24,Math.min(MW.W,MW.H)*.04);
   if(Math.abs(dx)<th&&Math.abs(dy)<th)return;
@@ -88,12 +89,15 @@ function update(dt){
   if(phase!=='run')return;
   v=Math.min(vmax,v+acc*dt);if(crashT>0){crashT-=dt;}
   const sp=v*(crashT>0?.55:1)*(boostT>0?1.25:1);pz+=sp*dt;
-  px+=(laneX(lane)-px)*Math.min(1,dt*14);lean*=Math.pow(.02,dt);
-  if(boostT>0){boostT-=dt;py+=(3.1-py)*Math.min(1,dt*5);vy=0;if(boostT<=0)vy=0;}
-  else{vy-=G*dt;py+=vy*dt;if(py<=0){if(vy<-3)MW.splashAt(MW.W/2,MW.H*.86,8);py=0;vy=0;}}
+  px+=(laneX(lane)-px)*(1-Math.exp(-dt*16));lean*=Math.exp(-dt*6);
+  if(boostT>0){boostT-=dt;py+=(3.1-py)*Math.min(1,dt*5);vy=0;jumpBuf=0;if(boostT<=0)vy=0;}
+  else{vy-=G*dt;py+=vy*dt;if(py<=0){const land=vy<-3;py=0;vy=0;
+    if(jumpBuf>0){vy=JUMP_V;slideT=0;jumpBuf=0;py=vy*dt;MW.sfx.hop();}
+    else if(land)MW.splashAt(MW.W/2,MW.H*.86,8);}}
+  jumpBuf=Math.max(0,jumpBuf-dt);
   slideT=Math.max(0,slideT-dt);inv=Math.max(0,inv-dt);magT=Math.max(0,magT-dt);pupT=Math.max(0,pupT-dt);shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt*2);
   if(blastCD>0){blastCD-=dt;if(blastCD<=0)MW.magicCool(false);}
-  camX+=(px*.55-camX)*Math.min(1,dt*6);
+  camX+=(px*.55-camX)*(1-Math.exp(-dt*8));
   while(nextZ<pz+FAR)spawnRow();
   fillScenery();
   const hitH=slideT>0?.75:PH;
@@ -221,7 +225,7 @@ function drawGate(q){const c=MW.ctx,a=proj(-TW-.3,0,q.z),b=proj(TW+.3,0,q.z);if(
   c.fillStyle='#fff';c.strokeStyle='#3b2a5a';c.lineWidth=Math.max(2,.08*s);c.beginPath();c.rect(cx-bw/2,by,bw,bh);c.fill();c.stroke();
   c.fillStyle='#ff4f9a';c.font='700 '+Math.max(10,.55*s)+'px Fredoka,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(o.destName,cx,by+bh/2);c.textBaseline='alphabetic';}
 function drawPlayer(){
-  const c=MW.ctx,img=MW.charImg('back');const p=proj(px,0,pz);if(!p)return;
+  const c=MW.ctx,img=MW.charImg(py>.12&&boostT<=0&&MW.hasPose(MW.save.char,'jump')?'jump':'back')||MW.charImg('back');const p=proj(px,0,pz);if(!p)return;
   // shadow on the boardwalk
   c.fillStyle='rgba(30,40,90,.22)';c.beginPath();c.ellipse(p.x,p.y,.55*p.s*(1-Math.min(.5,py/6)),.12*p.s,0,0,Math.PI*2);c.fill();
   const fy=proj(px,py,pz);if(!img||!img.width||!fy)return;

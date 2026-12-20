@@ -58,8 +58,8 @@ function update(dt){if(!started)return;t+=dt;ph+=dt;shake=Math.max(0,shake-dt);l
     if(py<=water+.2){splash(px>POOL0&&px<POOL1);}}
   else if(phase==='splash'){splashT+=dt;py=Math.max(-1.1,py-dt*2);if(splashT>1.6){round++;if(round>=ROUNDS){phase='done';finish();}else resetJump();}}
   // camera follows her
-  const k=scale(),vw=MW.W/k,vh=MW.H/k;camX+=(clamp(px-vw*.38,-2,POOL1+6-vw)-camX)*Math.min(1,dt*(phase==='air'?4:2.5));
-  camY+=(Math.max(0,py-vh*.45)-camY)*Math.min(1,dt*3.5);
+  const k=scale(),vw=MW.W/k,vh=MW.H/k;camX+=(clamp(px-vw*.38,-2,POOL1+6-vw)-camX)*(1-Math.exp(-dt*(phase==='air'?7:4.5)));
+  camY+=(Math.max(0,py-vh*.45)-camY)*(1-Math.exp(-dt*6));
   hud();}
 function splash(inPool){const p=toScr(px,inPool?0:.6),mid=!!trick;
   const combo=Object.keys(done).length,trickPts=jumpScore;let bonus=0,msg;

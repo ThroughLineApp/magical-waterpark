@@ -19,7 +19,7 @@ function along(s){s=clamp(s,0,LEN);let i=1;while(i<PATH.length-1&&PATH[i].d<s)i+
 
 let done={},phase='ready',round=0,score=0,jumpScore=0,t=0,ph=0,s=0,sv=0,px=3,py=22,vx=0,vy=0,rot=0,spinX=1,trick=null,tq=[],used={},great=false,floatT=0,floated=false,
   camX=0,camY=0,sw=null,splashT=0,best=0,coinsGot=0,pupT=0,started=false,shake=0,lipFx=0;
-function start(){phase='ready';round=0;score=0;coinsGot=0;t=0;best=MW.save.trickBest||0;started=true;resetJump();hud();}
+function start(){phase='ready';round=0;score=0;coinsGot=0;t=0;best=MW.save.trickBest||0;started=true;if(window.Sidekicks)Sidekicks.reset('trick');resetJump();hud();}
 function resetJump(){phase='ready';ph=0;s=0;sv=0;const a=along(0);px=a.x;py=a.y;vx=vy=0;rot=0;spinX=1;trick=null;tq=[];used={};done={};great=false;floatT=0;floated=false;jumpScore=0;splashT=0;MW.magicCool(false);}
 function hud(){MW.setLabel('Trick Ramp · Jump '+Math.min(ROUNDS,round+1)+' of '+ROUNDS+' · '+score+' points');}
 
@@ -60,7 +60,11 @@ function update(dt){if(!started)return;t+=dt;ph+=dt;shake=Math.max(0,shake-dt);l
   // camera follows her
   const k=scale(),vw=MW.W/k,vh=MW.H/k;camX+=(clamp(px-vw*.38,-2,POOL1+6-vw)-camX)*(1-Math.exp(-dt*(phase==='air'?7:4.5)));
   camY+=(Math.max(0,py-vh*.45)-camY)*(1-Math.exp(-dt*6));
-  hud();}
+  tickTrickKicks(dt);hud();}
+function tickTrickKicks(dt){if(!window.Sidekicks||!started)return;Sidekicks.tick(dt,{t,dim:2,water:phase==='splash'||py<.4,face:1,player:{x:px,y:py},home:id=>{
+  if(id==='bob')return {x:px-(pupT>0?0:.95),y:py+(pupT>0?1.55:1.15)+Math.sin(t*5)*.08};
+  if(id==='fairy')return {x:px+.95+Math.cos(t*1.8)*.1,y:py+1.7+Math.sin(t*2.4)*.1};
+  return {x:px+1.35,y:Math.min(py,.15)};},items:[],reach:2,skip:.4,grabR:.3,zip:6});}
 function splash(inPool){const p=toScr(px,inPool?0:.6),mid=!!trick;
   const combo=Object.keys(done).length,trickPts=jumpScore;let bonus=0,msg;
   if(!inPool)msg='Missed the pool!';
@@ -124,7 +128,10 @@ function drawPlayer(c,k){if(phase==='splash'&&splashT>.15&&splashT<1.2&&py<-.5)r
   c.save();c.translate(p[0],p[1]-(phase==='air'?h*.5:0));c.rotate(rot);c.scale(spinX,1);
   if(phase==='air')c.drawImage(img,-w/2,-h/2,w,h);else c.drawImage(img,-w/2,-h,w,h);c.restore();
   if(phase==='air'&&trick&&trick.k==='star'&&Math.random()<.5)MW.burst(p[0],p[1]-h*.5,2,['#ffe066','#fff','#ff9fd0'],160);
-  const pim=pupT>0?MW.IMG.pup_fly:MW.IMG.pup_front;if(pim&&pim.width){const ph2=h*.5,pw=ph2*pim.width/pim.height,bx=p[0]-(pupT>0?0:w*.9),by=p[1]-h*(pupT>0?1.5:1.15)+Math.sin(t*5)*4;c.drawImage(pim,bx-pw/2,by,pw,ph2);}}
+  if(window.Sidekicks)Sidekicks.draw2d(c,{t,water:phase==='splash'||py<.4,face:1,mayaFace:1,toScreen:(x,y)=>{const q=toScr(x,y);return {x:q[0],y:q[1],s:1};},
+    h:kk=>k*(kk.id==='bob'?.95:kk.id==='fairy'?1.05:1.12),img:{bob:pupT>0?'pup_fly':'pup_front'},dip:true,dipAmt:.24,
+    ripple:(c2,p2,hh)=>{c2.save();c2.strokeStyle='rgba(255,255,255,.7)';c2.lineWidth=2;c2.beginPath();c2.ellipse(p2.x,p2.y-hh*.06,hh*.38,hh*.09,0,0,Math.PI*2);c2.stroke();c2.restore();}});
+  else{const pim=pupT>0?MW.IMG.pup_fly:MW.IMG.pup_front;if(pim&&pim.width){const ph2=h*.5,pw=ph2*pim.width/pim.height,bx=p[0]-(pupT>0?0:w*.9),by=p[1]-h*(pupT>0?1.5:1.15)+Math.sin(t*5)*4;c.drawImage(pim,bx-pw/2,by,pw,ph2);}}}
 window.TrickRamp={start,update,render,down,move:moveP,up,key,special,
   _state(){return {phase,round,score,jumpScore,px:+px.toFixed(1),py:+py.toFixed(1),trick:trick&&trick.k,used:Object.keys(used),done:Object.keys(done),great};},_tap:tap,_trick:doTrick};
 })();

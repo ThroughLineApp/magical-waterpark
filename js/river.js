@@ -240,7 +240,7 @@ function makePrizes(){prizes=[];const rnd=mulberry(lap*13+5);
     if(rnd()<.6)prizes.push({k:'candy',d:wrap(a+3+rnd()*4),lat:(rnd()-.5)*6,got:false});
     if(k%4===1)prizes.push({k:'gift',d:wrap(b-4),lat:(rnd()-.5)*5,got:false});}}
 function makeEnts(){ents=[];const me=MW.save.char,ids=(MW.parkPals?MW.parkPals():Object.keys(MW.chars||{ellie:1})).filter(i=>i!==me);
-  ids.forEach((id,i)=>{const side=i%2?1:-1,off=(i%2?-6:7)-Math.floor(i/2)*5;ents.push({k:'friend',id,name:MW.charName(id),off,d:d+off,lat:side*(2.3+(i%3)*.35),ph:i*1.7,hiT:0});});
+  ids.filter(id=>id!=='maya').forEach((id,i)=>{const side=i%2?1:-1,off=(i%2?-6:7)-Math.floor(i/2)*5;ents.push({k:'friend',id,name:MW.charName(id),off,d:d+off,lat:side*(2.3+(i%3)*.35),ph:i*1.7,hiT:0});});
   for(let i=0;i<5;i++)ents.push({k:'tube',d:wrap(d+20+i*L/5),lat:(i%2?2:-2.4),ph:i,v:BASE*.8});}
 let mapBtn=null;
 function ensureBtn(){if(btn)return;btn=document.createElement('button');btn.id='rvGo';btn.type='button';btn.className='rvgo';btn.hidden=true;btn.innerHTML='<i></i><span></span>';
@@ -256,7 +256,7 @@ function setBtn(s){ensureBtn();if(!s||phase!=='float'){btn.hidden=true;return;}c
   const txt=s.soon?'Ferris Wheel: coming soon!':s.kind==='geyser'?'Geyser up to '+s.name:s.kind==='snack'?'Stop at the '+s.name:s.id==='cabana'?'Get off at My Cabana':'Get off at '+s.name;
   btn.querySelector('span').textContent=txt;btn.querySelector('i').className=s.kind==='geyser'?'up':s.kind==='snack'?'snack':'dock';btn.classList.toggle('soon',!!s.soon);btn.dataset.stop=s.id;btn.hidden=false;}
 function enter(stopId,after){if(!G.init())return false;build();ensureBtn();mapBtn.hidden=false;spdBtn.hidden=false;spdLabel();inRap=false;drops=[];const s=STOPS.find(q=>q.id===stopId);d=s?wrap(s.d+(after?2.5:-11)):wrap(STOPS[0].d+2.5);
-  lat=latT=s&&!after?0:0;y=0;phase='float';act=null;near=null;ptr=null;keyDir=0;boostT=0;spr=[];if(!prizes.length)makePrizes();makeEnts();
+  lat=latT=s&&!after?0:0;y=0;phase='float';act=null;near=null;ptr=null;keyDir=0;boostT=0;spr=[];if(!prizes.length)makePrizes();for(const q of prizes)q.claim=null;makeEnts();if(window.Sidekicks)Sidekicks.reset('river');
   const a=at(d);cam=[a.x-a.tx*10,6,a.z-a.tz*10];look=world(d+7,0,.6);MW.magicCool(coolT>0);label();G.show();return true;}
 function label(){MW.setLabel('Lazy River · Lap '+lap);MW.updHUD();}
 function hide(){G.hide();if(btn)btn.hidden=true;if(mapBtn)mapBtn.hidden=true;if(spdBtn)spdBtn.hidden=true;}
@@ -284,7 +284,7 @@ function update(dt){if(!built)return;t+=dt;WH.ang+=dt*TAU/40;coolT=Math.max(0,co
       for(let i=0;i<40;i++)drops.push({x:Math.random(),y:-Math.random()*.3,v:.6+Math.random()*.9,r:4+Math.random()*9});const p=world(d,lat,1.5);for(let i=0;i<30;i++)spr.push({p:p.slice(),vel:[(Math.random()-.5)*5,2+Math.random()*4,(Math.random()-.5)*5],life:1,max:1,col:[.85,.96,1],h:.6});}}
     if(rap)y=Math.abs(Math.sin(t*6))*.25;else y*=.9;if(d<od-L/2){lap++;makePrizes();label();MW.say('Lap '+lap+'!',innerWidth/2,innerHeight*.3,'#ffffff',30);}
     if(keyDir)latT=clamp(latT+keyDir*dt*9,-LANE,LANE);lat+=(latT-lat)*(1-Math.exp(-dt*9));
-    collect();friends(dt);
+    collect();tickRiverKicks(dt);friends(dt);
     // which stop is coming up?
     let best=null,bd=1e9;for(const s of STOPS){const dd=((s.d-d)%L+L)%L;const v=dd<13?dd:(dd>L-3?dd-L:1e9);if(v<bd&&v<13){bd=v;best=s;}}
     if(best!==near){near=best;setBtn(near);if(near&&!near.soon){if(near.kind==='geyser')MW.sfx.fountain();else MW.sfx.chime();}}
@@ -296,10 +296,20 @@ function update(dt){if(!built)return;t+=dt;WH.ang+=dt*TAU/40;coolT=Math.max(0,co
     y=actT<.5?0:Math.pow(actT-.5,2)*9;const g=world(act.d,act.glat,0);for(let i=0;i<4;i++)spr.push({p:[g[0]+(Math.random()-.5)*1.6,Math.random()*y,g[2]+(Math.random()-.5)*1.6],vel:[(Math.random()-.5)*2,4+Math.random()*5,(Math.random()-.5)*2],life:1,max:1,col:[.8,.95,1],h:1.2});
     if(actT>2.3){phase='away';MW.riverStop(act.id);}}
   camUpdate(dt);}
-function collect(){for(const q of prizes){if(q.got)continue;const dd=Math.abs(((q.d-d)%L+L*1.5)%L-L/2);if(dd<1.3&&Math.abs(q.lat-lat)<1.35){q.got=true;
+function takePrize(q){if(!q||q.got)return;q.got=true;q.claim=null;
     const n=q.k==='coin'?1:q.k==='candy'?5:10;MW.save.wallet+=n;coinsHere+=n;MW.updHUD();const p=world(q.d,q.lat,.8),sc=G.project(p);
     if(q.k==='coin')MW.sfx.coin();else{MW.sfx.candy();MW.say(q.k==='gift'?'Surprise! +10':'Yum! +5',sc?sc.x:innerWidth/2,(sc?sc.y:innerHeight*.4)-30,'#ffe066',30);}
-    for(let i=0;i<(n>1?14:5);i++)spr.push({p:p.slice(),vel:[(Math.random()-.5)*3,2+Math.random()*3,(Math.random()-.5)*3],life:.8,max:.8,col:[1,.88,.4],h:.5});}}}
+    for(let i=0;i<(n>1?14:5);i++)spr.push({p:p.slice(),vel:[(Math.random()-.5)*3,2+Math.random()*3,(Math.random()-.5)*3],life:.8,max:.8,col:[1,.88,.4],h:.5});}
+function collect(){for(const q of prizes){if(q.got)continue;const dd=Math.abs(((q.d-d)%L+L*1.5)%L-L/2);if(dd<1.3&&Math.abs(q.lat-lat)<1.35)takePrize(q);}}
+function riverKickHome(id){const a=at(d),p=world(d,lat,y);
+  if(id==='bob')return {x:p[0]-a.tx*1.05-a.rx*1.5,y:1.28+y+Math.sin(t*4)*.08,z:p[2]-a.tz*1.05-a.rz*1.5};
+  if(id==='fairy'){const o=t*1.35;return {x:p[0]+a.rx*(1.05+Math.cos(o)*.28)-a.tx*.15,y:2.72+y+Math.sin(t*2.6)*.14,z:p[2]+a.rz*(1.05+Math.cos(o)*.28)-a.tz*.15};}
+  return {x:p[0]-a.tx*.2+a.rx*1.75,y:.58+y+Math.sin(t*3.1)*.05,z:p[2]-a.tz*.2+a.rz*1.75};}
+function tickRiverKicks(dt){if(!window.Sidekicks||phase!=='float')return;const items=[],pl=world(d,lat,y+.8);
+  for(const q of prizes){if(q.got)continue;const dd=Math.abs(((q.d-d)%L+L*1.5)%L-L/2);if(dd>8)continue;const p=world(q.d,q.lat,.8);
+    items.push({x:p[0],y:p[1],z:p[2],kind:q.k==='coin'?'coin':'treat',claim:q.claim,live:()=>!q.got,grab:()=>takePrize(q),ref:q});}
+  const a=at(d);Sidekicks.tick(dt,{t,dim:3,water:true,face:1,faceDir:[a.tx,a.tz],player:{x:pl[0],y:pl[1],z:pl[2]},home:id=>riverKickHome(id),items,reach:4.8,skip:1.05,grabR:.7,zip:9});
+  for(const it of items)if(it.ref)it.ref.claim=it.claim;}
 function friends(dt){for(const e of ents){if(e.k==='friend'){const target=d+e.off+Math.sin(t*.3+e.ph)*3;e.d=wrap(e.d+(((target-e.d)%L+L*1.5)%L-L/2)*Math.min(1,dt*.8));
       e.lat=clamp(Math.sin(t*.4+e.ph)*3.2,-LANE,LANE);e.hiT=Math.max(0,e.hiT-dt);}
     else{e.d=wrap(e.d+e.v*dt);e.lat=clamp(e.lat+Math.sin(t*.5+e.ph)*dt*.6,-LANE,LANE);if(Math.abs(((e.d-d)%L+L*1.5)%L-L/2)>90)e.d=wrap(d+60+Math.random()*30);}
@@ -324,7 +334,10 @@ function render(){if(!built||!G.ok)return;const list=drawWorld({cam,look,up:[0,1
     if(!tube)add(T.tube,[p[0],.55+y+bobY,p[2]],1.35,{stand:1});
     const bb=charBillboard(MW.save.char,[a.tx,a.tz],p,tube);
     if(bb.tx)add(bb.tx,[p[0],(tube?1.12:1.35)+y+bobY,p[2]],tube?2.15:1.9,{rot:(latT-lat)*-.08,flip:bb.flip,stand:1,lit:1});
-    add(T.bob,[p[0]-a.tx*1.2-a.rx*1.4,2.6+y+Math.sin(t*4)*.15,p[2]-a.tz*1.2-a.rz*1.4],1.2,{stand:1,lit:1});}
+    if(window.Sidekicks)Sidekicks.add3d(add,{t,water:true,faceDir:[a.tx,a.tz],tubeTex:T.tube,sparkTex:T.spark,waterY:.5,
+      h:k=>k.id==='bob'?1.12:k.id==='fairy'?1.28:1.38,
+      viewPose:(face,id)=>Sidekicks.viewArt(id,face,cam,riverKickHome(id))});
+    else add(T.bob,[p[0]-a.tx*1.2-a.rx*1.4,2.6+y+Math.sin(t*4)*.15,p[2]-a.tz*1.2-a.rz*1.4],1.2,{stand:1,lit:1});}
   G.sprites(list);overlay();}
 const texMemo=new Map();
 function liveTex(im){if(!im||!im.width)return null;let t=texMemo.get(im);if(!t){t=G.texFrom(im);texMemo.set(im,t);}return t;}

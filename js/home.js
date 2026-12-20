@@ -204,6 +204,7 @@ function build(){if(built)return;built=true;
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.45em;min-width:min(86vw,640px)}
 .hcell{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fff;border:3px solid ${INK};border-radius:14px;padding:.35em .2em;font:700 .8em/1.1 Fredoka,sans-serif;color:${INK};cursor:pointer;box-shadow:0 3px 0 ${INK};min-height:96px}
 .hcell .pic{width:56px;height:46px;display:flex;align-items:flex-end;justify-content:center}.hcell .pic>*{max-width:56px;max-height:46px;width:auto}.hcell .pic svg{width:56px;height:46px}
+.hcell.fit .pic,.hcell.fit .pic img{width:auto;height:78px;max-width:78px;max-height:78px;object-fit:contain}.hcell[aria-pressed=true]{background:#ffe3f4;box-shadow:0 0 0 3px #fff,0 0 0 6px #ff4f9a}
 .hcell small{font:800 .9em/1 Nunito,sans-serif;color:#b9772b}.hcell[disabled]{opacity:.45}
 #hpanel.low{top:auto;bottom:76px}
 @media (max-width:520px){#hpanel{max-height:64vh;padding:.45em .5em}.hgrid{grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;width:min(88vw,360px)}.hcell{min-height:80px;font-size:.72em}.hcell .pic,.hcell .pic svg{width:44px;height:36px}.hcell .pic>*{max-width:44px;max-height:36px}}
@@ -214,12 +215,13 @@ function build(){if(built)return;built=true;
   const el=document.createElement('div');el.className='scr';el.id='home';
   el.innerHTML=`<div id="homeStage"><div class="bg"></div><div class="sun"></div><div class="wave"></div><div class="inbg"><div class="wall"></div><div class="base"></div><div class="floor"></div><div class="win"><i></i></div><div class="door" id="hDoor"><b></b><span>To the beach</span></div></div><div id="hItems"></div></div>
   <div class="hbar top"><button class="chip go" id="hMap" type="button"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z M9 4v13.5 M15 6.5V20" fill="#bfe8ff" stroke="#3b2a5a" stroke-width="2.2" stroke-linejoin="round"/></svg>Go to the park</button><div class="chip"><img src="assets/coin.webp" alt="Coins"><b id="hCoins">0</b></div></div>
-  <div class="hbar bot" id="hBar"><button class="btn pk" id="hDeco" type="button">Decorate</button><button class="btn" id="hShop" type="button">Shop</button><button class="btn bl" id="hPets" type="button">Pets</button><button class="btn bl" id="hPhotos" type="button" hidden>Photos</button><button class="btn alt" id="hRoom" type="button">Go inside</button></div>
+  <div class="hbar bot" id="hBar"><button class="btn pk" id="hDeco" type="button">Decorate</button><button class="btn" id="hShop" type="button">Shop</button><button class="btn bl" id="hWardrobe" type="button">Wardrobe</button><button class="btn bl" id="hPets" type="button">Pets</button><button class="btn bl" id="hPhotos" type="button" hidden>Photos</button><button class="btn alt" id="hRoom" type="button">Go inside</button></div>
   <div id="hpanel" class="canscroll" hidden></div>`;
   document.body.appendChild(el);
   $('hMap').addEventListener('click',()=>{close();if(MW.goPark)MW.goPark();else MW.showMap();});
   $('hDeco').addEventListener('click',()=>{deco=!deco;sel=null;panel='';render();MW.sfx.toss();});
   $('hShop').addEventListener('click',()=>{panel=panel==='shop'?'':'shop';sel=null;render();});
+  $('hWardrobe').addEventListener('click',()=>{panel=panel==='wardrobe'?'':'wardrobe';sel=null;deco=false;render();MW.sfx.toss();});
   $('hPets').addEventListener('click',()=>{close();MW.showPets();});
   $('hPhotos').addEventListener('click',()=>{album();panel=panel==='photos'?'':'photos';sel=null;render();});
   $('hRoom').addEventListener('click',()=>goRoom(room==='in'?'beach':'in'));
@@ -266,7 +268,7 @@ function render(){
   const box=$('hItems');let h='';
   for(const it of H.items)h+=`<div class="hitem${sel===it.u?' sel':''}" data-u="${it.u}">${art(it)}</div>`;
   // her character and Bob in front of the cabana, then the pets she has made friends with
-  const mePic=(MW.save.char==='ellie'&&MW.charPortrait)?MW.charPortrait():MW.charArt('wave');
+  const mePic=MW.portraitFor?MW.portraitFor(MW.save.char):((MW.save.char==='ellie'&&MW.charPortrait)?MW.charPortrait():MW.charArt('wave'));
   if(room==='in'){const db=H.items.find(i=>i.id==='dogbed');
     h+=`<div class="hitem" data-u="me" style="width:11%;left:64%;top:97%;transform:translate(-50%,-100%);z-index:970"><img src="assets/${mePic}.webp" alt=""></div>`;
     h+=db?`<div class="hitem" data-u="bob" style="width:${(ITEMS.dogbed.w*db.s*.62).toFixed(1)}%;left:${db.x}%;top:${(db.y-2.5).toFixed(1)}%;transform:translate(-50%,-100%);z-index:${Math.round(db.y*10)-20}"><img src="assets/pup_front.webp" alt=""></div>`
@@ -297,6 +299,9 @@ function renderPanel(){const p=$('hpanel'),it=H.items.find(i=>i.u===sel);p.class
   if(panel==='shop'){p.hidden=false;
     p.innerHTML='<div class="hhead"><h3 style="margin:0">'+(room==='in'?'Room Shop':'Cabana Shop')+' · you have '+MW.save.wallet+' coins</h3></div><div class="hgrid">'+shopHere().map(id=>{const c=ITEMS[id].cost,fake={id,u:'s'+id,p:{c:'#ff7fbf',pat:'stripes'}};
       return `<button class="hcell${MW.save.wallet<c?' cant':''}" type="button" data-buy="${id}"><span class="pic">${art(fake)}</span>${ITEMS[id].name}<small>${c?c+' coins':'Free'}</small></button>`;}).join('')+'</div>';return;}
+  if(panel==='wardrobe'){p.hidden=false;const list=MW.outfitsFor?MW.outfitsFor(MW.save.char):null,cur=MW.outfitIndex?MW.outfitIndex(MW.save.char):0;
+    p.innerHTML='<div class="hhead"><h3 style="margin:0">'+MW.charName(MW.save.char)+"'s wardrobe</h3></div>"+(list?'<div class="hgrid">'+list.map(([n,f],i)=>`<button class="hcell fit" type="button" data-fit="${i}" aria-pressed="${cur===i}"><span class="pic"><img src="assets/${f}.webp" alt=""></span>${n}<small>Ready to wear</small></button>`).join('')+'</div>'
+      :'<p class="small" style="text-align:center;margin:.3em">This friend is wearing their swim outfit. Pick Ellie or Sam to try more costumes!</p>');return;}
   if(deco&&it){p.hidden=false;const I=ITEMS[it.id];
     let h='<h3>'+I.name+'</h3>';
     if(I.paint){h+='<div class="hrow">'+COLORS.map(c=>`<button class="sw" type="button" data-c="${c}" style="background:${c}" aria-label="color" aria-pressed="${it.p.c===c}"></button>`).join('')+'</div>';
@@ -311,6 +316,7 @@ function renderPanel(){const p=$('hpanel'),it=H.items.find(i=>i.u===sel);p.class
 function addX(){const p=$('hpanel');if(!p.hidden&&!p.querySelector('.xbtn'))p.insertAdjacentHTML('afterbegin',XB);}
 function onPanel(e){const b=e.target.closest('button');if(!b||b.disabled)return;const it=H.items.find(i=>i.u===sel);
   if(b.dataset.buy){const id=b.dataset.buy,c=ITEMS[id].cost;if(MW.save.wallet<c){MW.toast('You need '+(c-MW.save.wallet)+' more coins for the '+ITEMS[id].name.toLowerCase()+'. Play a ride to get more!');MW.sfx.bump();return;}MW.save.wallet-=c;H.owned[id]=(H.owned[id]||0)+1;addItem(id);MW.sfx.candy();MW.toast(ITEMS[id].name+' added! Tap Decorate to move it.');save();render();return;}
+  if(b.dataset.fit!==undefined){if(MW.setOutfit)MW.setOutfit(+b.dataset.fit);MW.persist();MW.sfx.candy();render();return;}
   if(b.dataset.put){addItem(b.dataset.put);MW.sfx.toss();save();render();return;}
   if(b.dataset.wc){IN.wall.c=b.dataset.wc;MW.sfx.coin();save();render();return;}
   if(b.dataset.wp){IN.wall.pat=b.dataset.wp;MW.sfx.coin();save();render();return;}

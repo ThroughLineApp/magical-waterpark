@@ -117,7 +117,9 @@ function layout(fi){const rnd=rng(77+fi*101),it={coins:[],stars:[],rings:[],floa
 function startFunnel(i){f=i;const fn=FUN[f];buildMeshes(fn);items=layout(f);th=0;s=.96;v=fn.v0;L=0;ft=0;phase='ride';spr=[];
   cam=[0,fn.Rr*1.3,.01];look=at(0,.6);flash=1;MW.setLabel('Tornado Funnel · '+fn.name+' ('+(f+1)+' of 3)');}
 function start(){if(!init()){return false;}riderTex();t=0;coins=0;stars=0;coolT=0;doneSent=false;hintT=6;ptr=null;leanIn=0;keyLean=0;startFunnel(0);
-  MW.magicCool(false);MW.updHUD();cv.style.display='block';return true;}
+  MW.magicCool(false);MW.updHUD();cv.style.display='block';if(window.Sidekicks)Sidekicks.reset('funnel');
+  if(img('chars/fairy/front'))tex.fairy=texFrom(img('chars/fairy/front'));if(img('chars/mermaid/front'))tex.maya=texFrom(img('chars/mermaid/front'));
+  if(img('tube'))tex.tube=texFrom(img('tube'));return true;}
 function hide(){if(cv&&cv.style.display!=='none')cv.style.display='none';}
 
 /* controls: drag up to climb the wall, down to dive; keys too */
@@ -141,7 +143,7 @@ function update(dt){if(!ok||!items)return;t+=dt;flash=Math.max(0,flash-dt*1.6);h
     th+=v/R(s)*dt;wob=Math.max(0,wob-dt*2);
     // spray behind her when she's fast
     if(Math.random()<dt*30*(v/v0))sparkle(V.add(at(th,s,.25),V.mul([Math.sin(th),0,-Math.cos(th)],1.2)),[.85,.95,1],1.5);
-    collide();
+    collide();tickFunnelKicks(dt);
     for(const q of items.floats){q.a+=q.da*dt;q.hit=Math.max(0,q.hit-dt);}
     for(const q of items.rings)q.used=Math.max(0,q.used-dt);
     if(s<.06&&seq<.12){phase='drop';dropT=0;MW.sfx.whoosh();MW.sfx.splash();MW.say('Down the drain!',innerWidth/2,innerHeight*.28,'#ffffff',34);}}
@@ -150,19 +152,31 @@ function update(dt){if(!ok||!items)return;t+=dt;flash=Math.max(0,flash-dt*1.6);h
   camUpdate(dt);}
 function collide(){const fn=FUN[f],Lsl=Math.hypot(fn.Rr-fn.Rh,fn.D),r=R(s);
   const near=(a,q,rad)=>{let d=((a-th)%TAU+TAU*1.5)%TAU-Math.PI;return Math.abs(d)*R(q)<rad&&Math.abs(q-s)*Lsl<rad;};
-  for(const c of items.coins)if(!c.got&&near(c.a,c.s,1.05)){c.got=true;coins++;MW.save.wallet++;MW.updHUD();MW.sfx.coin();const p=at(c.a,c.s,.7);for(let i=0;i<5;i++)sparkle(p,[1,.85,.3],2.5);}
-  for(const c of items.stars)if(!c.got&&near(c.a,c.s,1.2)){c.got=true;stars++;coins+=5;MW.save.wallet+=5;MW.updHUD();MW.sfx.candy();const p=at(c.a,c.s,.9);for(let i=0;i<18;i++)sparkle(p,[1,.95,.4],4);
-    const sc=screenOf(p);MW.say('Star crystal! '+stars+' of 9',sc?sc.x:innerWidth/2,(sc?sc.y:innerHeight*.4)-30,'#ffe066',30);}
+  for(const c of items.coins)if(!c.got&&near(c.a,c.s,1.05))takeFunnelCoin(c);
+  for(const c of items.stars)if(!c.got&&near(c.a,c.s,1.2))takeFunnelStar(c);
   for(const q of items.rings)if(!q.used&&near(q.a,q.s,1.4)){q.used=5;v=Math.min(v+.22*fn.v0,1.05*fn.v0);MW.sfx.whoosh();const p=at(q.a,q.s,1.2);for(let i=0;i<14;i++)sparkle(p,[.7,.9,1],4);
     const sc=screenOf(p);MW.say('Zoom!',sc?sc.x:innerWidth/2,(sc?sc.y:innerHeight*.4)-30,'#bfefff',30);}
   for(const q of items.floats)if(q.hit<=0&&near(q.a,q.s,1.3)){q.hit=1.5;q.da=-q.da;v=Math.max(0,v-.12*fn.v0);wob=1;MW.sfx.bump();const sc=screenOf(at(q.a,q.s,1));MW.say('Bonk!',sc?sc.x:innerWidth/2,(sc?sc.y:innerHeight*.4)-20,'#ffb3d1',28);}}
+function takeFunnelCoin(c){if(!c||c.got)return;c.got=true;c.claim=null;coins++;MW.save.wallet++;MW.updHUD();MW.sfx.coin();const p=at(c.a,c.s,.7);for(let i=0;i<5;i++)sparkle(p,[1,.85,.3],2.5);}
+function takeFunnelStar(c){if(!c||c.got)return;c.got=true;c.claim=null;stars++;coins+=5;MW.save.wallet+=5;MW.updHUD();MW.sfx.candy();const p=at(c.a,c.s,.9);for(let i=0;i<18;i++)sparkle(p,[1,.95,.4],4);
+  const sc=screenOf(p);MW.say('Star crystal! '+stars+' of 9',sc?sc.x:innerWidth/2,(sc?sc.y:innerHeight*.4)-30,'#ffe066',30);}
+function funnelKickHome(id){const p=riderPos(),et=[-Math.sin(th),0,Math.cos(th)],er=[Math.cos(th),0,Math.sin(th)];
+  if(id==='bob')return {x:p[0]-et[0]*1.55,y:p[1]+1.45+Math.sin(t*4)*.1,z:p[2]-et[2]*1.55};
+  if(id==='fairy')return {x:p[0]+et[0]*1.2+er[0]*.2,y:p[1]+2.15+Math.sin(t*2.5)*.12,z:p[2]+et[2]*1.2+er[2]*.2};
+  return {x:p[0]+et[0]*1.65,y:p[1]+.35+Math.sin(t*3)*.05,z:p[2]+et[2]*1.65};}
+function tickFunnelKicks(dt){if(!window.Sidekicks||phase!=='ride'||!items)return;const bag=[],rp=riderPos();
+  for(const c of items.coins)if(!c.got){const p=at(c.a,c.s,.7);bag.push({x:p[0],y:p[1],z:p[2],kind:'coin',claim:c.claim,live:()=>!c.got,grab:()=>takeFunnelCoin(c),ref:c});}
+  for(const c of items.stars)if(!c.got){const p=at(c.a,c.s,.9);bag.push({x:p[0],y:p[1],z:p[2],kind:'star',claim:c.claim,live:()=>!c.got,grab:()=>takeFunnelStar(c),ref:c});}
+  Sidekicks.tick(dt,{t,dim:3,water:true,face:1,player:{x:rp[0],y:rp[1],z:rp[2]},home:id=>funnelKickHome(id),items:bag,reach:4.6,skip:1,grabR:.75,zip:10});
+  for(const it of bag)if(it.ref)it.ref.claim=it.claim;}
 function riderPos(){if(phase==='drop'){const fn=FUN[f];return [fn.Rh*.4*Math.cos(th),-fn.D-dropT*dropT*9,fn.Rh*.4*Math.sin(th)];}return at(th,s,.55);}
 function camUpdate(dt){const fn=FUN[f],p=riderPos();let ct,lk;
   if(phase==='drop'){ct=[.01,p[1]+7,0];lk=[0,p[1]-8,0];camUp=[Math.cos(th*.5),0,Math.sin(th*.5)];}
   else{const er=[Math.cos(th),0,Math.sin(th)],et=[-Math.sin(th),0,Math.cos(th)],r=R(s),kin=Math.min(6.5,r*.85),kup=4.2+(1-s)*7.5,kb=4.5*(.55+.45*s);
     camUp=[0,1,0];ct=V.add(V.add(V.sub(p,V.mul(er,kin)),[0,kup,0]),V.mul(et,-kb));const ah=Math.min(1,innerWidth/innerHeight);lk=V.add(V.add(V.add(p,V.mul(et,3*(.5+.5*s)*ah)),V.mul(er,-3.2*s)),[0,.2-1.6*s,0]);if(ah<1)lk=V.lerp(lk,p,(1-ah)*.9);}
   const k=1-Math.exp(-dt*(phase==='ride'&&ft<1.6?2.4:phase==='drop'?9:6));cam=V.lerp(cam,ct,k);look=V.lerp(look,lk,k);
-  const bt=V.add(p,V.add(V.mul([-Math.sin(th),0,Math.cos(th)],-1.7),[0,1.5+Math.sin(t*4)*.15,0]));bob=V.lerp(bob,bt,Math.min(1,dt*6));}
+  const bt=V.add(p,V.add(V.mul([-Math.sin(th),0,Math.cos(th)],-1.7),[0,1.5+Math.sin(t*4)*.15,0]));bob=V.lerp(bob,bt,Math.min(1,dt*6));
+  const kb=window.Sidekicks&&Sidekicks.get('bob');if(kb)bob=[kb.x,kb.y,kb.z];}
 function finish(){const sv=MW.save,best=sv.funnelBest||0,nb=coins>best;if(nb)sv.funnelBest=coins;MW.persist();
   MW.done({kind:'funnel',coins,stars,starsTotal:9,best:Math.max(best,coins),newBest:nb&&best>0});}
 
@@ -190,7 +204,10 @@ function render(){if(!ok||!items)return;sizeCanvas();if(cv.style.display==='none
   for(const c of items.coins)if(!c.got)add(tex.coin,at(c.a,c.s,.75),.95,{rot:Math.sin(t*3+c.a*5)*.25});
   for(const c of items.stars)if(!c.got)add(tex.star,at(c.a,c.s,1),1.9*(1+Math.sin(t*4)*.08));
   for(const q of spr)add(tex.spark,q.p,.34*(q.life/q.max+.3),{a:Math.min(1,q.life/q.max*1.4),tn:q.col});
-  if(phase!=='end'){add(tex.bob,bob,1.25,{flip:0,stand:1,lit:1});
+  if(phase!=='end'){if(window.Sidekicks)Sidekicks.add3d(add,{t,water:true,sparkTex:tex.spark,tubeTex:tex.tube,waterY:riderPos()[1],
+      h:k=>k.id==='bob'?1.18:k.id==='fairy'?1.32:1.4,faceDir:[-Math.sin(th),Math.cos(th)],
+      viewPose:(face,id)=>Sidekicks.viewArt(id,face,cam,funnelKickHome(id))});
+    else add(tex.bob,bob,1.25,{flip:0,stand:1,lit:1});
     const rp=riderPos(),face=[-Math.sin(th),Math.cos(th)],vp=MW.viewPose?MW.viewPose(face,cam,rp,true):{pose:'tube_back',flip:0};
     const rtx=texFor(MW.charImg(vp.pose)||MW.charImg('tube_back')||MW.charImg('back')||MW.charImg('front'));
     add(rtx,V.add(rp,[0,.35,0]),2.3,{rot:-L*.22+Math.sin(t*9)*.03+(wob?Math.sin(t*30)*.15*wob:0),flip:vp.flip,stand:1,lit:1});}

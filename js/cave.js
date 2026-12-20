@@ -86,7 +86,7 @@ const water=(x,y)=>code(x,y)===4;
 /* ---------- start / reset ---------- */
 function start(i){n=clamp(i|0,0,CAVES.length-1);th=THEMES[n];L=build(n);phase='play';t=0;endT=0;hearts=3;gems=0;stars=0;coinsGot=0;glowT=0;coolT=0;signNow=null;
   p={x:L.start.x,y:L.start.y,vx:0,vy:0,ground:true,face:1,coy:0,buf:0,inv:0,plat:null,cp:{x:L.start.x,y:L.start.y},anim:0,idle:0,squash:0,jumping:false};
-  bob.x=p.x-1.2;bob.y=p.y-2;resetInput();snapCam();MW.magicCool(false);hud();lastUpd=performance.now();}
+  bob.x=p.x-1.2;bob.y=p.y-2;if(window.Sidekicks)Sidekicks.reset('cave');resetInput();snapCam();MW.magicCool(false);hud();lastUpd=performance.now();}
 function resetInput(){inp.l=inp.r=inp.jump=false;jumpPress=false;ptrs.clear();}
 function hud(){MW.setLabel(CAVES[n].name+' · '+stars+' of '+L.starsTotal+' stars');MW.setHearts(hearts);MW.updHUD();}
 
@@ -144,8 +144,9 @@ function update(dt){if(!L)return;const now=performance.now();if(now-lastUpd>250)
   if(phase==='play'){if(auto)autopilot();player(dt);critters(dt);pickups(dt);}
   else{endT+=dt;if(phase==='win'&&endT>1.9){phase='done';finishWin();}else if(phase==='fail'&&endT>1.3){phase='done';MW.done({kind:'caveFail',cave:n,name:CAVES[n].name});}
     critters(dt);}
-  // Bob flies along behind her
-  const bx=p.x-p.face*1.15,by=p.y-2.1+Math.sin(t*3)*.15;bob.x=lerp(bob.x,bx,Math.min(1,dt*5));bob.y=lerp(bob.y,by,Math.min(1,dt*5));
+  tickCaveKicks(dt);
+  const kb=window.Sidekicks&&Sidekicks.get('bob');if(kb){bob.x=kb.x;bob.y=kb.y;}
+  else{const bx=p.x-p.face*1.15,by=p.y-2.1+Math.sin(t*3)*.15;bob.x=lerp(bob.x,bx,Math.min(1,dt*5));bob.y=lerp(bob.y,by,Math.min(1,dt*5));}
   const c=camTarget();cam.x=lerp(cam.x,c.x,1-Math.exp(-dt*10));cam.y=lerp(cam.y,c.y,1-Math.exp(-dt*8));
   signNow=null;for(const s of L.signs)if(Math.abs(s.x-p.x)<2.2&&Math.abs(s.y-p.y)<2.5){signNow=s;break;}}
 function player(dt){const ax=(inp.r?1:0)-(inp.l?1:0);
@@ -202,9 +203,19 @@ function cheer(o,kind){o.happy=true;o.ht=0;o.dir=o.dir||1;MW.sfx.cheer();const s
 function pickups(dt){const mag=glowT>0,cy=p.y-PH/2;
   for(const g of L.gems){if(g.got)continue;
     if(mag){const dx=p.x-g.x,dy=cy-g.y,d=Math.hypot(dx,dy);if(d<5&&d>.01){const sp=Math.min(d,dt*12);g.x+=dx/d*sp;g.y+=dy/d*sp;}}
-    if(Math.abs(g.x-p.x)<.62&&g.y>p.y-PH-.35&&g.y<p.y+.2){g.got=true;gems++;coinsGot++;MW.save.wallet++;MW.updHUD();MW.sfx.coin();const s=toScreen(g.x,g.y);MW.burst(s.x,s.y,5,[th.a,th.b,'#fff'],150);}}
-  for(const s of L.stars){if(s.got)continue;if(Math.abs(s.x-p.x)<.7&&s.y>p.y-PH-.4&&s.y<p.y+.2){s.got=true;stars++;coinsGot+=5;MW.save.wallet+=5;MW.updHUD();MW.sfx.candy();
-      const q=toScreen(s.x,s.y);MW.burst(q.x,q.y,18,['#ffe066','#fff','#ffb347'],280);MW.say('Star crystal! '+stars+' of '+L.starsTotal,q.x,q.y-34,'#ffe066',30);hud();}}}
+    if(Math.abs(g.x-p.x)<.62&&g.y>p.y-PH-.35&&g.y<p.y+.2)takeCaveGem(g);}
+  for(const s of L.stars){if(s.got)continue;if(Math.abs(s.x-p.x)<.7&&s.y>p.y-PH-.4&&s.y<p.y+.2)takeCaveStar(s);}}
+function takeCaveGem(g){if(!g||g.got)return;g.got=true;g.claim=null;gems++;coinsGot++;MW.save.wallet++;MW.updHUD();MW.sfx.coin();const s=toScreen(g.x,g.y);MW.burst(s.x,s.y,5,[th.a,th.b,'#fff'],150);}
+function takeCaveStar(s){if(!s||s.got)return;s.got=true;s.claim=null;stars++;coinsGot+=5;MW.save.wallet+=5;MW.updHUD();MW.sfx.candy();
+  const q=toScreen(s.x,s.y);MW.burst(q.x,q.y,18,['#ffe066','#fff','#ffb347'],280);MW.say('Star crystal! '+stars+' of '+L.starsTotal,q.x,q.y-34,'#ffe066',30);hud();}
+function tickCaveKicks(dt){if(!window.Sidekicks||!p)return;const items=[];
+  for(const g of L.gems)if(!g.got)items.push({x:g.x,y:g.y,kind:'coin',claim:g.claim,live:()=>!g.got,grab:()=>takeCaveGem(g),ref:g});
+  for(const s of L.stars)if(!s.got)items.push({x:s.x,y:s.y,kind:'star',claim:s.claim,live:()=>!s.got,grab:()=>takeCaveStar(s),ref:s});
+  Sidekicks.tick(dt,{t,dim:2,water:false,face:p.face,player:{x:p.x,y:p.y-PH/2},home:(id)=>{
+    if(id==='bob')return {x:p.x-p.face*1.15,y:p.y-2.05+Math.sin(t*3)*.12};
+    if(id==='fairy')return {x:p.x+p.face*1.05+Math.cos(t*1.8)*.18,y:p.y-2.55+Math.sin(t*2.6)*.16};
+    return {x:p.x+p.face*1.4,y:p.y-.4};},items,reach:3.4,skip:.7,grabR:.38,zip:7.5});
+  for(const it of items)if(it.ref)it.ref.claim=it.claim;}
 
 /* ---------- autopilot (for testing that every cave can be finished) ---------- */
 function autopilot(){inp.l=false;inp.r=true;if(!p.ground&&!p.plat)return;
@@ -264,7 +275,7 @@ function render(){if(!L)return;const c=MW.ctx,W=MW.W,H=MW.H;ts=tileSize();
   for(const s of L.stars)if(!s.got)drawStar(c,s.x*ts,s.y*ts,ts*.42,t);
   for(const cr of L.crabs)if(!cr.gone)drawCrab(c,cr);
   for(const b of L.bats)if(!b.gone)drawBat(c,b);
-  drawBob(c);drawPlayer(c);
+  drawKicks(c);drawPlayer(c);
   c.restore();
   if(L.dark)drawDark(c,W,H);
   if(signNow&&phase==='play')drawBubble(c,signNow);
@@ -309,6 +320,9 @@ function drawBat(c,b){const x=b.x*ts,y=b.y*ts,s=ts*.5,fl=Math.sin(b.ph*14)*.5+.5
 function drawBob(c){const im=MW.IMG.pup_fly;if(!im||!im.width)return;const h=ts*1.15,w=h*im.width/im.height,x=bob.x*ts,y=bob.y*ts;
   if(glowT>0){const g=c.createRadialGradient(x,y,0,x,y,ts*1.6);g.addColorStop(0,'rgba(255,245,170,.7)');g.addColorStop(1,'rgba(255,245,170,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,ts*1.6,0,7);c.fill();}
   c.save();c.translate(x,y);if(p.face<0)c.scale(-1,1);c.drawImage(im,-w/2,-h/2,w,h);c.restore();}
+function drawKicks(c){if(!window.Sidekicks){drawBob(c);return;}
+  if(glowT>0){const x=bob.x*ts,y=bob.y*ts,g=c.createRadialGradient(x,y,0,x,y,ts*1.6);g.addColorStop(0,'rgba(255,245,170,.7)');g.addColorStop(1,'rgba(255,245,170,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,ts*1.6,0,7);c.fill();}
+  Sidekicks.draw2d(c,{t,water:false,face:p.face,toScreen:(x,y)=>({x:x*ts,y:y*ts,s:1}),h:k=>ts*(k.id==='bob'?1.12:1.22)});}
 function drawPlayer(c){const air=!p.ground&&!p.plat,moving=Math.abs(p.vx)>.3;let pose=air?'jump':moving?'side':(p.idle>.35?'front':'side');
   const im=MW.charImg(pose)||MW.charImg('side')||MW.charImg('front');if(!im||!im.width)return;
   if(p.inv>0&&Math.floor(p.inv*10)%2===0&&phase==='play')c.globalAlpha=.45;

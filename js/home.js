@@ -181,9 +181,12 @@ function build(){if(built)return;built=true;
 .hitem{position:absolute;transform-origin:50% 100%;user-select:none;-webkit-user-select:none;touch-action:none}
 .hitem svg,.hitem img{display:block;width:100%;height:auto;pointer-events:none;overflow:visible}
 .hitem.hpet img{filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
+.hitem.hfairy{pointer-events:none}
+.hitem.hfairy img{filter:drop-shadow(0 0 8px rgba(255,220,255,.85));animation:fairyBob 1.6s ease-in-out infinite}
+@keyframes fairyBob{50%{transform:translateY(-10%)}}
 #home.deco .hitem{cursor:grab}
 #home.deco .hitem.sel{outline:3px dashed #ff4f9a;outline-offset:4px;border-radius:8px;z-index:9500!important}
-#home.deco .hitem.hpet,#home.deco .hitem[data-u=me],#home.deco .hitem[data-u=bob]{pointer-events:none;opacity:.7}
+#home.deco .hitem.hpet,#home.deco .hitem[data-u=me],#home.deco .hitem[data-u=bob],#home.deco .hitem[data-u=fairy]{pointer-events:none;opacity:.7}
 .hbar{position:absolute;left:10px;right:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;z-index:5;pointer-events:none}
 .hbar>*{pointer-events:auto}.hbar.top{top:10px}.hbar.bot{bottom:10px;justify-content:center;flex-wrap:wrap}
 .hbar .btn{font-size:1.15em;min-height:52px;padding:.4em 1.1em}
@@ -270,6 +273,7 @@ function render(){
     box.innerHTML=h;for(const it of H.items){const n=box.querySelector('.hitem[data-u="'+it.u+'"]');if(n)place(n,it);}renderPanel();addX();return;}
   h+=`<div class="hitem" data-u="me" style="width:11%;left:35%;top:88%;transform:translate(-50%,-100%);z-index:860"><img src="assets/${MW.charArt('wave')}.webp" alt=""></div>`;
   h+=`<div class="hitem" data-u="bob" style="width:7%;left:27%;top:63%;transform:translate(-50%,-100%);z-index:9000"><img src="assets/pup_fly.webp" alt=""></div>`;
+  h+=`<div class="hitem hfairy" data-u="fairy" style="width:8%;left:46%;top:58%;transform:translate(-50%,-100%);z-index:9100"><img src="assets/chars/fairy/jump.webp" alt="Fairy"></div>`;
   const pals=(MW.parkPals?MW.parkPals():Object.keys(MW.chars||{})).filter(id=>id!==MW.save.char);
   pals.forEach((id,k)=>{const x=[14,50,66,80,93][k]||50,y=[94,92,90,94,72][k]||90,w=id==='maya'?9:10;
     h+=`<div class="hitem" data-u="pal-${id}" style="width:${w}%;left:${x}%;top:${y}%;transform:translate(-50%,-100%);z-index:${Math.round(y*10)}"><img src="assets/${MW.charArt('wave',id)}.webp" alt="${MW.charName(id)}"></div>`;});

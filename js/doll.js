@@ -24,8 +24,15 @@ function spin(part,axis,ang,about){const c=Math.cos(ang),s=Math.sin(ang),v=part.
   for(let i=0;i<v.length;i+=8)for(const off of [0,3]){const x=v[i+off]-(off?0:o[0]),y=v[i+off+1]-(off?0:o[1]),z=v[i+off+2]-(off?0:o[2]);let X=x,Y=y,Z=z;
     if(axis==='z'){X=x*c-y*s;Y=x*s+y*c;}else if(axis==='y'){X=x*c+z*s;Z=-x*s+z*c;}else{Y=y*c-z*s;Z=y*s+z*c;}
     v[i+off]=X+(off?0:o[0]);v[i+off+1]=Y+(off?0:o[1]);v[i+off+2]=Z+(off?0:o[2]);}return part;}
+const SAM_OUTFIT=[
+  null,
+  {top:[.86,.18,.16],skirt:[.16,.34,.78],shoe:[.96,.78,.16],acc:'racehelm'},
+  {top:[.28,.78,.84],skirt:[.34,.82,.88],shoe:[.42,.8,.86],acc:'sharkhood'},
+  {top:[.95,.96,.98],skirt:[.93,.94,.97],shoe:[.96,.96,.98],acc:'astrohelm'}];
+function samOutfit(){const s=window.MW&&MW.save;if(!s)return 0;const i=s.charOutfits&&Number.isInteger(s.charOutfits.sam)?s.charOutfits.sam:s.samOutfit;return Number.isInteger(i)&&i>=0&&i<SAM_OUTFIT.length?i:0;}
+function lookOf(id){const base=LOOK[id]||LOOK._;if(id!=='sam')return base;const extra=SAM_OUTFIT[samOutfit()];return extra?Object.assign({},base,extra):base;}
 const cache={};
-function build(id){if(cache[id])return cache[id];const L=LOOK[id]||LOOK._,P={};const put=(k,col,part)=>{(P[k]=P[k]||{c:col,parts:[]}).parts.push(part);};
+function build(id){const key=id==='sam'?id+':'+samOutfit():id;if(cache[key])return cache[key];const L=lookOf(id),P={};const put=(k,col,part)=>{(P[k]=P[k]||{c:col,parts:[]}).parts.push(part);};
   // head and face
   put('skin',L.skin,ell([0,1.42,0],[.36,.35,.34],20,14));put('skin',L.skin,G.cyl([0,.98-HIP,0],.075,.14,10));
   for(const sx of [-1,1]){put('eye',L.eye,ell([sx*.135,1.4,.305],[.078,.1,.04],14,10));put('white',[1,1,1],ell([sx*.135+.028,1.445,.34],[.028,.028,.014],8,6));put('white',[1,1,1],ell([sx*.135-.02,1.37,.342],[.013,.013,.008],6,4));
@@ -45,6 +52,12 @@ function build(id){if(cache[id])return cache[id];const L=LOOK[id]||LOOK._,P={};c
   else if(L.acc==='shell'){put('pinkL',[1,.82,.88],cone([0,1.8,.06],.08,.16,0,10));for(const sx of [-1,1])put('pinkL',[1,.82,.88],cone([sx*.13,1.76,.08],.06,.12,0,10));}
   else if(L.acc==='goggles'){for(const sx of [-1,1]){put('goggle',[.28,.82,.84],ell([sx*.13,1.68,.22],[.11,.08,.05],12,8));put('goggleL',[.7,.95,.96],ell([sx*.13,1.68,.26],[.07,.05,.02],10,6));}
     put('goggle',[.28,.82,.84],G.tube([[-.24,1.68-HIP,.12],[0,1.72-HIP,.08],[.24,1.68-HIP,.12]],.025,6));}
+  else if(L.acc==='racehelm'){put('helm',[.86,.16,.14],ell([0,1.56,-.02],[.43,.34,.42],18,12,d=>{const f=d[2]-1.15*d[1];const k=Math.min(1,Math.max(0,(f-.35)/.22));return 1-.42*k*k*(3-2*k);}));
+    put('visor',[.18,.22,.28],ell([0,1.62,.28],[.28,.1,.08],12,8));put('stripe',[.98,.82,.18],ell([0,1.78,-.02],[.12,.06,.28],10,6));}
+  else if(L.acc==='sharkhood'){put('hood',[.26,.76,.82],ell([0,1.5,-.04],[.46,.44,.44],18,12,d=>{const f=d[2]-1.35*d[1];const k=Math.min(1,Math.max(0,(f-.28)/.22));return 1-.38*k*k*(3-2*k);}));
+    put('hood',[.26,.76,.82],cone([0,1.92,-.02],.08,.22,0,10));put('tooth',[.96,.97,.98],ell([0,1.28,.3],[.16,.05,.04],10,6));}
+  else if(L.acc==='astrohelm'){const ring=[];for(let i=0;i<=22;i++){const a=i/22*TAU;ring.push([Math.cos(a)*.4,1.5-HIP,Math.sin(a)*.4]);}put('helm',[.95,.96,.98],G.tube(ring,.055,8));
+    put('helm',[.95,.96,.98],ell([0,1.78,-.04],[.28,.12,.28],12,8));put('trim',[1,.52,.18],ell([0,1.18,.02],[.2,.05,.2],12,6));}
   // body and outfit
   put('top',L.top,G.merge([caps([0,.8,0],[0,1.02,0],.17)]));
   if(L.tail){put('skirt',L.skirt,G.grid(16,8,(u,v)=>{const a=u*TAU,y=.82-v*.72,r=.19*(1-v*.65)+.02,cz=-Math.sin(v*1.4)*.06;return [Math.cos(a)*r,y-HIP,Math.sin(a)*r+cz,Math.cos(a),0,Math.sin(a),u,v];}));
@@ -55,7 +68,7 @@ function build(id){if(cache[id])return cache[id];const L=LOOK[id]||LOOK._,P={};c
   const meshes=Object.values(P).map(q=>({m:G.mesh(...Object.values(G.merge(q.parts))),c:q.c}));
   // arms hang down from the shoulder; the shoulder is the arm's own centre
   const arm=sx=>{const a=G.merge([G.tube([[0,0,0],[sx*.07,-.3,0]],.058,10),ell([sx*.075,-.34+HIP,0],[.07,.07,.07],10,6)]);return G.mesh(...Object.values(a));};
-  return cache[id]={meshes,armL:arm(-1),armR:arm(1),skin:L.skin,sh:[[-.22,1.0-HIP,0],[.22,1.0-HIP,0]]};}
+  return cache[key]={meshes,armL:arm(-1),armR:arm(1),skin:L.skin,sh:[[-.22,1.0-HIP,0],[.22,1.0-HIP,0]]};}
 /* draw at pos with her body axes basis=[X (her left-right), Y (feet to head), Z (back to face)]; aL/aR = arm swing (0 down, PI over her head, -PI/2 straight out in front) */
 function draw(id,pos,basis,aL,aR,scale){const d=build(id),k=scale||1;let [X,Y,Z]=basis;
   Y=V.norm(Y);X=V.norm(V.sub(X,V.mul(Y,V.dot(X,Y))));if(V.len(X)<1e-4)X=V.norm(V.cross(Y,[0,0,1]));Z=V.norm(V.cross(X,Y));basis=[X,Y,Z];

@@ -15,6 +15,21 @@ const LOOK={
  mermaid:{skin:[.66,.45,.34],hair:[.48,.88,.78],hair2:[.72,.96,.9],top:[1,.56,.56],skirt:[.76,.7,.96],shoe:[.86,.8,1],eye:[.3,.18,.12],acc:'shell',style:'braid',tail:true},
  maya:{skin:[.66,.45,.34],hair:[.48,.88,.78],hair2:[.72,.96,.9],top:[1,.56,.56],skirt:[.76,.7,.96],shoe:[.86,.8,1],eye:[.3,.18,.12],acc:'shell',style:'braid',tail:true},
  _:{skin:[.95,.8,.7],hair:[.5,.34,.2],hair2:[.6,.42,.26],top:[.4,.62,1],skirt:[.3,.42,.9],shoe:[1,1,1],eye:[.3,.2,.15],acc:'',style:'short'}};
+// Ellie's Super Slide doll follows the outfit she picked in the castle
+const ELLIE_OUTFIT={
+ princess:LOOK.ellie,
+ pop:{skin:[1,.85,.76],hair:[1,.55,.78],hair2:[1,.72,.88],top:[.7,.38,.92],skirt:[.52,.78,.98],shoe:[1,.42,.78],eye:[.36,.22,.5],acc:'stars',style:'long'},
+ fairy:{skin:[1,.85,.76],hair:[1,.55,.78],hair2:[1,.72,.88],top:[.78,.52,.98],skirt:[.62,.42,.92],shoe:[.86,.62,.98],eye:[.36,.22,.5],acc:'stars',style:'long',wings:[.86,.72,1]},
+ mermaid:{skin:[1,.85,.76],hair:[1,.55,.78],hair2:[1,.72,.88],top:[1,.62,.82],skirt:[.42,.82,.9],shoe:[.7,.86,1],eye:[.36,.22,.5],acc:'shell',style:'long',tail:true},
+ chef:{skin:[1,.85,.76],hair:[1,.55,.78],hair2:[1,.72,.88],top:[.72,.86,1],skirt:[1,.62,.82],shoe:[1,.55,.78],eye:[.36,.22,.5],acc:'bow',style:'long'},
+ astro:{skin:[1,.85,.76],hair:[1,.55,.78],hair2:[1,.72,.88],top:[.92,.94,1],skirt:[.7,.62,.95],shoe:[.62,.78,.98],eye:[.36,.22,.5],acc:'goggles',style:'long'},
+ unicorn:{skin:[1,.85,.76],hair:[1,.55,.78],hair2:[.78,.9,1],top:[.78,.9,.98],skirt:[1,.74,.88],shoe:[.95,.78,.92],eye:[.36,.22,.5],acc:'unicorn',ears:true,style:'long'},
+ candy:{skin:[1,.85,.76],hair:[1,.55,.78],hair2:[1,.78,.9],top:[.52,.9,.82],skirt:[1,.62,.84],shoe:[.55,.82,.96],eye:[.36,.22,.5],acc:'bow',style:'long'}};
+function ellieLook(){
+  let oid='princess';
+  try{if(window.MW&&typeof MW.outfitId==='function')oid=MW.outfitId()||'princess';
+    else if(window.MW&&MW.save&&Number.isInteger(MW.save.outfit))oid=['princess','pop','fairy','mermaid','chef','astro','unicorn','candy'][MW.save.outfit]||'princess';}catch(e){}
+  return {key:'ellie:'+oid,L:ELLIE_OUTFIT[oid]||LOOK.ellie};}
 const HIP=.62;
 function ell(c,r,nu,nv,fn){nu=nu||16;nv=nv||10;return G.grid(nu,nv,(u,v)=>{const a=u*TAU,b=(v-.5)*Math.PI;let d=[Math.cos(b)*Math.cos(a),Math.sin(b),Math.cos(b)*Math.sin(a)],k=1;if(fn)k=fn(d);
   return [c[0]+d[0]*r[0]*k,c[1]+d[1]*r[1]*k-HIP,c[2]+d[2]*r[2]*k,...V.norm([d[0]/r[0],d[1]/r[1],d[2]/r[2]]),u,v];});}
@@ -30,9 +45,12 @@ const SAM_OUTFIT=[
   {top:[.28,.78,.84],skirt:[.34,.82,.88],shoe:[.42,.8,.86],acc:'sharkhood'},
   {top:[.95,.96,.98],skirt:[.93,.94,.97],shoe:[.96,.96,.98],acc:'astrohelm'}];
 function samOutfit(){const s=window.MW&&MW.save;if(!s)return 0;const i=s.charOutfits&&Number.isInteger(s.charOutfits.sam)?s.charOutfits.sam:s.samOutfit;return Number.isInteger(i)&&i>=0&&i<SAM_OUTFIT.length?i:0;}
-function lookOf(id){const base=LOOK[id]||LOOK._;if(id!=='sam')return base;const extra=SAM_OUTFIT[samOutfit()];return extra?Object.assign({},base,extra):base;}
+function lookOf(id){
+  if(id==='ellie')return ellieLook();
+  if(id==='sam'){const base=LOOK.sam,extra=SAM_OUTFIT[samOutfit()];return {key:'sam:'+samOutfit(),L:extra?Object.assign({},base,extra):base};}
+  return {key:id,L:LOOK[id]||LOOK._};}
 const cache={};
-function build(id){const key=id==='sam'?id+':'+samOutfit():id;if(cache[key])return cache[key];const L=lookOf(id),P={};const put=(k,col,part)=>{(P[k]=P[k]||{c:col,parts:[]}).parts.push(part);};
+function build(id){const got=lookOf(id);if(cache[got.key])return cache[got.key];const L=got.L,P={};const put=(k,col,part)=>{(P[k]=P[k]||{c:col,parts:[]}).parts.push(part);};
   // head and face
   put('skin',L.skin,ell([0,1.42,0],[.36,.35,.34],20,14));put('skin',L.skin,G.cyl([0,.98-HIP,0],.075,.14,10));
   for(const sx of [-1,1]){put('eye',L.eye,ell([sx*.135,1.4,.305],[.078,.1,.04],14,10));put('white',[1,1,1],ell([sx*.135+.028,1.445,.34],[.028,.028,.014],8,6));put('white',[1,1,1],ell([sx*.135-.02,1.37,.342],[.013,.013,.008],6,4));
@@ -47,7 +65,10 @@ function build(id){const key=id==='sam'?id+':'+samOutfit():id;if(cache[key])retu
     put('hair2',L.hair2,ell([0,1.58,-.18],[.22,.16,.14]));}
   // things she wears on her head
   if(L.acc==='unicorn'){put('gold',[1,.84,.4],spin(cone([0,1.78,.1],.065,.3,0,12),'x',.25,[0,1.78,.1]));
-    const ring=[];for(let i=0;i<=20;i++){const a=Math.PI*(-.15+i/20*1.3);ring.push([Math.cos(a)*.34,1.66-HIP,Math.sin(a)*.34]);}put('silver',[.86,.92,1],G.tube(ring,.03,6));put('gem',[1,.45,.7],ell([0,1.7,.33],[.05,.05,.03],10,6));}
+    const ring=[];for(let i=0;i<=20;i++){const a=Math.PI*(-.15+i/20*1.3);ring.push([Math.cos(a)*.34,1.66-HIP,Math.sin(a)*.34]);}put('silver',[.86,.92,1],G.tube(ring,.03,6));put('gem',[1,.45,.7],ell([0,1.7,.33],[.05,.05,.03],10,6));
+    if(L.ears)for(const sx of [-1,1]){put('ear',[1,.78,.9],ell([sx*.22,1.78,.02],[.09,.12,.05],10,6));put('earIn',[1,.62,.78],ell([sx*.22,1.78,.05],[.05,.07,.03],8,6));}}
+  else if(L.acc==='bow'){put('bow',[1,.55,.78],ell([-.08,1.74,.16],[.1,.07,.05],10,6));put('bow',[1,.55,.78],ell([.1,1.74,.16],[.1,.07,.05],10,6));
+    put('bowC',[.55,.9,.86],ell([.01,1.74,.2],[.045,.045,.03],8,6));}
   else if(L.acc==='stars'){for(const sx of [-1,1])put('gold',[1,.86,.3],ell([sx*.22,1.8,.12],[.08,.08,.04],10,6));}
   else if(L.acc==='shell'){put('pinkL',[1,.82,.88],cone([0,1.8,.06],.08,.16,0,10));for(const sx of [-1,1])put('pinkL',[1,.82,.88],cone([sx*.13,1.76,.08],.06,.12,0,10));}
   else if(L.acc==='goggles'){for(const sx of [-1,1]){put('goggle',[.28,.82,.84],ell([sx*.13,1.68,.22],[.11,.08,.05],12,8));put('goggleL',[.7,.95,.96],ell([sx*.13,1.68,.26],[.07,.05,.02],10,6));}
@@ -68,12 +89,12 @@ function build(id){const key=id==='sam'?id+':'+samOutfit():id;if(cache[key])retu
   const meshes=Object.values(P).map(q=>({m:G.mesh(...Object.values(G.merge(q.parts))),c:q.c}));
   // arms hang down from the shoulder; the shoulder is the arm's own centre
   const arm=sx=>{const a=G.merge([G.tube([[0,0,0],[sx*.07,-.3,0]],.058,10),ell([sx*.075,-.34+HIP,0],[.07,.07,.07],10,6)]);return G.mesh(...Object.values(a));};
-  return cache[key]={meshes,armL:arm(-1),armR:arm(1),skin:L.skin,sh:[[-.22,1.0-HIP,0],[.22,1.0-HIP,0]]};}
+  return cache[got.key]={meshes,armL:arm(-1),armR:arm(1),skin:L.skin,sh:[[-.22,1.0-HIP,0],[.22,1.0-HIP,0]]};}
 /* draw at pos with her body axes basis=[X (her left-right), Y (feet to head), Z (back to face)]; aL/aR = arm swing (0 down, PI over her head, -PI/2 straight out in front) */
 function draw(id,pos,basis,aL,aR,scale){const d=build(id),k=scale||1;let [X,Y,Z]=basis;
   Y=V.norm(Y);X=V.norm(V.sub(X,V.mul(Y,V.dot(X,Y))));if(V.len(X)<1e-4)X=V.norm(V.cross(Y,[0,0,1]));Z=V.norm(V.cross(X,Y));basis=[X,Y,Z];
   const md=G.xform(pos,basis,0,k);for(const q of d.meshes)G.surf(q.m,5,q.c,null,{model:md});
   [[d.armL,d.sh[0],aL],[d.armR,d.sh[1],aR]].forEach(([m,sh,a])=>{const sp=V.add(pos,V.mul(V.add(V.add(V.mul(X,sh[0]),V.mul(Y,sh[1])),V.mul(Z,sh[2])),k));
     const Y2=V.add(V.mul(Y,Math.cos(a)),V.mul(Z,Math.sin(a))),Z2=V.add(V.mul(Y,-Math.sin(a)),V.mul(Z,Math.cos(a)));G.surf(m,5,d.skin,null,{model:G.xform(sp,[X,Y2,Z2],0,k)});});}
-window.Doll={build,draw,has:id=>!!LOOK[id],LOOK};
+window.Doll={build,draw,has:id=>!!LOOK[id],LOOK,ELLIE_OUTFIT};
 })();

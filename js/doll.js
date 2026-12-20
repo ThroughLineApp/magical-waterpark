@@ -7,8 +7,13 @@ const G=window.GL3D,V=G.V,TAU=Math.PI*2;
 // colors picked from each character's picture
 const LOOK={
  ellie:{skin:[1,.85,.76],hair:[1,.55,.78],hair2:[1,.72,.88],top:[.45,.83,.86],skirt:[.76,.62,.96],shoe:[.55,.82,.9],eye:[.36,.22,.5],acc:'unicorn',style:'long'},
+ sam:{skin:[1,.84,.74],hair:[.55,.38,.24],hair2:[.68,.5,.32],top:[.42,.76,.94],skirt:[.4,.78,.9],shoe:[.55,.82,.95],eye:[.28,.32,.62],acc:'',style:'short'},
+ eden:{skin:[1,.86,.76],hair:[.72,.5,.3],hair2:[.82,.62,.4],top:[1,.52,.58],skirt:[.55,.86,.76],shoe:[.55,.86,.78],eye:[.42,.28,.55],acc:'stars',style:'long'},
+ ash:{skin:[1,.85,.76],hair:[.52,.3,.22],hair2:[.64,.4,.28],top:[.62,.45,.88],skirt:[.32,.76,.76],shoe:[.62,.48,.86],eye:[.38,.26,.52],acc:'goggles',style:'long'},
+ calvin:{skin:[.86,.64,.48],hair:[.28,.18,.12],hair2:[.4,.26,.16],top:[1,.86,.28],skirt:[.32,.62,.88],shoe:[.55,.8,.95],eye:[.28,.2,.16],acc:'',style:'curly'},
  fairy:{skin:[.72,.5,.38],hair:[.56,.32,.84],hair2:[.3,.8,.82],top:[1,.33,.6],skirt:[.28,.8,.8],shoe:[1,.3,.56],eye:[.3,.18,.12],acc:'stars',style:'pigtails',wings:[1,.8,.95]},
  mermaid:{skin:[.66,.45,.34],hair:[.48,.88,.78],hair2:[.72,.96,.9],top:[1,.56,.56],skirt:[.76,.7,.96],shoe:[.86,.8,1],eye:[.3,.18,.12],acc:'shell',style:'braid',tail:true},
+ maya:{skin:[.66,.45,.34],hair:[.48,.88,.78],hair2:[.72,.96,.9],top:[1,.56,.56],skirt:[.76,.7,.96],shoe:[.86,.8,1],eye:[.3,.18,.12],acc:'shell',style:'braid',tail:true},
  _:{skin:[.95,.8,.7],hair:[.5,.34,.2],hair2:[.6,.42,.26],top:[.4,.62,1],skirt:[.3,.42,.9],shoe:[1,1,1],eye:[.3,.2,.15],acc:'',style:'short'}};
 const HIP=.62;
 function ell(c,r,nu,nv,fn){nu=nu||16;nv=nv||10;return G.grid(nu,nv,(u,v)=>{const a=u*TAU,b=(v-.5)*Math.PI;let d=[Math.cos(b)*Math.cos(a),Math.sin(b),Math.cos(b)*Math.sin(a)],k=1;if(fn)k=fn(d);
@@ -31,11 +36,15 @@ function build(id){if(cache[id])return cache[id];const L=LOOK[id]||LOOK._,P={};c
   if(L.style==='long'){put('hair',L.hair,ell([0,1.12,-.2],[.34,.46,.17]));put('hair2',L.hair2,ell([0,.86,-.2],[.27,.24,.14]));for(const sx of [-1,1])put('hair',L.hair,ell([sx*.33,1.2,.02],[.1,.3,.12]));}
   else if(L.style==='pigtails'){for(const sx of [-1,1]){put('hair',L.hair,ell([sx*.42,1.6,-.05],[.21,.21,.21]));put('hair2',L.hair2,ell([sx*.47,1.34,-.05],[.17,.17,.17]));put('hair2',L.hair2,ell([sx*.46,1.13,-.05],[.13,.13,.13]));}}
   else if(L.style==='braid'){for(let i=0;i<6;i++)put(i%2?'hair2':'hair',i%2?L.hair2:L.hair,ell([0,1.18-i*.13,-.31-i*.025],[.12-i*.01,.09,.11-i*.01]));}
+  else if(L.style==='curly'){for(const [x,y,z,r] of [[-.22,1.62,.08,.16],[.22,1.62,.08,.16],[0,1.7,-.02,.17],[-.28,1.48,-.12,.14],[.28,1.48,-.12,.14],[0,1.52,-.28,.16],[-.12,1.68,.16,.12],[.14,1.66,.18,.12]])put('hair',L.hair,ell([x,y,z],[r,r,r],12,8));
+    put('hair2',L.hair2,ell([0,1.58,-.18],[.22,.16,.14]));}
   // things she wears on her head
   if(L.acc==='unicorn'){put('gold',[1,.84,.4],spin(cone([0,1.78,.1],.065,.3,0,12),'x',.25,[0,1.78,.1]));
     const ring=[];for(let i=0;i<=20;i++){const a=Math.PI*(-.15+i/20*1.3);ring.push([Math.cos(a)*.34,1.66-HIP,Math.sin(a)*.34]);}put('silver',[.86,.92,1],G.tube(ring,.03,6));put('gem',[1,.45,.7],ell([0,1.7,.33],[.05,.05,.03],10,6));}
   else if(L.acc==='stars'){for(const sx of [-1,1])put('gold',[1,.86,.3],ell([sx*.22,1.8,.12],[.08,.08,.04],10,6));}
   else if(L.acc==='shell'){put('pinkL',[1,.82,.88],cone([0,1.8,.06],.08,.16,0,10));for(const sx of [-1,1])put('pinkL',[1,.82,.88],cone([sx*.13,1.76,.08],.06,.12,0,10));}
+  else if(L.acc==='goggles'){for(const sx of [-1,1]){put('goggle',[.28,.82,.84],ell([sx*.13,1.68,.22],[.11,.08,.05],12,8));put('goggleL',[.7,.95,.96],ell([sx*.13,1.68,.26],[.07,.05,.02],10,6));}
+    put('goggle',[.28,.82,.84],G.tube([[-.24,1.68-HIP,.12],[0,1.72-HIP,.08],[.24,1.68-HIP,.12]],.025,6));}
   // body and outfit
   put('top',L.top,G.merge([caps([0,.8,0],[0,1.02,0],.17)]));
   if(L.tail){put('skirt',L.skirt,G.grid(16,8,(u,v)=>{const a=u*TAU,y=.82-v*.72,r=.19*(1-v*.65)+.02,cz=-Math.sin(v*1.4)*.06;return [Math.cos(a)*r,y-HIP,Math.sin(a)*r+cz,Math.cos(a),0,Math.sin(a),u,v];}));

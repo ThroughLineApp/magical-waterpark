@@ -239,8 +239,8 @@ function makePrizes(){prizes=[];const rnd=mulberry(lap*13+5);
     for(let i=0;i<6;i++){const dd=mid-7+i*2.6;const l=pat===0?Math.sin(i*.9)*3:pat===1?(i<3?-2.6:2.6):lerp(-3.2,3.2,i/5);prizes.push({k:'coin',d:wrap(dd),lat:l,got:false});}
     if(rnd()<.6)prizes.push({k:'candy',d:wrap(a+3+rnd()*4),lat:(rnd()-.5)*6,got:false});
     if(k%4===1)prizes.push({k:'gift',d:wrap(b-4),lat:(rnd()-.5)*5,got:false});}}
-function makeEnts(){ents=[];const me=MW.save.char,ids=Object.keys(MW.chars||{ellie:1,fairy:1,mermaid:1}).filter(i=>i!==me).slice(0,3);
-  ids.forEach((id,i)=>{ents.push({k:'friend',id,name:MW.charName(id),off:i?-6:7,d:d+(i?-6:7),lat:i?2.5:-2.5,ph:i*2.1,hiT:0});});
+function makeEnts(){ents=[];const me=MW.save.char,ids=(MW.parkPals?MW.parkPals():Object.keys(MW.chars||{ellie:1})).filter(i=>i!==me);
+  ids.forEach((id,i)=>{const side=i%2?1:-1,off=(i%2?-6:7)-Math.floor(i/2)*5;ents.push({k:'friend',id,name:MW.charName(id),off,d:d+off,lat:side*(2.3+(i%3)*.35),ph:i*1.7,hiT:0});});
   for(let i=0;i<5;i++)ents.push({k:'tube',d:wrap(d+20+i*L/5),lat:(i%2?2:-2.4),ph:i,v:BASE*.8});}
 let mapBtn=null;
 function ensureBtn(){if(btn)return;btn=document.createElement('button');btn.id='rvGo';btn.type='button';btn.className='rvgo';btn.hidden=true;btn.innerHTML='<i></i><span></span>';
@@ -343,6 +343,6 @@ function overlay(){const c=MW.ctx,W=innerWidth,H=innerHeight;c.clearRect(0,0,W,H
 window.River={enter,update,render,down,move,up,key,keyUp,special,hide,go,STOPS,
   world:{build:()=>{if(!G.init())return false;build();return true;},draw:drawWorld,WH,LM,T,STOPS,at,world:(d,l,y)=>world(d,l,y),wrap:x=>wrap(x),gpos,whPt,trackPt,get L(){return L;},set t(v){t=v;},get t(){return t;}},
   stopName:id=>{const s=STOPS.find(q=>q.id===id);return s?s.name:'';},
-  _state(){return {phase,d:+d.toFixed(1),L,lat:+lat.toFixed(2),near:near&&near.id,lap,btn:!!(btn&&!btn.hidden),spd:spdI(),rapids:inRap,wf:WF&&+WF.d.toFixed(1),splash:wfT>0};},
+  _state(){return {phase,d:+d.toFixed(1),L,lat:+lat.toFixed(2),near:near&&near.id,lap,btn:!!(btn&&!btn.hidden),spd:spdI(),rapids:inRap,wf:WF&&+WF.d.toFixed(1),splash:wfT>0,friends:ents.filter(e=>e.k==='friend').map(e=>({id:e.id,name:e.name}))};},
   _goto(id){const s=STOPS.find(q=>q.id===id);if(s){d=wrap(s.d-6);lat=latT=0;}},_at(x){d=wrap(x);lat=latT=0;},_rapids(){return RAPIDS.map(r=>[+r.a.toFixed(1),+r.b.toFixed(1)]);}};
 })();

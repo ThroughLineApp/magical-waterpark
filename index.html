@@ -86,15 +86,17 @@ button.chip{cursor:pointer;color:var(--ink)}
 @media (max-width:520px),(max-height:520px){#toast{font-size:1em!important;padding:.5em 1em!important}}
 #toast{pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:.6em 1.2em;font:700 1.2em/1.2 Fredoka,sans-serif;box-shadow:0 5px 0 var(--ink);display:none;max-width:92vw;text-align:center}
 /* dress up */
-.outs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;margin:.4em 0 .8em}
+.outs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5em;margin:.4em 0 .8em}
 .chars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45em;margin:.2em 0 .5em}
 .chars .out img{height:min(16vh,140px)}
-#outWrap .out img{height:min(13vh,110px)}
-@media (max-height:620px){.chars .out img{height:min(22vh,110px)}#outWrap .out img{height:min(14vh,80px)}}
-@media (max-height:620px) and (min-aspect-ratio:4/3){#outWrap .outs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#outWrap .out img{height:min(12vh,100px)}
+#outWrap .out span{font-size:.9em;text-align:center;line-height:1.15}
+@media (max-height:620px){.chars .out img{height:min(22vh,110px)}#outWrap .out img{height:min(13vh,78px)}}
+@media (max-height:620px) and (min-aspect-ratio:4/3){#outWrap .outs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #dress .namerows{display:flex;flex-wrap:wrap;justify-content:center;gap:.3em 1.2em}
-@media (max-width:520px){#dress h2{font-size:1.4em;margin:0}#charName{width:7.5em}.chars .out img{height:11vh}.chars{grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em;margin:.2em 0 .3em}#outWrap h3{margin:.2em 0}#outWrap .outs{grid-template-columns:repeat(6,minmax(0,1fr));gap:.25em;margin:.2em 0 .4em}#outWrap .out{padding:.2em .1em}#outWrap .out img{height:7vh}#outWrap .out span{display:none}#dress .pupname img{height:34px}#dress .pupname input{width:7.5em}}
-@media (max-height:430px){#dress h2{font-size:1.3em;margin:0}.chars .out img{height:17vh}.chars{margin:.1em 0 .2em}#outWrap h3{display:none}#outWrap .outs{margin:.1em 0 .3em}#outWrap .out img{height:12vh}#outWrap .out span{display:none}#dress .pupname img{display:none}#dress .btns{margin-top:.3em}}
+@media (max-width:820px) and (orientation:portrait){#outWrap .outs{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4em}#outWrap .out img{height:min(11vh,92px)}#outWrap .out{padding:.35em .2em .4em}}
+@media (max-width:520px){#dress h2{font-size:1.4em;margin:0}#charName{width:7.5em}.chars .out img{height:11vh}.chars{grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em;margin:.2em 0 .3em}#outWrap h3{margin:.2em 0}#outWrap .outs{grid-template-columns:repeat(4,minmax(0,1fr));gap:.3em;margin:.2em 0 .4em}#outWrap .out{padding:.25em .12em}#outWrap .out img{height:8vh}#outWrap .out span{font-size:.72em}#dress .pupname img{height:34px}#dress .pupname input{width:7.5em}}
+@media (max-height:430px){#dress h2{font-size:1.3em;margin:0}.chars .out img{height:17vh}.chars{margin:.1em 0 .2em}#outWrap h3{display:none}#outWrap .outs{margin:.1em 0 .3em;grid-template-columns:repeat(4,minmax(0,1fr))}#outWrap .out img{height:12vh}#outWrap .out span{display:none}#dress .pupname img{display:none}#dress .btns{margin-top:.3em}}
 .out{display:flex;flex-direction:column;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:.4em .3em .5em;cursor:pointer;font:700 1em/1.1 Fredoka,sans-serif;color:var(--ink);box-shadow:0 4px 0 var(--ink)}
 .out img{height:min(22vh,170px);max-width:100%;object-fit:contain}
 .out[aria-pressed=true]{background:#ffe3f4;box-shadow:0 0 0 4px #fff,0 0 0 8px var(--pink)}
@@ -284,8 +286,8 @@ body.riding #magic{display:block}
  .outs{margin:.25em 0 .5em}
 }
 @media (max-height:620px) and (min-aspect-ratio:4/3){
- .outs{grid-template-columns:repeat(6,minmax(0,1fr))}
- .out img{height:min(30vh,150px)}
+ .outs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .out img{height:min(22vh,120px)}
 }
 @media (max-width:520px){
  .lhead h2{font-size:1.45em}
@@ -469,11 +471,11 @@ const APP_BUILD=16,APP_NOTES=["New! Go inside your cabana and decorate your own 
 {const E=CanvasRenderingContext2D.prototype.ellipse;CanvasRenderingContext2D.prototype.ellipse=function(x,y,rx,ry,r,a0,a1,ccw){return E.call(this,x,y,Math.max(0,rx),Math.max(0,ry),r,a0,a1,ccw);};}
 
 /* ---------- art ---------- */
-const NAMES=['coin','candy','heart','key','tube','unifloat','shell','burger','spatula','apron','gull_g_front','gull_h_front','crab_g_front','crab_h_front','shark_g_front','shark_h_front','gator_g_front','gator_h_front','pup_fly','pup_front','pup_back','pup_wag','pup_toss','ellie_princess','ellie_pop','ellie_fairy','ellie_mermaid','ellie_chef','ellie_astro','ellie_tube_back','ellie_tube_front','ellie_wave','ellie_front','horizon'];
+const NAMES=['coin','candy','heart','key','tube','unifloat','shell','burger','spatula','apron','gull_g_front','gull_h_front','crab_g_front','crab_h_front','shark_g_front','shark_h_front','gator_g_front','gator_h_front','pup_fly','pup_front','pup_back','pup_wag','pup_toss','ellie_princess','ellie_pop','ellie_fairy','ellie_mermaid','ellie_chef','ellie_astro','ellie_unicorn','ellie_candy','ellie_tube_back','ellie_tube_front','ellie_wave','ellie_front','horizon'];
 const IMG={};
 function loadArt(done){let left=NAMES.length;for(const n of NAMES){const im=new Image();im.onload=im.onerror=()=>{if(--left===0)done();};im.src='assets/'+n+'.webp';IMG[n]=im;}}
 /* characters: each is a pack of poses. Hair/outfit slots are reserved for later; for now each pack is one look
-   (Ellie also has her 6 outfits for menus). Missing poses fall back to the closest one. */
+   (Ellie also has her 8 outfits for menus). Missing poses fall back to the closest one. */
 const CHARS={
  ellie:{name:'Ellie',fixedName:true,art:{back:'ellie_back',front:'ellie_front',wave:'ellie_wave',tube_back:'ellie_tube_back',tube_front:'ellie_tube_front',jump:'chars/ellie/jump',side:'ellie_side'},slots:{hair:null,outfit:null}},
  sam:{name:'Sam',art:{back:'chars/sam/back',front:'chars/sam/front',wave:'chars/sam/wave',tube_back:'chars/sam/tube_back',tube_front:'chars/sam/tube_front',jump:'chars/sam/jump',side:'chars/sam/side'},slots:{hair:null,outfit:null}},
@@ -503,7 +505,8 @@ function viewPose(face,cam,pos,tube,id){id=id||save.char;
   return {pose,flip:pose==='side'&&onRight?1:0};}
 function charName(id){id=id||save.char;const c=CHARS[id]||SIDE[id];return save.names[id]||(c&&c.name)||'Ellie';}
 function charPortrait(){return save.char==='ellie'?OUTFITS[save.outfit][1]:charArt('front');}
-const OUTFITS=[['Princess','ellie_princess'],['Pop Star','ellie_pop'],['Star Fairy','ellie_fairy'],['Mermaid','ellie_mermaid'],['Candy Chef','ellie_chef'],['Space Explorer','ellie_astro']];
+function outfitId(){const o=OUTFITS[save.outfit];return o&&o[2]?o[2]:'princess';}
+const OUTFITS=[['Princess','ellie_princess','princess'],['Pop Star','ellie_pop','pop'],['Star Fairy','ellie_fairy','fairy'],['Mermaid','ellie_mermaid','mermaid'],['Candy Chef','ellie_chef','chef'],['Space Explorer','ellie_astro','astro'],['Rainbow Unicorn','ellie_unicorn','unicorn'],['Candy Queen','ellie_candy','candy']];
 function parkPals(){return Object.keys(CHARS).concat(Object.keys(SIDE));}
 
 /* ---------- saved progress ---------- */
@@ -975,7 +978,7 @@ function shopBtn(){$('buyBtn').classList.toggle('cant',save.wallet<25||save.bonu
 function showDress(){state='dress';
   $('chars').innerHTML=Object.keys(CHARS).map(id=>'<button class="out ch" type="button" data-c="'+id+'" aria-pressed="'+(save.char===id)+'"><img src="assets/'+(id==='ellie'?OUTFITS[save.outfit][1]:CHARS[id].art.front)+'.webp" alt=""><span>'+charName(id)+'</span></button>').join('');
   $('outWrap').hidden=save.char!=='ellie';$('charNameRow').hidden=!!(CHARS[save.char]&&CHARS[save.char].fixedName);$('charName').value=charName(save.char);
-  $('outs').innerHTML=OUTFITS.map(([n,f],i)=>'<button class="out" type="button" data-i="'+i+'" aria-pressed="'+(save.outfit===i)+'"><img src="assets/'+f+'.webp" alt=""><span>'+n+'</span></button>').join('');$('pupName').value=save.pup;show('dress');}
+  $('outs').innerHTML=OUTFITS.map(([n,f,id],i)=>'<button class="out" type="button" data-i="'+i+'" data-id="'+(id||'')+'" aria-pressed="'+(save.outfit===i)+'"><img src="assets/'+f+'.webp" alt=""><span>'+n+'</span></button>').join('');$('pupName').value=save.pup;show('dress');}
 
 function goFull(){if(!IS_ANDROID||document.fullscreenElement||document.webkitFullscreenElement)return;if(matchMedia&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)return;const el=document.documentElement;try{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});}catch(e){}}
 $('startBtn').addEventListener('click',()=>{initAudio();goFull();glide(()=>Home.show());});
@@ -1346,7 +1349,7 @@ window.MW={get W(){return W;},get H(){return H;},get ctx(){return ctx;},IMG,save
   updHUD:()=>{$('coinN').textContent=save.wallet;},setProg:f=>{$('progFill').style.width=f*100+'%';$('progMe').style.left=f*100+'%';},
   setLabel:t=>{$('lvlI').textContent=t;},setHearts:n=>{$('heartN').textContent=n;},magicCool:on=>$('magic').classList.toggle('cool',on),
   charImg:p=>charImg(p),hasPose:(id,pose)=>hasPose(id,pose),viewPose:(face,cam,pos,tube,id)=>viewPose(face,cam,pos,tube,id),pupName:()=>save.pup,done:r=>arrive(r),
-  hideHint:()=>{$('hint').style.display='none';},swipeClose:(el,f)=>swipeClose(el,f),charArt:(p,id)=>charArt(p,id),riverStop:id=>riverStop(id),openMap:()=>{via='map';snackEnd();showMap();},goPark:()=>{if(!startRiver('cabana',true))showMap();},chars:CHARS,side:SIDE,parkPals:()=>parkPals(),charName:id=>charName(id),toast,show,showMap,setState:v=>{state=v;},get state(){return state;},showPets:()=>showCabana(),
+  hideHint:()=>{$('hint').style.display='none';},swipeClose:(el,f)=>swipeClose(el,f),charArt:(p,id)=>charArt(p,id),charPortrait:()=>charPortrait(),outfitId:()=>outfitId(),riverStop:id=>riverStop(id),openMap:()=>{via='map';snackEnd();showMap();},goPark:()=>{if(!startRiver('cabana',true))showMap();},chars:CHARS,side:SIDE,parkPals:()=>parkPals(),charName:id=>charName(id),toast,show,showMap,setState:v=>{state=v;},get state(){return state;},showPets:()=>showCabana(),
   petsHave:()=>PETS.filter(q=>(q.gc?save.gc:save.pets[q.id])>=q.need).map(q=>q.id)};
 window.__mw={get mode(){return mode;},get s(){return {state,lvl,tier,pos:Math.round(pos),fin:finishSeg*SEG,hearts,coins:levelCoins,gotC,cheered,px:+px.toFixed(2),alt:Math.round(alt),inTunnel,objs:objs.length}},begin,skip(f){pos=finishSeg*SEG*f;},god(){inv=1e9;},steer(v){tx=v;},hurt(d){inv=0;hurt(d);},coins(n){save.wallet+=n;persist();},get save(){return JSON.parse(JSON.stringify(save));},get page(){return page;}};
 }

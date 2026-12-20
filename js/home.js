@@ -263,12 +263,13 @@ function render(){
   const box=$('hItems');let h='';
   for(const it of H.items)h+=`<div class="hitem${sel===it.u?' sel':''}" data-u="${it.u}">${art(it)}</div>`;
   // her character and Bob in front of the cabana, then the pets she has made friends with
+  const mePic=(MW.save.char==='ellie'&&MW.charPortrait)?MW.charPortrait():MW.charArt('wave');
   if(room==='in'){const db=H.items.find(i=>i.id==='dogbed');
-    h+=`<div class="hitem" data-u="me" style="width:11%;left:64%;top:97%;transform:translate(-50%,-100%);z-index:970"><img src="assets/${MW.charArt('wave')}.webp" alt=""></div>`;
+    h+=`<div class="hitem" data-u="me" style="width:11%;left:64%;top:97%;transform:translate(-50%,-100%);z-index:970"><img src="assets/${mePic}.webp" alt=""></div>`;
     h+=db?`<div class="hitem" data-u="bob" style="width:${(ITEMS.dogbed.w*db.s*.62).toFixed(1)}%;left:${db.x}%;top:${(db.y-2.5).toFixed(1)}%;transform:translate(-50%,-100%);z-index:${Math.round(db.y*10)-20}"><img src="assets/pup_front.webp" alt=""></div>`
       :`<div class="hitem" data-u="bob" style="width:7%;left:74%;top:52%;transform:translate(-50%,-100%);z-index:9000"><img src="assets/pup_fly.webp" alt=""></div>`;
     box.innerHTML=h;for(const it of H.items){const n=box.querySelector('.hitem[data-u="'+it.u+'"]');if(n)place(n,it);}renderPanel();addX();return;}
-  h+=`<div class="hitem" data-u="me" style="width:11%;left:35%;top:88%;transform:translate(-50%,-100%);z-index:860"><img src="assets/${MW.charArt('wave')}.webp" alt=""></div>`;
+  h+=`<div class="hitem" data-u="me" style="width:11%;left:35%;top:88%;transform:translate(-50%,-100%);z-index:860"><img src="assets/${mePic}.webp" alt=""></div>`;
   h+=`<div class="hitem" data-u="bob" style="width:7%;left:27%;top:63%;transform:translate(-50%,-100%);z-index:9000"><img src="assets/pup_fly.webp" alt=""></div>`;
   const pals=(MW.parkPals?MW.parkPals():Object.keys(MW.chars||{})).filter(id=>id!==MW.save.char);
   pals.forEach((id,k)=>{const x=[14,50,66,80,93][k]||50,y=[94,92,90,94,72][k]||90,w=id==='maya'?9:10;

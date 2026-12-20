@@ -801,9 +801,31 @@ function drawPlayer(){
   ctx.save();ctx.globalAlpha=blink?.4:1;ctx.translate(bx,by-ay+Math.sin(T*5)*3);ctx.rotate(tilt);
   if(jumpIm||tb)ctx.drawImage(im,-rw/2,-rh,rw,rh);else{const bk=charImg('back'),tu=IMG.tube,bh=rh*1.12,bw=bh*bk.width/bk.height,tw=rh*.92,th=tw*tu.height/tu.width;ctx.drawImage(bk,0,0,bk.width,bk.height*.7,-bw/2,-rh*1.08,bw,bh*.7);ctx.drawImage(tu,-tw/2,-th*.8,tw,th);}
   ctx.restore();
-  const pim=pupT>0?IMG.pup_toss:IMG.pup_back,ph=rh*.42,pw=ph*pim.width/pim.height;
-  ctx.drawImage(pim,bx+rw*.62-pw/2,by-ay-rh*1.1+Math.sin(T*3)*8,pw,ph);
+  if(window.Sidekicks)Sidekicks.draw2d(ctx,coasterKickDraw());
+  else{const pim=pupT>0?IMG.pup_toss:IMG.pup_back,ph=rh*.42,pw=ph*pim.width/pim.height;
+    ctx.drawImage(pim,bx+rw*.62-pw/2,by-ay-rh*1.1+Math.sin(T*3)*8,pw,ph);}
 }
+function takeCoasterPrize(o){if(!o||o.gone)return;o.done=o.gone=true;o.claim=null;const p=playerScreen();
+  if(o.k==='coin'){levelCoins++;save.wallet++;updHUD();sfx.coin();burst(p.x,p.y-40,4,['#ffd23f','#fff'],180);}
+  else if(o.k==='gcandy'){gotC++;updHUD();sfx.candy();burst(p.x,p.y-60,24,['#ff6fa8','#b388ff','#5bc0eb','#ffd84a'],380);say('Giant candy! '+gotC+'/3',p.x,p.y-140,'#ffc2dc',38);}
+  else if(o.k==='heart'){hearts=Math.min(20,hearts+1);updHUD();sfx.heart();say('+1 heart',p.x,p.y-120,'#ffc2dc',32);}}
+function coasterKickHome(id){const rh=Math.min(H*.34,W*.36),bx=W/2,by=H*.985-alt/CAM_H*H/2;
+  if(id==='bob')return {x:bx-rh*.62,y:by-rh*.78+Math.sin(T*3)*6,z:0};
+  if(id==='fairy')return {x:bx+rh*.18+Math.cos(T*1.7)*rh*.1,y:by-rh*1.32+Math.sin(T*2.4)*10,z:0};
+  return {x:bx+rh*.78,y:by-rh*.22+Math.sin(T*3.2)*5,z:0};}
+function coasterKickDraw(){const rh=Math.min(H*.34,W*.36);return {t:T,water:true,face:1,mayaFace:1,
+  toScreen:(x,y)=>({x,y,s:1}),
+  h:k=>rh*(k.id==='bob'?.4:k.id==='fairy'?.46:.5),
+  img:{bob:pupT>0?'pup_toss':'pup_back'},
+  dip:true,dipAmt:.2,
+  ripple:(c,p,h)=>{c.save();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.ellipse(p.x,p.y-h*.08,h*.42,h*.1,0,0,Math.PI*2);c.stroke();c.restore();},
+  floatBob:(c,p,h)=>{const im=IMG.tube;if(!im||!im.width)return;const tw=h*1.15,th=tw*im.height/im.width;c.drawImage(im,p.x-tw/2,p.y-th*.35,tw,th);}};}
+function tickCoasterKicks(dt){if(!window.Sidekicks||state!=='ride')return;const pz=pzW(),items=[];
+  for(const o of objs){if(o.gone||o.done||(o.k!=='coin'&&o.k!=='gcandy'&&o.k!=='heart'))continue;const dz=o.z-pz;if(dz<-SEG||dz>SEG*8)continue;
+    const sc=objScreen(o);if(!sc)continue;items.push({x:sc.x,y:sc.y,z:0,kind:o.k==='coin'?'coin':o.k==='heart'?'treat':'treat',claim:o.claim,live:()=>!o.gone&&!o.done,grab:()=>takeCoasterPrize(o),ref:o});}
+  const home=id=>coasterKickHome(id),pl=playerScreen();
+  Sidekicks.tick(dt,{t:T,dim:2,water:true,face:1,player:{x:pl.x,y:pl.y,z:0},home:(id)=>home(id),items,reach:Math.min(W,H)*.28,skip:Math.min(W,H)*.06,grabR:Math.min(W,H)*.035,zip:Math.min(W,H)*1.15});
+  for(const it of items)if(it.ref)it.ref.claim=it.claim;}
 
 /* ---------- particles (screen space) ---------- */
 function P(o){const q=Object.assign({x:0,y:0,vx:0,vy:0,g:0,life:1,s:6,c:'#fff',k:'dot'},o);q.max=q.life;parts.push(q);}
@@ -880,14 +902,15 @@ function updRide(dt){
     if(o.k==='drop'){o.y=Math.max(0,dz/SEG*100);if(o.y<=0&&!o.done){o.done=true;o.gone=true;}}
     if(o.done||Math.abs(dz)>SEG*.65)continue;
     const ddx=Math.abs(o.x-px);
-    if(o.k==='coin'&&ddx<.3&&Math.abs(alt-o.y)<240){o.done=o.gone=true;levelCoins++;save.wallet++;updHUD();sfx.coin();burst(p.x,p.y-40,4,['#ffd23f','#fff'],180);}
-    else if(o.k==='gcandy'&&ddx<.38&&Math.abs(alt-o.y)<300){o.done=o.gone=true;gotC++;updHUD();sfx.candy();burst(p.x,p.y-60,24,['#ff6fa8','#b388ff','#5bc0eb','#ffd84a'],380);say('Giant candy! '+gotC+'/3',p.x,p.y-140,'#ffc2dc',38);}
-    else if(o.k==='heart'&&ddx<.32&&Math.abs(alt-o.y)<260){o.done=o.gone=true;hearts=Math.min(20,hearts+1);updHUD();sfx.heart();say('+1 heart',p.x,p.y-120,'#ffc2dc',32);}
+    if(o.k==='coin'&&ddx<.3&&Math.abs(alt-o.y)<240)takeCoasterPrize(o);
+    else if(o.k==='gcandy'&&ddx<.38&&Math.abs(alt-o.y)<300)takeCoasterPrize(o);
+    else if(o.k==='heart'&&ddx<.32&&Math.abs(alt-o.y)<260)takeCoasterPrize(o);
     else if((o.k==='gator'||o.k==='shark')&&o.rise>.55&&ddx<.36&&alt<260){o.done=true;sfx.chomp();hurt(1,o.k==='gator'?'Gator chomp!':'Shark bump!');}
     else if(o.k==='crab'&&Math.abs(px-o.x)<.32){o.done=true;hurt(1,'Crab pinch!');}
     else if(o.k==='gull'&&ddx<.38&&o.y<900){o.done=true;o.happy=true;o.ht=0;const lost=Math.min(3,save.wallet);save.wallet-=lost;levelCoins=Math.max(0,levelCoins-lost);updHUD();sfx.gull();sfx.coinsLost();say(lost?'The seagull took '+lost+' coins!':'Hey, seagull!',p.x,p.y-120,'#fff',30);}
     else if(o.k==='drop'&&ddx<.33&&o.y<650){o.done=o.gone=true;hurt(o.it==='spatula'||o.it==='apron'?2:1,o.it==='burger'?'Burger bonk!':o.it==='shell'?'Shell bonk!':null);}
   }
+  tickCoasterKicks(dt);
   if(pz>finishSeg*SEG&&state==='ride'){state='ending';endT=0;stopMusic();sfx.fanfare();burst(W/2,H*.5,60,['#ff6fa8','#b388ff','#5bc0eb','#ffd84a','#fff'],520);splashAt(W/2,H*.9,40);}
   $('progFill').style.width=clamp(pz/(finishSeg*SEG),0,1)*100+'%';$('progMe').style.left=clamp(pz/(finishSeg*SEG),0,1)*100+'%';
 }
@@ -925,6 +948,7 @@ function begin(n,fresh){glide(()=>beginRide(n,fresh));}
 function beginRide(n,fresh){if(curRide!=='chill')snackStart();hopBuf=0;
   n=clamp(Math.round(+n)||1,1,MAXL);if(fresh)tries[TK(n)]=0;try{initAudio();}catch(e){}lvl=n;buildTrack(n);
   pos=0;speed=0;px=0;tx=0;alt=0;avy=0;inv=1;levelCoins=0;gotC=0;cheered=0;skyOff=0;tossCD=0;inTunnel=false;spookyMusic=false;wasMag=wasBig=false;
+  if(window.Sidekicks)Sidekicks.reset('coaster');
   setTimeout(()=>howTo(curRide==='chill'?'chill':'coaster'),250);mode='ride';document.body.classList.remove('runmode');$('prog').style.visibility='visible';document.body.classList.toggle('chillmode',curRide==='chill');
   if(curRide==='chill'){hearts=3;}else{hearts=startHearts(n);save.bonus=0;}persist();state='ride';document.body.classList.add('riding');show(null);blur();updHUD();setHint('Drag your finger to steer','Tap to hop · Press '+save.pup+' to toss '+({candy:'candy',heart:'hearts',unicorn:'unicorn floats'}[equipped('toss').id]||'candy'));$('progMe').style.backgroundImage='url(assets/'+charArt('front')+'.webp)';
   $('magicLbl').textContent=save.pup;{const tw={candy:'candy',heart:'hearts',unicorn:'unicorn floats'}[equipped('toss').id]||'candy';$('hint2').textContent='Tap to hop · Press '+save.pup+' to toss '+tw;$('magic').setAttribute('aria-label',save.pup+' tosses '+tw);}$('hint').style.display='flex';hintT=n<=3?5:2.5;try{stopMusic();startMusic();}catch(e){}
@@ -1354,6 +1378,7 @@ window.MW={get W(){return W;},get H(){return H;},get ctx(){return ctx;},IMG,save
 window.__mw={get mode(){return mode;},get s(){return {state,lvl,tier,pos:Math.round(pos),fin:finishSeg*SEG,hearts,coins:levelCoins,gotC,cheered,px:+px.toFixed(2),alt:Math.round(alt),inTunnel,objs:objs.length}},begin,skip(f){pos=finishSeg*SEG*f;},god(){inv=1e9;},steer(v){tx=v;},hurt(d){inv=0;hurt(d);},coins(n){save.wallet+=n;persist();},get save(){return JSON.parse(JSON.stringify(save));},get page(){return page;}};
 }
 </script>
+<script src="js/sidekicks.js"></script>
 <script src="js/runner.js"></script>
 <script src="js/home.js"></script>
 <script src="js/trick.js"></script>

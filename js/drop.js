@@ -129,9 +129,9 @@ function charTex(pose){const im=MW.charImg(pose)||MW.charImg('back')||MW.charImg
 function drawDoll(){const id=MW.save.char,tp=CTRL[0],w=Math.sin(t*9);
   if(phase==='count'){Doll.draw(id,[0,tp[1]-2.95+.62*1.15,0],[[1,0,0],[0,1,0],[0,0,1]],-.25,Math.PI-.55+.35*w,1.15);return;}
   if(phase==='splash'){const p=riderPos(),z=V.norm([cam[0]-p[0],0,cam[2]-p[2]]),Y=[0,1,0];Doll.draw(id,p,[V.cross(Y,z),Y,z],Math.PI-.3+.2*w,Math.PI-.3-.2*w,1.05);return;}
-  // lying on her tummy, head first, arms stretched out in front like she's flying
-  const q=sample(s),n=V.norm(V.sub(V.mul(q.u,Math.cos(phi)),V.mul(q.r,Math.sin(phi)))),Y=q.t,Zt=V.mul(n,-1),X=V.norm(V.cross(Y,Zt)),Z=V.cross(X,Y);
-  const a1=Math.PI-.12+.12*Math.sin(t*6),a2=Math.PI-.12+.12*Math.sin(t*6+1.7);let P=onWall(s,phi,RT-.44),B=[X,Y,Z];
+  // lying on her back, feet first down the chute, matching the slide slope
+  const q=sample(s),n=V.norm(V.sub(V.mul(q.u,Math.cos(phi)),V.mul(q.r,Math.sin(phi)))),Y=V.mul(q.t,-1),Zt=n,X=V.norm(V.cross(Y,Zt)),Z=V.cross(X,Y);
+  const a1=.55+.12*Math.sin(t*6),a2=.55+.12*Math.sin(t*6+1.7);let P=onWall(s,phi,RT-.44),B=[X,Y,Z];
   if(phase==='fall'&&pt<.45){const k=pt/.45,th=Math.PI*k*k*(3-2*k),c=Math.cos(th),sn=Math.sin(th),tp=CTRL[0];
     B=[[1,0,0],[0,c,sn],[0,-sn,c]];P=V.lerp([0,tp[1]-2.95+.62*1.15,0],P,k);}
   Doll.draw(id,P,B,a1,a2,1.12);}
@@ -146,7 +146,7 @@ function render(){if(!built||!G.ok)return;const inside=phase==='fall'||phase==='
   for(const g of gems){if(g.got)continue;if(inside&&(g.s<s-2||g.s>s+40))continue;add(g.k==='star'?T.star:T.gem,onWall(g.s,g.phi,RR-.05),g.k==='star'?1.4:.75,{rot:Math.sin(t*3+g.s)*.3});}
   for(const q of spr)add(T.spark,q.p,(q.h||.5)*(q.life/q.max*.7+.3),{a:Math.min(1,q.life/q.max*1.5),tn:q.col});
   const p=riderPos();if(window.Doll&&Doll.has(MW.save.char))drawDoll();else{const flying=phase==='slide'||phase==='fall',pose=phase==='count'?'front':phase==='splash'?'jump':'back';
-    add(charTex(pose),p,phase==='count'?2.4:1.9,{rot:phase==='slide'?-phi*.35:0,stand:!flying,lit:1});}
+    add(charTex(pose),p,phase==='count'?2.4:1.9,{rot:phase==='slide'||phase==='fall'?Math.PI:0,stand:!flying,lit:1});}
   if((phase==='count'||phase==='splash')&&window.Sidekicks)Sidekicks.add3d(add,{t,water:phase==='splash',sparkTex:T.spark,tubeTex:T.tube,waterY:.5,
     h:k=>k.id==='bob'?1.08:k.id==='fairy'?1.22:1.3,faceDir:[0,1],viewPose:(face,id)=>Sidekicks.viewArt(id,face,cam,dropKickHome(id))});
   else if(phase==='count')add(T.bob,[1.4,tp[1]-.6+Math.sin(t*4)*.12,.8],1.1,{stand:1,lit:1});

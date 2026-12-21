@@ -123,10 +123,14 @@ function drawSlide(c,k){
 function drawCrowd(c,k){const I=MW.IMG;const put=(im,x,y,h,bob)=>{if(!im||!im.width)return;const p=toScr(x,y),hh=h*k,ww=hh*im.width/im.height;c.drawImage(im,p[0]-ww/2,p[1]-hh+Math.sin(t*3+x)*(bob||0)*k,ww,hh);};
   put(I.gull_h_front,31.6,.6,1.6,.1);put(I.crab_h_front,94.5,.6,1.3,.06);put(I.gator_h_front,97,.6,2.2,.05);put(I.shark_h_front,86,-.3,1.8,.15);}
 function drawPlayer(c,k){if(phase==='splash'&&splashT>.15&&splashT<1.2&&py<-.5)return;
-  const pose=phase==='air'?(trick&&trick.k==='star'?'wave':'jump'):'side',img=MW.charImg(pose)||MW.charImg('side');if(!img||!img.width)return;
-  const p=toScr(px,py),h=(phase==='air'?1.9:2.1)*k,w=h*img.width/img.height;
-  c.save();c.translate(p[0],p[1]-(phase==='air'?h*.5:0));c.rotate(rot);c.scale(spinX,1);
-  if(phase==='air')c.drawImage(img,-w/2,-h/2,w,h);else c.drawImage(img,-w/2,-h,w,h);c.restore();
+  const onSlide=phase==='ready'||phase==='slide';
+  const pose=phase==='air'?(trick&&trick.k==='star'?'wave':'jump'):(onSlide?'back':'side'),img=MW.charImg(pose)||MW.charImg(onSlide?'back':'side')||MW.charImg('front');if(!img||!img.width)return;
+  const p=toScr(px,py),h=(phase==='air'?1.9:onSlide?2.35:2.1)*k,w=h*img.width/img.height;
+  c.save();c.translate(p[0],p[1]-(phase==='air'?h*.5:0));
+  if(onSlide){const a=along(s),p2=toScr(px+Math.cos(a.ang),py+Math.sin(a.ang)),travel=Math.atan2(p2[1]-p[1],p2[0]-p[0]);
+    c.rotate(travel-Math.PI/2);c.drawImage(img,-w/2,-h*.58,w,h);}
+  else{c.rotate(rot);c.scale(spinX,1);if(phase==='air')c.drawImage(img,-w/2,-h/2,w,h);else c.drawImage(img,-w/2,-h,w,h);}
+  c.restore();
   if(phase==='air'&&trick&&trick.k==='star'&&Math.random()<.5)MW.burst(p[0],p[1]-h*.5,2,['#ffe066','#fff','#ff9fd0'],160);
   if(window.Sidekicks)Sidekicks.draw2d(c,{t,water:phase==='splash'||py<.4,face:1,mayaFace:1,toScreen:(x,y)=>{const q=toScr(x,y);return {x:q[0],y:q[1],s:1};},
     h:kk=>k*(kk.id==='bob'?.95:kk.id==='fairy'?1.05:1.12),img:{bob:pupT>0?'pup_fly':'pup_front'},dip:true,dipAmt:.24,

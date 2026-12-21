@@ -514,7 +514,8 @@ function viewPose(face,cam,pos,tube,id){id=id||save.char;
   cx/=cl;cz/=cl;const dot=fx*cx+fz*cz,onRight=(-fz*cx+fx*cz)>0,pick=(a,b)=>hasPose(id,a)?a:b;
   let pose;if(dot>.42)pose=tube?pick('tube_front','front'):pick('front','back');
   else if(dot<-.42)pose=tube?pick('tube_back','back'):pick('back','front');
-  else pose=hasPose(id,'side')?'side':(dot<0?pick('tube_back','back'):pick('tube_front','front'));
+  else if(tube)pose=dot<0?pick('tube_back','back'):pick('tube_front','front');
+  else pose=hasPose(id,'side')?'side':(dot<0?pick('back','front'):pick('front','back'));
   return {pose,flip:pose==='side'&&onRight?1:0};}
 function charName(id){id=id||save.char;const c=CHARS[id]||SIDE[id];return save.names[id]||(c&&c.name)||'Ellie';}
 function charPortrait(){return portraitFor(save.char);}
@@ -1050,7 +1051,7 @@ const HOWTO={
  wheel:{t:'the Ferris Wheel',rows:[['drag','Drag to look all around the park'],['tap','Tap a thing on your list to take its picture'],['bob',()=>'Stuck? Press '+save.pup+' and he points the way'],['coin','Every picture earns coins. Find all 5 for a bonus!']]},
  drop:{t:'the Super Slide',rows:[['tap','Wait for 3, 2, 1... then the floor drops out!'],['drag','Drag left and right, or tap Tilt and tilt the tablet to steer'],['coin','Grab gems and star crystals as you zoom down'],['bob',()=>'Press '+save.pup+' to pull the gems in']]},
  river:{t:'the Lazy River',rows:[['drag','Drag left and right to steer your tube'],['coin','Grab coins, candy and surprise gifts on the water'],['tap','Tap the big button to get off at any ride, or keep floating around!'],['bob','Tap Speed to float slow, medium or fast']]},
- funnel:{t:'Tornado Funnel',rows:[['swipeU','Drag up to ride high on the wall, down to dive low'],['coin','Grab coins and stars. Zoom through rainbow rings for speed!'],['bob',()=>'Press '+save.pup+' for a speed push'],['tap','Bonk a floatie and you slow down. Last stop: the drain!']]},
+ funnel:{t:'Tornado Funnel',rows:[['drag','Drag to bank across the bowl and catch boosts'],['coin','Grab coins and stars. Zoom through rainbow rings for speed!'],['bob',()=>'Press '+save.pup+' for a speed push'],['tap','Swirl down the drain, then shoot the tube slide back to the Lazy River!']]},
  cave:{t:'Adventure Cave',rows:[['arrows','Hold the arrow buttons to walk. Tap Jump to jump'],['crab','Hop on grumpy crabs and bats to cheer them up'],['coin','Grab gems and star crystals. Find the treasure chest!'],['bob',()=>'Press '+save.pup+' to light up the cave and pull in gems']]},
  trick:{t:'Trick Ramp',rows:[['tap','Tap to slide down the tower'],['ring','Tap at the glowing ramp for a super launch'],['swipeU','In the air, swipe up or down to flip, sideways to spin'],['tap','Tap in the air for a star pose. Finish before you splash!']]}};
 const gameKey=()=>mode==='wheel'?'wheel':mode==='drop'?'drop':mode==='river'?'river':mode==='funnel'?'funnel':mode==='cave'?'cave':mode==='runner'?'runner':mode==='trick'?'trick':curRide==='chill'?'chill':'coaster';
@@ -1062,7 +1063,7 @@ function howTo(key,force){try{if(!force&&localStorage.getItem('mw2_nohowto'))ret
 $('htGo').addEventListener('click',()=>{state='paused';resume();});
 $('pauseHow').addEventListener('click',()=>howTo(gameKey(),true));
 /* ---------- places: every spot in the park as a big labeled list ---------- */
-const PLACE_INFO={ferris:'Ride up high with a friend and take pictures',twisty:'Drop through the floor! Faster every ride',river:'Float around the park with friends',tornado:'Spin around 3 giant funnels in 3D',cave:'Explore 5 caves and find the treasure',coaster:'Ride the water coaster. 150 levels!',river:'Float, relax and grab coins',wave:'Run, jump and slide as far as you can',speed:'Slide down, launch and do flips',castle:'Pick your character and outfit',candy:'Buy extra hearts with coins',cabana:'Your home base. Decorate it!'};
+const PLACE_INFO={ferris:'Ride up high with a friend and take pictures',twisty:'Drop through the floor! Faster every ride',river:'Float around the park with friends',tornado:'Swirl down the giant funnel, then splash back to the Lazy River',cave:'Explore 5 caves and find the treasure',coaster:'Ride the water coaster. 150 levels!',river:'Float, relax and grab coins',wave:'Run, jump and slide as far as you can',speed:'Slide down, launch and do flips',castle:'Pick your character and outfit',candy:'Buy extra hearts with coins',cabana:'Your home base. Decorate it!'};
 function showPlaces(){state='places';const row=p=>{const cls=p.soon?'soon':(p.dest||p.act==='chill'||p.act==='run')?'play':'act',ic=p.soon?PIN_IC.soon:cls==='play'?PIN_IC.play:PIN_IC[p.act];
     return '<button class="prow '+cls+'" type="button" data-id="'+p.id+'"><i>'+ic+'</i><span>'+p.label+'<small>'+(p.soon?'Coming soon':PLACE_INFO[p.id]||'')+'</small></span></button>';};
   $('placesList').innerHTML='<div class="phead">Play</div>'+PINS.filter(p=>p.dest||p.act==='chill'||p.act==='run').map(row).join('')+'<div class="phead">Your stuff</div>'+PINS.filter(p=>p.act&&p.act!=='chill'&&p.act!=='run').map(row).join('')+'<div class="phead">Being built</div>'+PINS.filter(p=>p.soon).map(row).join('');
@@ -1127,6 +1128,9 @@ function startRiver(stopId,after){if(!window.River||!window.GL3D||!GL3D.init())r
   $('coinN').textContent=save.wallet;$('magicLbl').textContent=save.pup;$('magic').setAttribute('aria-label',save.pup+' paddles you faster');$('prog').style.visibility='hidden';$('hint').style.display='none';
   try{stopMusic();startMusic();}catch(e){}setTimeout(()=>howTo('river'),250);});return true;}
 function backToPark(){glide(()=>{if(via==='river'&&lastStop&&startRiver(lastStop,true))return;showMap();});}
+function returnFromFunnel(r){via='river';lastStop='tornado';snackEnd();
+  if(r){const sv=save,best=sv.funnelBest||0;if((r.coins||0)>best)sv.funnelBest=r.coins;persist();}
+  if(!startRiver('tornado',true))arrive(r||{kind:'funnel',coins:0,stars:0,starsTotal:3,best:save.funnelBest||0,newBest:false});}
 function riverStop(id){lastStop=id;via='river';glide(()=>{document.body.classList.remove('riding');const p=PINS.find(q=>q.id===id);
   if(id==='snack1'||id==='snack2')showSnacks(id);else if(id==='cabana')Home.show();else if(id==='wave')startRunner({mode:'free'});
   else if(p&&p.dest)DESTS[p.dest].go();else if(p&&p.act==='dress')showDress();else if(p&&p.act==='shop')showShop('river');else showMap();});}
@@ -1238,7 +1242,7 @@ function arrive(r){snackEnd();state=r.kind==='over'||r.kind==='tricks'||r.kind==
     $('arGo').textContent='Ride again';arriveNext=()=>startWheel();
     $('arPics').innerHTML=Wheel.album().map(q=>'<figure class="'+(q.src?'got':'')+(q.isNew?' new':'')+'">'+(q.src?'<img src="'+q.src+'" alt="">':'<span>?</span>')+'<figcaption>'+escH(q.name)+'</figcaption></figure>').join('');}
   else if(r.kind==='drop'){$('arT').textContent='Splash!';$('arS').textContent='Speed level '+r.level+': '+r.gems+' of '+r.gemsTotal+' gems and '+r.stars+' of '+r.starsTotal+' star crystals. Top speed '+r.top+' mph!'+(r.newBest?' New best!':'');$('arGo').textContent='Go again (faster!)';arriveNext=()=>startDrop();}
-  else if(r.kind==='funnel'){$('arT').textContent='Splashdown!';$('arS').textContent='You spun through all 3 funnels and grabbed '+r.coins+' coins and '+r.stars+' of '+r.starsTotal+' star crystals.'+(r.newBest?' New best!':' Best: '+r.best+' coins.');$('arGo').textContent='Ride again';arriveNext=()=>startFunnel();}
+  else if(r.kind==='funnel'){$('arT').textContent='Splashdown!';$('arS').textContent='You swirled down the funnel and grabbed '+r.coins+' coins and '+r.stars+' of '+r.starsTotal+' star crystals.'+(r.newBest?' New best!':' Best: '+r.best+' coins.');$('arGo').textContent='Ride again';arriveNext=()=>startFunnel();}
   else if(r.kind==='cave'){$('arT').textContent='You found the treasure!';$('arS').textContent=r.name+': '+r.gems+' of '+r.gemsTotal+' gems and '+r.stars+' of '+r.starsTotal+' star crystals. You earned '+r.coins+' coins.';
     if(r.last){$('arGo').textContent='Pick a cave';arriveNext=()=>showCaves();}else{$('arGo').textContent='Next cave';arriveNext=()=>startCave(r.cave+1);}}
   else if(r.kind==='caveFail'){$('arT').textContent='Oops! Out of hearts';$('arS').textContent='You can do it! Try '+r.name+' again.';$('arGo').textContent='Try again';arriveNext=()=>startCave(r.cave);}
@@ -1392,7 +1396,7 @@ window.MW={get W(){return W;},get H(){return H;},get ctx(){return ctx;},IMG,save
   startMusic:()=>{try{startMusic();}catch(e){}},stopMusic:()=>{try{stopMusic();}catch(e){}},P,burst,say,splashAt,heartBurst,drawParts,
   updHUD:()=>{$('coinN').textContent=save.wallet;},setProg:f=>{$('progFill').style.width=f*100+'%';$('progMe').style.left=f*100+'%';},
   setLabel:t=>{$('lvlI').textContent=t;},setHearts:n=>{$('heartN').textContent=n;},magicCool:on=>$('magic').classList.toggle('cool',on),
-  charImg:p=>charImg(p),hasPose:(id,pose)=>hasPose(id,pose),viewPose:(face,cam,pos,tube,id)=>viewPose(face,cam,pos,tube,id),pupName:()=>save.pup,done:r=>arrive(r),
+  charImg:p=>charImg(p),hasPose:(id,pose)=>hasPose(id,pose),viewPose:(face,cam,pos,tube,id)=>viewPose(face,cam,pos,tube,id),pupName:()=>save.pup,done:r=>arrive(r),returnFromFunnel:r=>returnFromFunnel(r),
   hideHint:()=>{$('hint').style.display='none';},swipeClose:(el,f)=>swipeClose(el,f),charArt:(p,id)=>charArt(p,id),charPortrait:()=>charPortrait(),outfitId:()=>outfitId(),outfitsFor:id=>outfitsFor(id),outfitIndex:id=>outfitIndex(id),setOutfit:(i,id)=>setOutfit(i,id),portraitFor:id=>portraitFor(id),riverStop:id=>riverStop(id),openMap:()=>{via='map';snackEnd();showMap();},goPark:()=>{if(!startRiver('cabana',true))showMap();},chars:CHARS,side:SIDE,parkPals:()=>parkPals(),charName:id=>charName(id),toast,show,showMap,setState:v=>{state=v;},get state(){return state;},showPets:()=>showCabana(),
   petsHave:()=>PETS.filter(q=>(q.gc?save.gc:save.pets[q.id])>=q.need).map(q=>q.id)};
 window.__mw={get mode(){return mode;},get s(){return {state,lvl,tier,pos:Math.round(pos),fin:finishSeg*SEG,hearts,coins:levelCoins,gotC,cheered,px:+px.toFixed(2),alt:Math.round(alt),inTunnel,objs:objs.length}},begin,skip(f){pos=finishSeg*SEG*f;},god(){inv=1e9;},steer(v){tx=v;},hurt(d){inv=0;hurt(d);},coins(n){save.wallet+=n;persist();},get save(){return JSON.parse(JSON.stringify(save));},get page(){return page;}};

@@ -47,8 +47,8 @@ function ribbon(l0,l1,y0,y1,step,uvScale){// a strip along the whole loop from l
     return [a.x+a.rx*lat,y,a.z+a.rz*lat,...nrm,d/(uvScale||8),u];});}
 function build(){if(built)return;buildPath();for(const s of STOPS){s.d=s.f*L;s.glat=s.side*2.6;}
   const gl=G.gl;let cx=0,cz=0;for(let i=0;i<L;i++){cx+=X[i];cz+=Z[i];}cx/=L;cz/=L;
-  M.ground=G.mesh(...Object.values(G.grid(1,1,(u,v)=>[cx+(u-.5)*900,.32,cz+(v-.5)*900,0,1,0,u,v])));
-  M.water=G.mesh(...Object.values(ribbon(-HW,HW,0,0,1.5,8)));
+  M.ground=G.mesh(...Object.values(G.grid(1,1,(u,v)=>[cx+(u-.5)*900,.32,cz+(v-.5)*900,0,1,0,u*90,v*90])));
+  M.water=G.mesh(...Object.values(ribbon(-HW,HW,0,0,1.5,5)));
   const sandL=ribbon(-HW-2.6,-HW,.34,.34,2),sandR=ribbon(HW,HW+2.6,.34,.34,2);M.sand=G.mesh(...Object.values(G.merge([sandL,sandR])));
   const wallL=ribbon(-HW,-HW,-.9,.34,2),wallR=ribbon(HW,HW,-.9,.34,2);
   // vertical walls: rebuild with y varying across the strip
@@ -68,18 +68,32 @@ function build(){if(built)return;buildPath();for(const s of STOPS){s.d=s.f*L;s.g
   M.towers=[];for(const k of ['tornado','speed','twisty']){M.towers.push({body:G.mesh(...Object.values(paint[k+'a'])),slide:G.mesh(...Object.values(paint[k+'s'])),c:paint[k+'c']});}
   // textures
   const I=n=>MW.IMG[n]&&MW.IMG[n].width?MW.IMG[n]:null;
-  T.palm=G.palmTex();T.spark=G.sparkTex();if(I('coin'))T.coin=G.texFrom(I('coin'));if(I('candy'))T.candy=G.texFrom(I('candy'));if(I('tube'))T.tube=G.texFrom(I('tube'));
+  T.spark=G.sparkTex();if(I('coin'))T.coin=G.texFrom(I('coin'));if(I('candy'))T.candy=G.texFrom(I('candy'));if(I('tube'))T.tube=G.texFrom(I('tube'));
   if(I('pup_fly'))T.bob=G.texFrom(I('pup_fly'));
-  T.gift=G.canvasTex(128,128,(x)=>{x.fillStyle='#ff6fb5';x.strokeStyle='#3b2a5a';x.lineWidth=6;x.fillRect(18,40,92,78);x.strokeRect(18,40,92,78);x.fillStyle='#ffd84a';x.fillRect(56,40,16,78);x.strokeRect(56,40,16,78);
-    x.fillStyle='#ff9fd0';x.fillRect(10,28,108,22);x.strokeRect(10,28,108,22);x.fillStyle='#ffd84a';x.beginPath();x.ellipse(48,22,18,12,-.5,0,TAU);x.ellipse(80,22,18,12,.5,0,TAU);x.fill();x.stroke();});
-  T.bush=G.canvasTex(128,96,(x)=>{const c=['#46b86a','#3aa65c','#5fcf7f'];for(let i=0;i<7;i++){x.fillStyle=c[i%3];x.beginPath();x.arc(20+i*15,60-Math.sin(i)*14,24,0,TAU);x.fill();}
-    x.fillStyle='#ff8fc8';for(let i=0;i<6;i++){x.beginPath();x.arc(22+i*17,44+((i*37)%20),5,0,TAU);x.fill();}});
-  T.umb=G.canvasTex(128,160,(x)=>{x.strokeStyle='#8a6a4a';x.lineWidth=6;x.beginPath();x.moveTo(64,40);x.lineTo(64,158);x.stroke();for(let i=0;i<6;i++){x.fillStyle=i%2?'#fff':'#ff6fb5';x.beginPath();x.moveTo(64,14);x.arc(64,70,60,Math.PI+i*Math.PI/6,Math.PI+(i+1)*Math.PI/6);x.closePath();x.fill();}});
+  loadRiverArt();
   // scenery along the banks, skipping the stops
   scen=[];const rnd=mulberry(7);for(let d=4;d<L;d+=7){if(STOPS.some(s=>Math.abs(((s.d-d)%L+L*1.5)%L-L/2)<9))continue;for(const side of [-1,1]){const r=rnd();
-      const lat=side*(HW+3.4+rnd()*7),p=world(d+rnd()*3,lat,0);if(r<.55)scen.push({k:'palm',p:[p[0],3.6,p[2]],h:7.4+rnd()*1.5});else if(r<.85)scen.push({k:'bush',p:[p[0],1.1,p[2]],h:2.2});
-      else{const q=world(d,side*(HW+3),0);scen.push({k:'umb',p:[q[0],2,q[2]],h:3.6});}}}
+      const lat=side*(HW+3.4+rnd()*7),p=world(d+rnd()*3,lat,0);if(r<.5)scen.push({k:'palm',p:[p[0],3.7,p[2]],h:7.6+rnd()*1.5});else if(r<.78)scen.push({k:'bush',p:[p[0],1.15,p[2]],h:2.3});
+      else if(r<.9){const q=world(d,side*(HW+3),0);scen.push({k:'umb',p:[q[0],2,q[2]],h:3.6});}
+      else{const q=world(d,side*(HW+2.8),0);scen.push({k:'flower',p:[q[0],.75,q[2]],h:1.5});}}}
+  for(let d=10;d<L;d+=16){if(STOPS.some(s=>Math.abs(((s.d-d)%L+L*1.5)%L-L/2)<10))continue;const side=rnd()<.5?-1:1,r=rnd();
+    if(r<.28){const p=world(d,side*(HW-1.5),.15);scen.push({k:'duck',p:[p[0],.72,p[2]],h:1.25});}
+    else if(r<.5){const p=world(d,side*(HW-1.7),.12);scen.push({k:rnd()<.5?'dfloat':'ffloat',p:[p[0],.55,p[2]],h:1.15});}
+    else if(r<.68){const p=world(d,side*(HW+1.6),0);scen.push({k:'ball',p:[p[0],.55,p[2]],h:1.05});}
+    else if(r<.84){const p=world(d,side*(HW+2.2),0);scen.push({k:'chest',p:[p[0],.7,p[2]],h:1.35});}
+    else{const p=world(d,side*(HW+1.9),0);scen.push({k:'starfish',p:[p[0],.28,p[2]],h:.55});}}
   buildLandmarks(cx,cz);buildWater();loadPosters();built=true;}
+const ART_SPR={palm:'prop_palm_tree',bush:'prop_bush',umb:'prop_umbrella',gift:'prop_gift',cabana:'prop_cabana_landmark',wfrock:'prop_waterfall_rock',
+  crystal:'prop_crystal',icecream:'prop_icecream',pizza:'prop_pizza',popsicle:'prop_popsicle',cotton:'prop_cotton',donut:'prop_donut',
+  duck:'prop_rubber_duck',dfloat:'prop_donut_float',ffloat:'prop_flamingo_float',ball:'prop_beach_ball',chest:'prop_treasure_chest',
+  flower:'prop_tropical_flower',starcoin:'prop_star_coin',starfish:'prop_starfish'};
+const ART_SURF={water:'river_water_caustics',grass:'river_grass',sand:'river_sand',rock:'river_rock_wall',wood:'river_wood_dock'};
+const ART_HOLD=[];
+function loadRiverArt(){const grab=(file,repeat,key)=>{const im=new Image();ART_HOLD.push(im);im.onload=()=>{if(im.width)T[key]=G.texFrom(im,repeat);};im.src='assets/art/'+file+'.webp';};
+  for(const k in ART_SPR)grab(ART_SPR[k],false,k);for(const k in ART_SURF)grab(ART_SURF[k],true,k);}
+const SURF_OPT={
+  ground:{tex:null},water:{always:false,tex:null,uvMul:[1,2.4],uvAdd:[0,0]},sand:{tex:null},wall:{tex:null,uvMul:[1.4,1.2]},
+  wood:{tex:null},rock:{tex:null},mat0:{tex:null,uvMul:[1,2],uvAdd:[0,0]},mat2:{tex:null},mat3:{tex:null},mat4:{tex:null}};
 let scen=[];
 function mulberry(a){return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
 function loadPosters(){const map=new Image();map.onload=()=>{for(const s of STOPS)s.tex=poster(map,s);posterReady=true;};map.src='assets/parkmap.webp';}
@@ -128,10 +142,9 @@ function buildLandmarks(cx,cz){const MAT={};
     RB.forEach((c,i)=>{const r=6.2-i*.6,pts=[];for(let k=0;k<=24;k++){const a=k/24*Math.PI;pts.push([Math.cos(a)*r,Math.sin(a)*r,9]);}o('rb'+i,G.tube(pts,.3,8));});
     T_.castle={p:S.lw(0,8,0),r:9};}
   // My Cabana
-  {const S=site('cabana',HW+13),o=(k,part)=>put(k,orient(part,S.p,S.f));
-    o('sand',G.disc([0,.36,0],9,28));o('wood',G.box([0,2.2,0],[6,4.4,5],2));o('straw',G.cyl([0,4.4,0],4.6,3.4,18,.2));o('dark',G.box([0,1.6,2.56],[1.8,3.2,.1]));
-    o('pink',G.box([-3.8,.42,4.4],[1.8,.06,3.4]));o('blue',G.box([3.8,.42,4.4],[1.8,.06,3.4]));
-    spr.push({k:'umb',p:S.lw(-6,2,1.5),h:3.6},{k:'umb',p:S.lw(6,2,1.5),h:3.6});T_.cabana={p:S.lw(0,3.5,0),r:6};}
+  {const S=site('cabana',HW+9),o=(k,part)=>put(k,orient(part,S.p,S.f));
+    o('sand',G.disc([0,.36,0],8,28));
+    spr.push({k:'cabana',p:S.lw(0,4.4,0),h:8.8},{k:'umb',p:S.lw(-5.2,2,1.2),h:3.4},{k:'umb',p:S.lw(5.2,2,1.2),h:3.4});T_.cabana={p:S.lw(0,3.5,0),r:6};}
   // the Heart Shop
   {const S=site('candy',HW+14),o=(k,part)=>put(k,orient(part,S.p,S.f));
     o('pink',G.box([0,3,0],[9,6,6]));o('white',G.box([0,6.3,0],[9.6,.6,6.6]));o('dark',G.box([0,1.7,3.06],[2.4,3.4,.1]));o('white',G.box([-3,3.3,3.06],[2,1.6,.1]));o('white',G.box([3,3.3,3.06],[2,1.6,.1]));
@@ -161,7 +174,7 @@ function buildLandmarks(cx,cz){const MAT={};
     o('rock',G.grid(28,10,(u,v)=>{const a=u*TAU,e=v*Math.PI/2,n=1+.12*Math.sin(a*5+1)+.08*Math.sin(a*9)*(1-v);return [Math.cos(a)*Math.cos(e)*12*n,Math.sin(e)*10,Math.sin(a)*Math.cos(e)*9*n,...V.norm([Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e)]),u*3,v];}));
     o('dark',semi(3.4,0,10.7,3.2,16));
     o('water',G.grid(1,12,(u,v)=>[-4.2+(u-.5)*3.4,lerp(8.2,.5,v),4.6+6.4*Math.pow(v,1.6),0,.3,1,v*3,u]));o('water',G.disc([-4.2,.42,11.6],3.8,20));
-    spr.push({k:'crystal',p:S.lw(6.4,1.4,10.6),h:2.8},{k:'crystal',p:S.lw(.4,1.1,11.2),h:2});T_.waterfall={p:S.lw(-4.2,4.5,8.5),r:6};}
+    spr.push({k:'crystal',p:S.lw(6.4,1.4,10.6),h:2.8},{k:'crystal',p:S.lw(.4,1.1,11.2),h:2},{k:'wfrock',p:S.lw(-4.2,4.4,9.2),h:8.4});T_.waterfall={p:S.lw(-4.2,4.5,8.5),r:6};}
   // Splash Dash beach: the wave pool
   {const S=site('wave',HW+24),o=(k,part)=>put(k,orient(part,S.p,S.f));o('sand',G.disc([0,.36,0],19,40));o('water',G.disc([0,.44,-1],15,40));
     for(let k=0;k<7;k++){const a=Math.PI*.15+k*Math.PI*.7/6;spr.push({k:'umb',p:S.lw(Math.cos(a)*17.5,2,Math.sin(a)*17.5),h:3.6});}LM.pool=S.lw(0,.44,-1);LM.beach=S;}
@@ -183,17 +196,6 @@ function buildLandmarks(cx,cz){const MAT={};
   LM.mats=Object.values(MAT).filter(q=>q.parts.length).map(q=>({mesh:G.mesh(...Object.values(G.merge(q.parts))),mode:q.mode,A:q.A,B:q.B}));
   // pictures for the landmarks
   const I=n=>MW.IMG[n]&&MW.IMG[n].width?MW.IMG[n]:null;if(I('heart'))T.heart=G.texFrom(I('heart'));
-  T.icecream=G.canvasTex(128,192,(x)=>{x.lineJoin='round';x.strokeStyle='#3b2a5a';x.lineWidth=6;x.fillStyle='#e8a957';x.beginPath();x.moveTo(34,92);x.lineTo(94,92);x.lineTo(64,186);x.closePath();x.fill();x.stroke();
-    for(const [c,y] of [['#ffd6e8',84],['#fff4c9',56],['#c9f0ff',30]]){x.fillStyle=c;x.beginPath();x.arc(64,y,30,0,TAU);x.fill();x.stroke();}x.fillStyle='#ff4f7a';x.beginPath();x.arc(64,4+8,9,0,TAU);x.fill();x.stroke();});
-  T.pizza=G.canvasTex(160,160,(x)=>{x.lineJoin='round';x.strokeStyle='#3b2a5a';x.lineWidth=6;x.fillStyle='#e0a64a';x.beginPath();x.moveTo(14,24);x.lineTo(146,24);x.lineTo(80,154);x.closePath();x.fill();x.stroke();
-    x.fillStyle='#ffcf5a';x.beginPath();x.moveTo(26,38);x.lineTo(134,38);x.lineTo(80,140);x.closePath();x.fill();x.fillStyle='#d9483b';for(const [a,b] of [[60,56],[96,58],[80,92],[72,72]]){x.beginPath();x.arc(a,b,9,0,TAU);x.fill();}});
-  T.popsicle=G.canvasTex(96,192,(x)=>{x.lineJoin='round';x.strokeStyle='#3b2a5a';x.lineWidth=6;x.fillStyle='#f3e2c0';x.fillRect(40,120,16,66);x.strokeRect(40,120,16,66);
-    x.beginPath();x.roundRect?x.roundRect(14,6,68,124,34):x.rect(14,6,68,124);x.fillStyle='#ff7fbf';x.fill();x.save();x.clip();x.fillStyle='#ffd84a';x.fillRect(0,52,96,22);x.fillStyle='#7be0e8';x.fillRect(0,86,96,22);x.restore();x.stroke();});
-  T.cotton=G.canvasTex(128,192,(x)=>{x.lineJoin='round';x.strokeStyle='#3b2a5a';x.lineWidth=6;x.fillStyle='#f3e2c0';x.fillRect(58,100,12,88);x.strokeRect(58,100,12,88);
-    for(const [cx2,cy2,r,c] of [[44,70,34,'#ffb3d9'],[84,64,36,'#b3e0ff'],[64,94,30,'#ffc9e6'],[62,36,30,'#ffd6ec']]){x.fillStyle=c;x.beginPath();x.arc(cx2,cy2,r,0,TAU);x.fill();x.stroke();}});
-  T.donut=G.canvasTex(128,128,(x)=>{x.lineWidth=6;x.strokeStyle='#3b2a5a';x.fillStyle='#e0a64a';x.beginPath();x.arc(64,64,56,0,TAU);x.fill();x.stroke();x.fillStyle='#ff8fc8';x.beginPath();x.arc(64,60,48,0,TAU);x.fill();
-    x.fillStyle='#fff';x.beginPath();x.arc(64,64,18,0,TAU);x.fill();x.stroke();const cs=['#ffd84a','#5bc0eb','#fff','#7be08f'];for(let i=0;i<16;i++){const a=i*.9,r=30+(i%3)*6;x.fillStyle=cs[i%4];x.fillRect(64+Math.cos(a)*r,60+Math.sin(a)*r,9,4);}});
-  T.crystal=G.canvasTex(96,128,(x)=>{x.lineJoin='round';x.strokeStyle='#3b2a5a';x.lineWidth=5;for(const [cx2,h,c] of [[30,80,'#b38cff'],[64,120,'#d6b8ff'],[78,70,'#9f7bff']]){x.fillStyle=c;x.beginPath();x.moveTo(cx2-14,126);x.lineTo(cx2-14,126-h*.7);x.lineTo(cx2,126-h);x.lineTo(cx2+14,126-h*.7);x.lineTo(cx2+14,126);x.closePath();x.fill();x.stroke();}});
   T.bulb=T.spark;}
 /* the wheel turns: where gondola i hangs, and any point on the turning wheel */
 function gpos(i,ang){const a=(ang??WH.ang)+i/WH.n*TAU;return [WH.hub[0]+WH.P[0]*Math.cos(a)*WH.R+WH.A[0]*WH.gz,WH.hub[1]+Math.sin(a)*WH.R,WH.hub[2]+WH.P[2]*Math.cos(a)*WH.R+WH.A[2]*WH.gz];}
@@ -201,16 +203,19 @@ function whPt(x,y,z){const c=Math.cos(WH.ang),s=Math.sin(WH.ang),X=x*c-y*s,Y=x*s
 function trackPt(u){const n=LM.track.length-1,f=((u%1)+1)%1*n,i=Math.floor(f),k=f-i;return V.lerp(LM.track[i],LM.track[Math.min(n,i+1)],k);}
 /* draw the whole park from any camera; returns the list of pictures so the caller can add its own and draw them */
 function drawWorld(o,opt){opt=opt||{};G.begin(o);
-  G.surf(M.ground,1,[.42,.78,.42],[.56,.86,.48]);
-  G.surf(M.water,0,[.18,.62,.92],[.48,.86,1],{always:!opt.depthWater});
-  G.surf(M.sand,2,[.98,.9,.72],[.92,.82,.62]);G.surf(M.wall,4,[.62,.58,.66],[.78,.74,.8]);G.surf(M.wood,3,[.78,.55,.33],[.55,.36,.2]);
+  SURF_OPT.ground.tex=T.grass;SURF_OPT.water.tex=T.water;SURF_OPT.water.always=!opt.depthWater;SURF_OPT.water.uvAdd[0]=t*.035;SURF_OPT.water.uvAdd[1]=Math.sin(t*.35)*.02;
+  SURF_OPT.sand.tex=T.sand;SURF_OPT.wall.tex=T.rock;SURF_OPT.wood.tex=T.wood;SURF_OPT.rock.tex=T.rock;
+  SURF_OPT.mat0.tex=T.water;SURF_OPT.mat0.uvAdd[0]=t*.03;SURF_OPT.mat2.tex=T.sand;SURF_OPT.mat3.tex=T.wood;SURF_OPT.mat4.tex=T.rock;
+  G.surf(M.ground,1,[.42,.78,.42],[.56,.86,.48],SURF_OPT.ground);
+  G.surf(M.water,0,[.18,.62,.92],[.48,.86,1],SURF_OPT.water);
+  G.surf(M.sand,2,[.98,.9,.72],[.92,.82,.62],SURF_OPT.sand);G.surf(M.wall,4,[.62,.58,.66],[.78,.74,.8],SURF_OPT.wall);G.surf(M.wood,3,[.78,.55,.33],[.55,.36,.2],SURF_OPT.wood);
   for(const tw of M.towers){G.surf(tw.body,5,[1,.96,.9]);G.surf(tw.slide,6,tw.c[0],tw.c[1]);}
-  for(const q of LM.mats)G.surf(q.mesh,q.mode,q.A,q.B);
+  for(const q of LM.mats){const so=q.mode===0?SURF_OPT.mat0:q.mode===2?SURF_OPT.mat2:q.mode===3?SURF_OPT.mat3:q.mode===4?SURF_OPT.mat4:null;G.surf(q.mesh,q.mode,q.A,q.B,so);}
   if(LM.wRim){const md=G.xform(WH.hub,[WH.P,WH.Y,WH.A],WH.ang);G.surf(LM.wRim,5,[.66,.44,1],null,{model:md});G.surf(LM.wSpoke,5,[1,.97,1],null,{model:md});G.surf(LM.wStar,5,[1,.85,.25],null,{model:md});
     for(let i=0;i<WH.n;i++){if(i===opt.skipGondola)continue;const md2=G.xform(gpos(i),[WH.P,WH.Y,WH.A],0);G.surf(LM.gCup,5,[1,.84,.3],null,{model:md2});G.surf(LM.gRoof,5,ROOFS[i%4],null,{model:md2});}}
-  if(WF)G.surf(WF.rock,4,[.55,.5,.62],[.8,.76,.84]);
-  G.surf(M.glow,7,[.6,.9,1],null,{blend:true});if(WF)G.surf(WF.curtain,9,[.55,.85,1],[.88,.97,1],{blend:true});
+  G.surf(M.glow,7,[.6,.9,1],null,{blend:true});if(WF&&!T.wfrock)G.surf(WF.curtain,9,[.55,.85,1],[.88,.97,1],{blend:true});
   const list=[];const add=(tx,p,h,o2)=>{if(tx)list.push(Object.assign({tx,p,h},o2||{}));};
+  if(WF&&T.wfrock){const p=world(WF.d,0,0);add(T.wfrock,[p[0],4.7,p[2]],9.4,{stand:1});}
   for(const r of RAPIDS)for(const f of r.foam){const p=world(f.d+((t*2.2+f.ph)%1.1),f.lat,.25);add(T.spark,p,.8+.4*Math.sin(t*5+f.ph),{a:.85,tn:[1,1,1]});}
   if(WF)for(let i=0;i<10;i++){const p=world(WF.d+.8,lerp(-HW+.3,HW-.3,i/9),.35);add(T.spark,p,1.7+.5*Math.sin(t*7+i*1.3),{a:.9});}
   for(const s of scen)add(T[s.k],s.p,s.h);
@@ -324,7 +329,7 @@ function camUpdate(dt){const a=at(d),p=world(d,lat*.55,0);let ct,lk;
 /* ---------- drawing ---------- */
 function render(){if(!built||!G.ok)return;const list=drawWorld({cam,look,up:[0,1,0],t,fogN:55,fogF:210,fog:[.85,.94,1],skyTop:[.36,.62,.98]});
   const add=(tx,p,h,o)=>{if(tx)list.push(Object.assign({tx,p,h},o||{}));};
-  for(const q of prizes)if(!q.got){const p=world(q.d,q.lat,.75+Math.sin(t*3+q.d)*.12);add(q.k==='coin'?T.coin:q.k==='candy'?T.candy:T.gift,p,q.k==='coin'?.9:1.3,{rot:Math.sin(t*2+q.d)*.2});}
+  for(const q of prizes)if(!q.got){const p=world(q.d,q.lat,.75+Math.sin(t*3+q.d)*.12);add(q.k==='coin'?(T.starcoin||T.coin):q.k==='candy'?T.candy:(T.chest&&q.k==='gift'&&((q.d*10)|0)%2?T.chest:T.gift),p,q.k==='coin'?.95:1.35,{rot:Math.sin(t*2+q.d)*.2});}
   for(const e of ents){const bob=Math.sin(t*2+e.ph)*.08,p=world(e.d,e.lat,0);if(e.k==='tube'){add(T.tube,[p[0],.55+bob,p[2]],1.3);continue;}
     const fa=at(e.d),tube=!!(MW.hasPose&&MW.hasPose(e.id,'tube_back')),bb=charBillboard(e.id,[fa.tx,fa.tz],p,tube);
     if(!tube)add(T.tube,[p[0],.55+bob,p[2]],1.35,{stand:1});

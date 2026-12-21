@@ -468,7 +468,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[M
 const easeIn=(a,b,t)=>a+(b-a)*t*t,easeInOut=(a,b,t)=>a+(b-a)*(-Math.cos(t*Math.PI)/2+.5);
 const OL='#3b2a5a';
 /* version info: release.py keeps this in step with version.json and sw.js */
-const APP_BUILD=16,APP_NOTES=["New! Go inside your cabana and decorate your own room. Hang your Ferris Wheel pictures on the wall", "New! Make your own ice cream at the Snack Shack, plus more snacks", "Super Slide: you lie down and zoom like a superhero, and you can tilt the tablet to steer", "Lazy River: pick slow, medium or fast, ride the rapids and float through a waterfall", "Happier sounds and a better duck in Splash Dash"];
+const APP_BUILD=17,APP_NOTES=["Ellie's cabana now has a glossy 3D room, canopy bed, arched doors, teddy bear, cactus, and matching furniture", "The Lazy River sparkles with painted water, grassy banks, sandy beaches, rock walls, and wooden docks", "Palm trees, floats, rubber ducks, treasure chests, flowers, and waterfall rocks are now glossy 3D"];
 {const E=CanvasRenderingContext2D.prototype.ellipse;CanvasRenderingContext2D.prototype.ellipse=function(x,y,rx,ry,r,a0,a1,ccw){return E.call(this,x,y,Math.max(0,rx),Math.max(0,ry),r,a0,a1,ccw);};}
 
 /* ---------- art ---------- */

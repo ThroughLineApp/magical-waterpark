@@ -55,7 +55,9 @@ h2{font-size:2em;color:var(--purple)}
 .logo{position:relative;font:700 clamp(46px,9vw,104px)/.95 Fredoka,sans-serif;text-align:center;color:#fff;-webkit-text-stroke:.07em var(--ink);paint-order:stroke fill;text-shadow:0 .08em 0 var(--ink);margin:0}
 .logo span{display:block;background:linear-gradient(90deg,#ff5fa2,#b06bff,#3ea8ff,#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;text-shadow:none;filter:drop-shadow(0 .05em 0 var(--ink)) drop-shadow(0 -.03em 0 var(--ink)) drop-shadow(.03em 0 0 var(--ink)) drop-shadow(-.03em 0 0 var(--ink))}
 .hero-row{position:relative;display:flex;align-items:flex-end;gap:1em;margin:.4em 0 .8em}
-.hero-row img{height:min(34vh,300px);filter:drop-shadow(0 10px 12px rgba(30,20,80,.35))}
+.hero-row img,.hero-row .lookbox img{height:min(34vh,300px);filter:drop-shadow(0 10px 12px rgba(30,20,80,.35))}
+.lookbox{position:relative;display:inline-flex;align-items:flex-end;justify-content:center}
+.lookbox .acc{position:absolute;left:50%;top:-8%;transform:translateX(-50%);width:58%;pointer-events:none}
 .hero-row img.pup{height:min(20vh,170px)}
 /* map */
 #map{padding:0;background:#2a5fb8}
@@ -335,7 +337,7 @@ body.riding #magic{display:block}
 
 <div class="scr" id="map"><div class="bg"></div>
   <div id="mapwrap"><img src="assets/parkmap.webp" alt="Map of the Magical Waterpark"><div id="pins"></div></div>
-  <div class="mapbar"><button class="chip" id="mapHome" type="button" aria-label="My cabana"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h4.5V15h3v4.5H18V10" fill="none" stroke="#3b2a5a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Home</b></button><button class="chip" id="mapPlaces" type="button" aria-label="List of places"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 6h16M4 12h16M4 18h16" stroke="#3b2a5a" stroke-width="3" stroke-linecap="round"/></svg><b>Places</b></button><div class="chip"><img src="assets/coin.webp" alt="Coins"><b id="mapCoins">0</b></div><button class="chip" id="mapMute" aria-label="Sound on or off"></button></div>
+  <div class="mapbar"><button class="chip" id="mapHome" type="button" aria-label="My cabana"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h4.5V15h3v4.5H18V10" fill="none" stroke="#3b2a5a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Home</b></button><button class="chip" id="mapPlaces" type="button" aria-label="List of places"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 6h16M4 12h16M4 18h16" stroke="#3b2a5a" stroke-width="3" stroke-linecap="round"/></svg><b>Places</b></button><button class="chip" id="mapPrizes" type="button" aria-label="My Prizes"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3l2.4 6.2H21l-5.2 3.8 2 6.2L12 15.8 6.2 19.2l2-6.2L3 9.2h6.6z" fill="#ffd84a" stroke="#3b2a5a" stroke-width="2" stroke-linejoin="round"/></svg><b>Prizes</b></button><div class="chip"><img src="assets/coin.webp" alt="Coins"><b id="mapCoins">0</b></div><button class="chip" id="mapMute" aria-label="Sound on or off"></button></div>
   <button class="updbar" id="updM" type="button"><img src="assets/pup_wag.webp" alt=""><span><b>Matt made this better!</b>Tap to see what's new!</span></button>
   <div class="mapme"><img id="mapEllie" src="assets/ellie_princess.webp" alt="Your outfit"><img class="pup" src="assets/pup_front.webp" alt="Bob"></div>
 </div>
@@ -403,7 +405,7 @@ body.riding #magic{display:block}
   <h2 id="arT">You made it!</h2>
   <p class="story" id="arS"></p>
   <div id="arPics" class="arpics" hidden></div>
-  <div class="btns"><button class="btn pk" id="arGo">Let's go!</button><button class="btn alt" id="arMap">Park map</button></div>
+  <div class="btns"><button class="btn pk" id="arSpin" hidden>Spin the Prize Machine!</button><button class="btn pk" id="arGo">Let's go!</button><button class="btn alt" id="arMap">Park map</button></div>
 </div></div>
 
 <div class="scr dim mapbg" id="snacks"><div class="card wide sncard">
@@ -447,7 +449,7 @@ body.riding #magic{display:block}
   <p class="story" id="clearS"></p>
   <div class="stats"><div><b id="cCoins">0</b>coins</div><div><b id="cCand">0/3</b>giant candy</div><div><b id="cCheer">0</b>critters cheered up</div></div>
   <p id="clearPrize"></p>
-  <div class="btns"><button class="btn pk" id="nextBtn">Next level</button><button class="btn" id="clearPrizes" hidden>See my prize!</button><button class="btn alt" id="clearLv">Levels</button><button class="btn alt" id="clearMap">Park map</button></div>
+  <div class="btns"><button class="btn pk" id="clearSpin" hidden>Spin the Prize Machine!</button><button class="btn pk" id="nextBtn">Next level</button><button class="btn" id="clearPrizes" hidden>See my prize!</button><button class="btn alt" id="clearLv">Levels</button><button class="btn alt" id="clearMap">Park map</button></div>
 </div></div>
 
 <div class="scr dim" id="fail"><div class="card">
@@ -468,7 +470,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[M
 const easeIn=(a,b,t)=>a+(b-a)*t*t,easeInOut=(a,b,t)=>a+(b-a)*(-Math.cos(t*Math.PI)/2+.5);
 const OL='#3b2a5a';
 /* version info: release.py keeps this in step with version.json and sw.js */
-const APP_BUILD=17,APP_NOTES=["Ellie's cabana now has a glossy 3D room, canopy bed, arched doors, teddy bear, cactus, and matching furniture", "The Lazy River sparkles with painted water, grassy banks, sandy beaches, rock walls, and wooden docks", "Palm trees, floats, rubber ducks, treasure chests, flowers, and waterfall rocks are now glossy 3D"];
+const APP_BUILD=18,APP_NOTES=["Finish a ride to earn a free spin on the Bonus Prize Machine", "Win Cabana decorations, outfit colors, accessories, ice cream cones, and splash trails", "Open My Prizes to see your collection and wear your new looks"];
 {const E=CanvasRenderingContext2D.prototype.ellipse;CanvasRenderingContext2D.prototype.ellipse=function(x,y,rx,ry,r,a0,a1,ccw){return E.call(this,x,y,Math.max(0,rx),Math.max(0,ry),r,a0,a1,ccw);};}
 
 /* ---------- art ---------- */
@@ -527,7 +529,7 @@ function parkPals(){return Object.keys(CHARS).concat(Object.keys(SIDE));}
 /* ---------- saved progress ---------- */
 const MAXL=150; // highest level number
 const RIDE_IDS=['coaster','river','twisty','speed','ferris','tornado','wave','cave'];
-const save={wallet:0,bonus:0,done:{},outfit:0,samOutfit:0,charOutfits:{ellie:0,sam:0},pup:'Bob',trail:'none',toss:'candy',rides:{},pets:{gull:0,crab:0,shark:0,gator:0},gc:0,char:'ellie',names:{},best:0,seen:{},caves:{},snacks:{},snackPower:false};
+const save={wallet:0,bonus:0,done:{},outfit:0,samOutfit:0,charOutfits:{ellie:0,sam:0},pup:'Bob',trail:'none',toss:'candy',rides:{},pets:{gull:0,crab:0,shark:0,gator:0},gc:0,char:'ellie',names:{},best:0,seen:{},caves:{},snacks:{},snackPower:false,prize:{spins:0,spun:0,wins:0,have:{},color:'',acc:'',cones:{}}};
 try{const s=JSON.parse(localStorage.getItem('mw2_save')||'{}');if(s&&typeof s==='object'){save.wallet=Math.max(0,Math.floor(+s.wallet||0));save.bonus=clamp(Math.floor(+s.bonus||0),0,10);
   if(Number.isInteger(s.outfit)&&s.outfit>=0&&s.outfit<OUTFITS.length)save.outfit=s.outfit;save.charOutfits.ellie=save.outfit;
   if(s.charOutfits&&typeof s.charOutfits==='object'){if(Number.isInteger(s.charOutfits.ellie)&&s.charOutfits.ellie>=0&&s.charOutfits.ellie<OUTFITS.length){save.charOutfits.ellie=s.charOutfits.ellie;save.outfit=s.charOutfits.ellie;}
@@ -538,7 +540,11 @@ try{const s=JSON.parse(localStorage.getItem('mw2_save')||'{}');if(s&&typeof s===
   if(s.home&&typeof s.home==='object')save.home=s.home;if(s.homeIn&&typeof s.homeIn==='object')save.homeIn=s.homeIn;if(s.seen&&typeof s.seen==='object')for(const k of ['coaster','chill','runner','trick','cabana','cave','funnel','river','drop','wheel'])if(s.seen[k])save.seen[k]=1;
   if(typeof s.char==='string'){if(CHARS[s.char])save.char=s.char;else if(s.char==='fairy'||s.char==='mermaid')save.char='ellie';}if(s.names&&typeof s.names==='object')for(const k in CHARS)if(typeof s.names[k]==='string'&&s.names[k].trim())save.names[k]=s.names[k].trim().slice(0,12);save.best=Math.max(0,Math.floor(+s.best||0));save.trickBest=Math.max(0,Math.floor(+s.trickBest||0));save.dropRides=Math.max(0,Math.floor(+s.dropRides||0));save.dropBest=Math.max(0,Math.floor(+s.dropBest||0));save.wheelRides=Math.max(0,Math.floor(+s.wheelRides||0));save.wheelBest=Math.max(0,Math.floor(+s.wheelBest||0));save.tilt=s.tilt?1:0;save.riverSpd=[0,1,2].includes(s.riverSpd)?s.riverSpd:1;if(s.snacks&&typeof s.snacks==='object')for(const k of ['icecream','cotton','popsicle','pizza','pretzel','slushie','snowcone','donut','lemonade','custom'])if(s.snacks[k])save.snacks[k]=Math.max(0,Math.floor(+s.snacks[k]||0));save.snackPower=!!s.snackPower;save.funnelBest=Math.max(0,Math.floor(+s.funnelBest||0));if(s.caves&&typeof s.caves==='object')for(let k=1;k<=5;k++){const q=s.caves[k];if(q&&typeof q==='object')save.caves[k]={done:q.done?1:0,stars:Math.max(0,Math.min(3,Math.floor(+q.stars||0)))};}
   if(s.pets&&typeof s.pets==='object')for(const k in save.pets)save.pets[k]=Math.max(0,Math.floor(+s.pets[k]||0));save.gc=Math.max(0,Math.floor(+s.gc||0));if(typeof s.toss==='string')save.toss=s.toss.slice(0,20);
-  if(s.done&&typeof s.done==='object')for(const k in s.done){const n=+k;if(n>=1&&n<=MAXL)save.done[n]=clamp(Math.floor(+s.done[k]||0),0,3);}}}catch(e){}
+  if(s.done&&typeof s.done==='object')for(const k in s.done){const n=+k;if(n>=1&&n<=MAXL)save.done[n]=clamp(Math.floor(+s.done[k]||0),0,3);}
+  if(s.prize&&typeof s.prize==='object'){const p=s.prize;save.prize.spins=Math.max(0,Math.floor(+p.spins||0));save.prize.spun=Math.max(0,Math.floor(+p.spun||0));save.prize.wins=Math.max(0,Math.floor(+p.wins||0));
+    if(typeof p.color==='string')save.prize.color=p.color.slice(0,20);if(typeof p.acc==='string')save.prize.acc=p.acc.slice(0,20);
+    if(p.have&&typeof p.have==='object')for(const k in p.have)if(p.have[k])save.prize.have[String(k).slice(0,24)]=1;
+    if(p.cones&&typeof p.cones==='object')for(const k in p.cones)save.prize.cones[String(k).slice(0,24)]=Math.max(0,Math.floor(+p.cones[k]||0));}}}catch(e){}
 if(!CHARS[save.char])save.char='ellie';
 function persist(){try{localStorage.setItem('mw2_save',JSON.stringify(save));}catch(e){}}
 try{const raw=JSON.parse(localStorage.getItem('mw2_save')||'{}');if(raw&&(raw.char==='fairy'||raw.char==='mermaid'))persist();}catch(e){}
@@ -577,7 +583,11 @@ const sfx={
  fountain:()=>{noise(.8,.11,1600,0,'bandpass');for(const d of [0,.12,.26,.38])tone(380+d*600,900+d*500,.09,'sine',.045,d);},
  bigsplash:()=>{noise(.75,.26,1100);noise(.45,.16,3200,.08,'bandpass');for(const d of [.15,.27,.4,.55])tone(300+d*400,800+d*300,.1,'sine',.05,d);arp([1047,1319,1568],'triangle',.05,.08,.2);},
  snap:()=>{noise(.06,.28,5000);tone(2200,1200,.04,'square',.04,.05);noise(.05,.18,3000,.06);},
- pop:()=>{noise(.4,.16,800);tone(180,60,.35,'sine',.08);arp([1568,2093,2637],'sine',.04,.05,.08);}
+ pop:()=>{noise(.4,.16,800);tone(180,60,.35,'sine',.08);arp([1568,2093,2637],'sine',.04,.05,.08);},
+ lever:()=>{tone(180,90,.12,'square',.08);noise(.08,.12,800);},
+ tick:()=>tone(880,0,.04,'square',.03),
+ prize:()=>arp([784,988,1175,1568,1976],'triangle',.12,.07,.16),
+ jackpot:()=>{arp([523,659,784,1047,1319,1568,2093],'triangle',.14,.1,.22);noise(.35,.12,2400,.2,'bandpass');}
 };
 const MEL=[76,79,83,81,79,76,74,76,72,76,79,84,83,81,79,0,76,79,83,86,84,83,81,79,81,79,76,74,72,0,0,0];
 const BAS=[48,55,52,55,45,52,48,52,41,48,45,48,43,50,47,43];
@@ -608,10 +618,18 @@ const PRIZES=[
  {id:'gold',kind:'trail',name:'Golden Glitter',need:100,cols:['#ffd84a','#ffe9a0','#ffc23d','#fff6cf']},
  {id:'candy',kind:'toss',name:'Candy',need:0,img:'candy'},
  {id:'heart',kind:'toss',name:'Hearts',need:5,img:'heart'},
- {id:'unicorn',kind:'toss',name:'Unicorn floats',need:20,img:'unifloat'}];
+ {id:'unicorn',kind:'toss',name:'Unicorn floats',need:20,img:'unifloat'},
+ {id:'icecream',kind:'trail',name:'Ice Cream Swirl',need:0,prize:1,cols:['#ff9fd0','#fff6d8','#7be0c0','#ffd84a']},
+ {id:'discotrail',kind:'trail',name:'Disco Sparkle',need:0,prize:1,cols:['#ffd84a','#ff4f9a','#5bc0eb','#b388ff','#fff']},
+ {id:'fairydust',kind:'trail',name:'Fairy Dust',need:0,prize:1,cols:['#fff','#ffd6f5','#d7c4ff','#ffe9a0']},
+ {id:'tropic',kind:'trail',name:'Tropical Splash',need:0,prize:1,cols:['#3fae5a','#ffd84a','#ff7fbf','#5bc0eb']},
+ {id:'flamtrail',kind:'trail',name:'Flamingo Pink',need:0,prize:1,cols:['#ff7fbf','#ff4f9a','#ffd1e6','#fff']}];
 const doneCount=()=>Object.keys(save.done).length+Object.values(save.rides).reduce((t,m)=>t+Object.keys(m).length,0);
 const prizeById=(kind,id)=>PRIZES.find(q=>q.kind===kind&&q.id===id);
-function equipped(kind){const q=prizeById(kind,kind==='trail'?save.trail:save.toss);return q&&q.need<=doneCount()?q:prizeById(kind,kind==='trail'?'none':'candy');}
+function prizeOwned(id){return !!(save.prize&&save.prize.have&&save.prize.have[id]);}
+function equipped(kind){const id=kind==='trail'?save.trail:save.toss,q=prizeById(kind,id);
+  if(kind==='trail'&&q&&q.prize)return prizeOwned(q.id)?q:prizeById('trail','none');
+  return q&&q.need<=doneCount()?q:prizeById(kind,kind==='trail'?'none':'candy');}
 const tierOf=n=>{for(let i=0;i<TIERS.length;i++)if(n<=TIERS[i].max)return i;return TIERS.length-1;};
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 
@@ -818,7 +836,9 @@ function drawPlayer(){
   ctx.fillStyle='rgba(20,40,90,.25)';ctx.beginPath();ctx.ellipse(bx,by-rh*.06,rw*(.42-Math.min(.15,alt/3000)),rh*.06,0,0,Math.PI*2);ctx.fill();
   if(speed>0&&state==='ride'){ctx.fillStyle='rgba(255,255,255,.85)';for(let k=0;k<6;k++){const s2=k%2?1:-1,t=(T*4+k*.3)%1;ctx.beginPath();ctx.arc(bx+s2*rw*(.4+t*.25),by-rh*.08-t*rh*.12,rh*.03*(1-t)+1,0,Math.PI*2);ctx.fill();}}
   ctx.save();ctx.globalAlpha=blink?.4:1;ctx.translate(bx,by-ay+Math.sin(T*5)*3);ctx.rotate(tilt);
+  const lookF=window.Prize&&Prize.filter&&Prize.filter();if(lookF)ctx.filter=lookF;
   if(jumpIm||tb)ctx.drawImage(im,-rw/2,-rh,rw,rh);else{const bk=charImg('back'),tu=IMG.tube,bh=rh*1.12,bw=bh*bk.width/bk.height,tw=rh*.92,th=tw*tu.height/tu.width;ctx.drawImage(bk,0,0,bk.width,bk.height*.7,-bw/2,-rh*1.08,bw,bh*.7);ctx.drawImage(tu,-tw/2,-th*.8,tw,th);}
+  ctx.filter='none';
   ctx.restore();
   if(window.Sidekicks)Sidekicks.draw2d(ctx,coasterKickDraw());
   else{const pim=pupT>0?IMG.pup_toss:IMG.pup_back,ph=rh*.42,pw=ph*pim.width/pim.height;
@@ -859,6 +879,11 @@ function trailFx(dt){const tr=equipped('trail');if(!tr||tr.id==='none'||speed<=0
     else if(tr.id==='stars')P({k:'star',x,y:by,vx,vy,g:120,life,s:rand(7,12)*u,c});
     else if(tr.id==='gold')P({k:pick(['spark','star']),x,y:by,vx,vy,g:140,life,s:rand(6,12)*u,c});
     else if(tr.id==='confetti')P({k:'conf',x,y:by,vx:vx*1.3,vy:vy*.8,g:260,life,s:rand(5,9)*u,c,r:rand(0,6)});
+    else if(tr.id==='icecream')P({k:'dot',x,y:by,vx,vy:vy*.7,g:80,life,s:rand(6,11)*u,c});
+    else if(tr.id==='discotrail')P({k:pick(['spark','conf','star']),x,y:by,vx:vx*1.5,vy,g:180,life,s:rand(6,12)*u,c,r:rand(0,6)});
+    else if(tr.id==='fairydust')P({k:'spark',x,y:by,vx,vy,g:90,life:life*1.2,s:rand(5,11)*u,c});
+    else if(tr.id==='tropic')P({k:pick(['dot','star']),x,y:by,vx,vy,g:140,life,s:rand(6,11)*u,c});
+    else if(tr.id==='flamtrail')P({k:'heart',x,y:by,vx,vy:vy*.6,g:70,life,s:rand(7,12)*u,c});
     else P({k:pick(['star','heart','spark','conf']),x,y:by,vx:vx*1.4,vy,g:200,life,s:rand(6,11)*u,c,r:rand(0,6)});}}
 function burst(x,y,n,cols,spd){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=rand(spd*.3,spd);P({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g:200,life:rand(.4,.8),s:rand(5,10),c:pick(cols)});}}
 function heartBurst(x,y,n){for(let i=0;i<n;i++)P({k:'heart',x:x+rand(-20,20),y,vx:rand(-60,60),vy:rand(-220,-120),g:-30,life:rand(.8,1.3),s:rand(8,13),c:pick(['#ff6fa8','#ff4f9a','#ffb3d1'])});}
@@ -945,11 +970,11 @@ function finishLevel(){if(curRide==='chill'){save.gc+=gotC;persist();arrive({kin
   $('clearT').textContent=lvl>=MAXL?'You beat all '+MAXL+' levels!':'Level '+lvl+' splashdown!';
   $('clearS').textContent=gotC===3?'You found all 3 giant candies!':'Can you find all 3 giant candies next time?';
   $('cCoins').textContent=levelCoins;$('cCand').textContent=gotC+'/3';$('cCheer').textContent=cheered;$('nextBtn').hidden=lvl>=MAXL;
-  $('clearImg').src='assets/'+charPortrait()+'.webp';show('clear');}
+  $('clearImg').src='assets/'+charPortrait()+'.webp';if(window.Prize)Prize.earn('coaster');show('clear');if(window.Prize){Prize.offerButtons();Prize.applyLooks();}}
 
 /* ---------- screens ---------- */
-const SCREENS=['loading','title','map','dress','levels','shop','pause','clear','fail','whatsnew','prizes','cabana','travel','arrived','home','places','howto','caves','snacks'];
-function show(id){for(const s of SCREENS){const e=$(s);if(e)e.classList.toggle('on',s===id);}clearTimeout(toast.t);$('toast').style.display='none';if(id==='arrived'||id==='levels'||id==='caves'||id==='clear'||id==='fail')for(const b of ['arMap','lvMap','cvBack','clearMap','failMap'])$(b).textContent=via==='river'?'Back to the river':'Park map';try{const a=document.activeElement;if(a&&a.tagName==='INPUT')a.blur();}catch(e){}if(id)fitScreen($(id));updUI();if(id!=='title'&&id!=='loading'&&typeof armBack==='function')armBack();}
+const SCREENS=['loading','title','map','dress','levels','shop','pause','clear','fail','whatsnew','prizes','cabana','travel','arrived','home','places','howto','caves','snacks','prizeMach','myPrizes'];
+function show(id){for(const s of SCREENS){const e=$(s);if(e)e.classList.toggle('on',s===id);}clearTimeout(toast.t);$('toast').style.display='none';if(id==='arrived'||id==='levels'||id==='caves'||id==='clear'||id==='fail')for(const b of ['arMap','lvMap','cvBack','clearMap','failMap'])$(b).textContent=via==='river'?'Back to the river':'Park map';try{const a=document.activeElement;if(a&&a.tagName==='INPUT')a.blur();}catch(e){}if(id)fitScreen($(id));updUI();if(window.Prize)Prize.applyLooks();if(id!=='title'&&id!=='loading'&&typeof armBack==='function')armBack();}
 function fitScreen(el){if(!el)return;el.classList.remove('scrolls');el.scrollTop=0;if(el.scrollHeight>el.clientHeight+2)el.classList.add('scrolls');}
 function toast(t){const e=$('toast');e.textContent=t;e.style.bottom=$('home')&&$('home').classList.contains('on')?'calc(env(safe-area-inset-bottom,0px) + 92px)':mode==='river'&&state==='ride'?'calc(env(safe-area-inset-bottom,0px) + 110px)':'';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',Math.max(3000,t.length*70));}
 function blur(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
@@ -1068,11 +1093,11 @@ function showPlaces(){state='places';const row=p=>{const cls=p.soon?'soon':(p.de
     return '<button class="prow '+cls+'" type="button" data-id="'+p.id+'"><i>'+ic+'</i><span>'+p.label+'<small>'+(p.soon?'Coming soon':PLACE_INFO[p.id]||'')+'</small></span></button>';};
   $('placesList').innerHTML='<div class="phead">Play</div>'+PINS.filter(p=>p.dest||p.act==='chill'||p.act==='run').map(row).join('')+'<div class="phead">Your stuff</div>'+PINS.filter(p=>p.act&&p.act!=='chill'&&p.act!=='run').map(row).join('')+'<div class="phead">Being built</div>'+PINS.filter(p=>p.soon).map(row).join('');
   show('places');}
-$('mapPlaces').addEventListener('click',showPlaces);$('mapHome').addEventListener('click',()=>Home.show());$('placesBack').addEventListener('click',showMap);
+$('mapPlaces').addEventListener('click',showPlaces);$('mapHome').addEventListener('click',()=>Home.show());$('mapPrizes').addEventListener('click',()=>{if(window.Prize)Prize.showMine('map');});$('placesBack').addEventListener('click',showMap);
 $('placesList').addEventListener('click',e=>{const b=e.target.closest('.prow');if(!b)return;const p=PINS.find(q=>q.id===b.dataset.id);if(p&&p.soon){toast('Matt is building '+p.soon+'. Coming soon!');return;}goPlace(b.dataset.id);});
 /* ---------- every pop-up closes the same easy ways: X, swipe down, tap outside, Back, Escape ---------- */
-const BACKBTN={snacks:'snBack',caves:'cvBack',dress:'dressDone',levels:'lvMap',shop:'shopBack',pause:'resumeBtn',clear:'clearLv',fail:'failMap',whatsnew:'updLater',prizes:'przBack',cabana:'cabBack',travel:'trBack',arrived:'arMap',places:'placesBack',howto:'htGo'};
-const OUTSIDE=new Set(['snacks','caves','dress','levels','shop','pause','whatsnew','prizes','cabana','travel','places']);
+const BACKBTN={snacks:'snBack',caves:'cvBack',dress:'dressDone',levels:'lvMap',shop:'shopBack',pause:'resumeBtn',clear:'clearLv',fail:'failMap',whatsnew:'updLater',prizes:'przBack',cabana:'cabBack',travel:'trBack',arrived:'arMap',places:'placesBack',howto:'htGo',prizeMach:'pmLater',myPrizes:'mpBack'};
+const OUTSIDE=new Set(['snacks','caves','dress','levels','shop','pause','whatsnew','prizes','cabana','travel','places','myPrizes']);
 function press(b){if(!b)return;const was=tapSynth;tapSynth=true;try{b.click();}finally{tapSynth=was;}}
 const XSVG='<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#3b2a5a" stroke-width="3.4" stroke-linecap="round"/></svg>';
 function closeTop(){const on=SCREENS.find(id=>$(id)&&$(id).classList.contains('on'));
@@ -1248,7 +1273,7 @@ function arrive(r){snackEnd();state=r.kind==='over'||r.kind==='tricks'||r.kind==
   else if(r.kind==='caveFail'){$('arT').textContent='Oops! Out of hearts';$('arS').textContent='You can do it! Try '+r.name+' again.';$('arGo').textContent='Try again';arriveNext=()=>startCave(r.cave);}
   else if(r.kind==='tricks'){$('arT').textContent=(r.newBest?'New best! ':'')+r.score.toLocaleString()+' points!';$('arS').textContent='Best: '+r.best.toLocaleString()+' points. You earned '+r.coins+' coin'+(r.coins===1?'':'s')+'.';$('arGo').textContent='Jump again';arriveNext=()=>startTrick();}
   else{const best=r.dist>save.best;if(best){save.best=r.dist;persist();}$('arT').textContent=(best?'New best! ':'')+r.dist+' meters!';$('arS').textContent='Best run: '+save.best+' m. '+r.coins+' coin'+(r.coins===1?'':'s')+' this run.';$('arGo').textContent='Run again';arriveNext=()=>startRunner({mode:'free'});}
-  show('arrived');}
+  if(window.Prize)Prize.earn(r.kind);show('arrived');if(window.Prize){Prize.offerButtons();Prize.applyLooks();}}
 $('trRun').addEventListener('click',()=>startRunner({mode:'travel',dest:travelDest,destName:DESTS[travelDest].name,goal:650}));
 $('trRiver').addEventListener('click',()=>startChill(travelDest));$('trBack').addEventListener('click',showMap);
 $('arGo').addEventListener('click',()=>{const f=arriveNext;arriveNext=null;if(f)f();});$('arMap').addEventListener('click',backToPark);
@@ -1264,7 +1289,7 @@ function prizeBtn(q){const have=q.need<=doneCount(),on=equipped(q.kind).id===q.i
   return '<button class="prz'+(have?'':' locked')+'" type="button" data-kind="'+q.kind+'" data-id="'+q.id+'" aria-pressed="'+on+'">'+pic+'<em><span>'+q.name+'</span>'+(have?'</em>':'<small>Finish '+q.need+' level'+(q.need>1?'s':'')+'</small></em><svg class="lk" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#b9b3d6" stroke="#3b2a5a" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#3b2a5a" stroke-width="2"/></svg>')+'</button>';}
 function showPrizes(from){przFrom=from;const n=doneCount(),nxt=PRIZES.filter(q=>q.need>n).sort((a,b)=>a.need-b.need)[0];
   $('przS').textContent=(n?'You finished '+n+' level'+(n>1?'s':'')+'! ':'Finish levels to win prizes! ')+(nxt?'Next prize after '+nxt.need+' level'+(nxt.need>1?'s':'')+'.':'You won them all!');
-  $('przTrail').innerHTML=PRIZES.filter(q=>q.kind==='trail').map(prizeBtn).join('');$('przToss').innerHTML=PRIZES.filter(q=>q.kind==='toss').map(prizeBtn).join('');show('prizes');}
+  $('przTrail').innerHTML=PRIZES.filter(q=>q.kind==='trail'&&!q.prize).map(prizeBtn).join('');$('przToss').innerHTML=PRIZES.filter(q=>q.kind==='toss').map(prizeBtn).join('');show('prizes');}
 function pickPrize(e){const b=e.target.closest('.prz');if(!b)return;const q=prizeById(b.dataset.kind,b.dataset.id);if(!q)return;
   if(q.need>doneCount()){toast('Finish '+q.need+' level'+(q.need>1?'s':'')+' to win '+q.name+'!');return;}
   if(q.kind==='trail')save.trail=q.id;else save.toss=q.id;persist();sfx.toss();showPrizes(przFrom);}
@@ -1279,6 +1304,7 @@ $('shopBack').addEventListener('click',()=>{if(shopFrom==='fail'){$('failS').tex
 $('pauseBtn').addEventListener('click',pause);$('resumeBtn').addEventListener('click',resume);
 $('restartBtn').addEventListener('click',()=>{if(mode==='wheel')startWheel();else if(mode==='drop')startDrop();else if(mode==='funnel')startFunnel();else if(mode==='cave')startCave(curCave);else if(mode==='trick')startTrick();else if(mode==='runner')startRunner(runOpts);else if(curRide==='chill')startChill(chillDest);else begin(lvl,false);});$('pauseMap').addEventListener('click',()=>{via='map';snackEnd();});$('pauseMap').addEventListener('click',showMap);
 $('nextBtn').addEventListener('click',()=>begin(Math.min(MAXL,lvl+1),true));$('clearLv').addEventListener('click',showLevels);$('clearMap').addEventListener('click',backToPark);
+$('clearSpin').addEventListener('click',()=>{if(window.Prize)Prize.open('clear');});$('arSpin').addEventListener('click',()=>{if(window.Prize)Prize.open('arrived');});
 $('retryBtn').addEventListener('click',()=>begin(lvl,false));$('failShop').addEventListener('click',()=>showShop('fail'));$('failMap').addEventListener('click',backToPark);
 $('magic').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();if(isExt()){if(state==='ride')EXT().special();}else toss();});
 
@@ -1399,12 +1425,13 @@ window.MW={get W(){return W;},get H(){return H;},get ctx(){return ctx;},IMG,save
   charImg:p=>charImg(p),hasPose:(id,pose)=>hasPose(id,pose),viewPose:(face,cam,pos,tube,id)=>viewPose(face,cam,pos,tube,id),pupName:()=>save.pup,done:r=>arrive(r),returnFromFunnel:r=>returnFromFunnel(r),
   hideHint:()=>{$('hint').style.display='none';},swipeClose:(el,f)=>swipeClose(el,f),charArt:(p,id)=>charArt(p,id),charPortrait:()=>charPortrait(),outfitId:()=>outfitId(),outfitsFor:id=>outfitsFor(id),outfitIndex:id=>outfitIndex(id),setOutfit:(i,id)=>setOutfit(i,id),portraitFor:id=>portraitFor(id),riverStop:id=>riverStop(id),openMap:()=>{via='map';snackEnd();showMap();},goPark:()=>{if(!startRiver('cabana',true))showMap();},chars:CHARS,side:SIDE,parkPals:()=>parkPals(),charName:id=>charName(id),toast,show,showMap,setState:v=>{state=v;},get state(){return state;},showPets:()=>showCabana(),
   petsHave:()=>PETS.filter(q=>(q.gc?save.gc:save.pets[q.id])>=q.need).map(q=>q.id)};
-window.__mw={get mode(){return mode;},get s(){return {state,lvl,tier,pos:Math.round(pos),fin:finishSeg*SEG,hearts,coins:levelCoins,gotC,cheered,px:+px.toFixed(2),alt:Math.round(alt),inTunnel,objs:objs.length}},begin,skip(f){pos=finishSeg*SEG*f;},god(){inv=1e9;},steer(v){tx=v;},hurt(d){inv=0;hurt(d);},coins(n){save.wallet+=n;persist();},get save(){return JSON.parse(JSON.stringify(save));},get page(){return page;}};
+window.__mw={get mode(){return mode;},get s(){return {state,lvl,tier,pos:Math.round(pos),fin:finishSeg*SEG,hearts,coins:levelCoins,gotC,cheered,px:+px.toFixed(2),alt:Math.round(alt),inTunnel,objs:objs.length}},begin,skip(f){pos=finishSeg*SEG*f;},god(){inv=1e9;},steer(v){tx=v;},hurt(d){inv=0;hurt(d);},coins(n){save.wallet+=n;persist();},get save(){return JSON.parse(JSON.stringify(save));},get page(){return page;},finishNow(){if(state==='ride'||state==='ending'){state='ending';endT=3;finishLevel();}}};
 }
 </script>
 <script src="js/sidekicks.js"></script>
 <script src="js/runner.js"></script>
 <script src="js/home.js"></script>
+<script src="js/prize.js"></script>
 <script src="js/trick.js"></script>
 <script src="js/cave.js"></script>
 <script src="js/funnel.js"></script>

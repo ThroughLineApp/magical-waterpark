@@ -23,13 +23,20 @@ const ITEMS={
  vanity:{name:'Vanity mirror',w:13,paint:true,cost:25,room:'in'},dogbed:{name:'Bed for Bob',w:12,paint:true,cost:12,room:'in'},piano:{name:'Toy piano',w:14,paint:true,cost:20,room:'in'},
  starlamp:{name:'Star night light',w:6,cost:10,room:'in'},frame:{name:'Picture frame',w:11,paint:true,cost:5,room:'in',wall:1},poster:{name:'Rainbow poster',w:9,cost:6,room:'in',wall:1},
  clock:{name:'Clock',w:7,paint:true,cost:6,room:'in',wall:1},fairy:{name:'Fairy lights',w:34,cost:15,room:'in',wall:1},curtains:{name:'Curtains',w:30,paint:true,cost:10,room:'in',wall:1},
- shelfW:{name:'Wall shelf',w:14,paint:true,cost:8,room:'in',wall:1},cactus:{name:'Potted cactus',w:8,cost:0,room:'in'}};
+ shelfW:{name:'Wall shelf',w:14,paint:true,cost:8,room:'in',wall:1},cactus:{name:'Potted cactus',w:8,cost:0,room:'in'},
+ // prize-machine decorations (earned by spinning, not bought)
+ donutfloat:{name:'Pool Float',w:12,prize:1},duck:{name:'Rubber Duck',w:7,prize:1},popsicle:{name:'Popsicle Stand',w:8,prize:1},
+ prizeumb:{name:'Prize Umbrella',w:16,prize:1},prizefl:{name:'Prize Flamingo',w:13,prize:1},chest:{name:'Treasure Chest',w:10,prize:1},
+ prizelights:{name:'Party Lights',w:30,prize:1},palmtree:{name:'Palm Tree',w:16,prize:1},icestand:{name:'Ice Cream Stand',w:11,prize:1},
+ disco:{name:'Disco Ball',w:8,prize:1,room:'in',wall:1},prizefairy:{name:'Prize Fairy Lights',w:34,prize:1,room:'in',wall:1}};
 const ART={hut:'prop_hut',sign:'prop_sign',chair:'prop_chair',towel:'prop_towel',umb:'prop_umb',rug:'prop_rug',table:'prop_table',cooler:'prop_cooler',
   ball:'prop_beach_ball',starfish:'prop_starfish',bucket:'prop_bucket',flowers:'prop_flowers',castle:'prop_sandcastle',lantern:'prop_lantern',surf:'prop_surf',
   palm:'prop_palm',lights:'prop_lights',balloons:'prop_balloons',flamingo:'prop_flamingo_float',
   bed:'prop_bed',rugIn:'prop_rugIn',lamp:'prop_lamp',shelf:'prop_shelf',toybox:'prop_toybox',beanbag:'prop_beanbag',plant:'prop_plant',fish:'prop_fish',
   teddy:'prop_teddy_bear',plush:'prop_plush',vanity:'prop_vanity',dogbed:'prop_dogbed',piano:'prop_piano',starlamp:'prop_starlamp',frame:'prop_frame',
-  poster:'prop_poster',clock:'prop_clock',fairy:'prop_fairy',curtains:'prop_curtains',shelfW:'prop_shelfW',cactus:'prop_cactus'};
+  poster:'prop_poster',clock:'prop_clock',fairy:'prop_fairy',curtains:'prop_curtains',shelfW:'prop_shelfW',cactus:'prop_cactus',
+  donutfloat:'prop_donut_float',duck:'prop_rubber_duck',popsicle:'prop_popsicle',prizeumb:'prop_umbrella',prizefl:'prop_flamingo_float',
+  chest:'prop_treasure_chest',prizelights:'prop_lights',palmtree:'prop_palm_tree',icestand:'prop_icecream',prizefairy:'prop_fairy'};
 const SHOP=Object.keys(ITEMS).filter(k=>ITEMS[k].cost!==undefined);
 const shopHere=()=>SHOP.filter(k=>(ITEMS[k].room||'beach')===room);
 const FLOORS=['#e8b87a','#c98a4b','#f6d3ea','#bfe8ff','#fff1c4','#d9c2ff','#b8ecc9'];
@@ -93,6 +100,7 @@ function art(it){
     return `<span class="hsign"><img src="assets/art/prop_sign.webp" alt=""><b>${t}</b></span>`;}
   if(it.id==='frame'){const src=it.ph&&photoSrc(it.ph);
     return `<span class="hframe"><img src="assets/art/prop_frame.webp" alt="">${src?`<img class="ph" src="${src}" alt="">`:''}</span>`;}
+  if(it.id==='disco')return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="22" fill="#d9e7ff" stroke="#3b2a5a" stroke-width="3"/><path d="M14 28h36M12 36h40M16 44h32M32 12v44M22 16l20 36M42 16L22 52" stroke="#8aa0c8" stroke-width="2"/><circle cx="24" cy="26" r="3" fill="#fff"/><circle cx="40" cy="38" r="2.4" fill="#ffe9a0"/><rect x="29" y="6" width="6" height="8" rx="2" fill="#3b2a5a"/></svg>`;
   const file=ART[it.id];
   return file?`<img src="assets/art/${file}.webp" alt="">`:'';
 }
@@ -113,7 +121,8 @@ function build(){if(built)return;built=true;
 #homeStage .wave{position:absolute;left:0;right:0;top:44%;height:5%;background:radial-gradient(circle at 50% 0,transparent 55%,#fff 57%,#fff 66%,transparent 68%) 0 0/6% 100% repeat-x;opacity:.7;animation:hwave 6s linear infinite}
 @keyframes hwave{to{background-position:60% 0}}
 .hitem{position:absolute;transform-origin:50% 100%;user-select:none;-webkit-user-select:none;touch-action:none}
-.hitem svg,.hitem img,.hitem .hsign,.hitem .hframe{display:block;width:100%;height:auto;pointer-events:none;overflow:visible}
+.hitem svg,.hitem img,.hitem .hsign,.hitem .hframe,.hitem .lookbox,.hitem .lookbox img{display:block;width:100%;height:auto;pointer-events:none;overflow:visible}
+.hitem .lookbox{position:relative}.hitem .lookbox .acc{position:absolute;left:50%;top:-6%;transform:translateX(-50%);width:62%}
 .hitem img,.hitem .hsign img,.hitem .hframe img{filter:drop-shadow(0 7px 6px rgba(40,18,30,.28))}
 .hitem.hpet img{filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
 .hsign,.hframe{position:relative}
@@ -153,7 +162,7 @@ function build(){if(built)return;built=true;
   const el=document.createElement('div');el.className='scr';el.id='home';
   el.innerHTML=`<div id="homeStage"><div class="bg"></div><div class="sun"></div><div class="wave"></div><div class="inbg"><img class="room" src="assets/art/cabana_backdrop.webp" alt=""><div class="door" id="hDoor"><span>To the beach</span></div></div><div id="hItems"></div></div>
   <div class="hbar top"><button class="chip go" id="hMap" type="button"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z M9 4v13.5 M15 6.5V20" fill="#bfe8ff" stroke="#3b2a5a" stroke-width="2.2" stroke-linejoin="round"/></svg>Go to the park</button><div class="chip"><img src="assets/coin.webp" alt="Coins"><b id="hCoins">0</b></div></div>
-  <div class="hbar bot" id="hBar"><button class="btn pk" id="hDeco" type="button">Decorate</button><button class="btn" id="hShop" type="button">Shop</button><button class="btn bl" id="hWardrobe" type="button">Wardrobe</button><button class="btn bl" id="hPets" type="button">Pets</button><button class="btn bl" id="hPhotos" type="button" hidden>Photos</button><button class="btn alt" id="hRoom" type="button">Go inside</button></div>
+  <div class="hbar bot" id="hBar"><button class="btn pk" id="hDeco" type="button">Decorate</button><button class="btn" id="hShop" type="button">Shop</button><button class="btn bl" id="hWardrobe" type="button">Wardrobe</button><button class="btn bl" id="hPets" type="button">Pets</button><button class="btn" id="hPrizes" type="button">My Prizes</button><button class="btn bl" id="hPhotos" type="button" hidden>Photos</button><button class="btn alt" id="hRoom" type="button">Go inside</button></div>
   <div id="hpanel" class="canscroll" hidden></div>`;
   document.body.appendChild(el);
   $('hMap').addEventListener('click',()=>{close();if(MW.goPark)MW.goPark();else MW.showMap();});
@@ -161,6 +170,7 @@ function build(){if(built)return;built=true;
   $('hShop').addEventListener('click',()=>{panel=panel==='shop'?'':'shop';sel=null;render();});
   $('hWardrobe').addEventListener('click',()=>{panel=panel==='wardrobe'?'':'wardrobe';sel=null;deco=false;render();MW.sfx.toss();});
   $('hPets').addEventListener('click',()=>{close();MW.showPets();});
+  $('hPrizes').addEventListener('click',()=>{close();if(window.Prize)Prize.showMine('home');});
   $('hPhotos').addEventListener('click',()=>{album();panel=panel==='photos'?'':'photos';sel=null;render();});
   $('hRoom').addEventListener('click',()=>goRoom(room==='in'?'beach':'in'));
   // dragging things around while decorating; tapping pets for a hello
@@ -191,14 +201,14 @@ function build(){if(built)return;built=true;
   addEventListener('resize',()=>{if(MW.state==='home')layout();});
 }
 function close(){deco=false;sel=null;panel='';}
-function yRange(id){const I=ITEMS[id];if(room==='in')return I.wall?[12,WALL_Y-1]:[WALL_Y+5,100];return id==='lights'||id==='balloons'||id==='lantern'?[14,100]:[46,100];}
+function yRange(id){const I=ITEMS[id];if(room==='in')return I.wall?[12,WALL_Y-1]:[WALL_Y+5,100];return id==='lights'||id==='prizelights'||id==='balloons'||id==='lantern'?[14,100]:[46,100];}
 function goRoom(r){if(r===room)return;room=r;H=r==='in'?IN:B;close();album();MW.sfx.hop();render();
   const sv=MW.save;sv.seen=sv.seen||{};if(r==='in'&&!sv.seen.cabanaIn){sv.seen.cabanaIn=1;MW.persist();setTimeout(()=>MW.toast('Your room! Tap Decorate to move things, or Shop to buy more.'),400);}}
 function layout(){const st=$('homeStage'),top=70,bot=74,aw=innerWidth-16,ah=innerHeight-top-bot,a=16/10;let w=Math.min(aw,ah*a),h=w/a;
   if(h<220&&innerHeight<500){h=innerHeight-20;w=Math.min(aw,h*a);h=w/a;}
   st.style.width=w+'px';st.style.height=h+'px';st.style.left=(innerWidth-w)/2+'px';st.style.top=Math.max(8,top+(ah-h)/2)+'px';}
 function place(n,it){if(it.isNew){n.classList.add('pop');delete it.isNew;}const w=ITEMS[it.id].w*it.s;n.style.width=w+'%';n.style.left=it.x+'%';n.style.top=it.y+'%';
-  n.style.transform='translate(-50%,-100%)'+(it.f?' scaleX(-1)':'');n.style.zIndex=it.id==='rug'||it.id==='towel'||it.id==='rugIn'?Math.round(it.y*2):it.id==='dogbed'?Math.round(it.y*10)-40:Math.round(it.y*10)+(it.id==='lights'?2000:0);}
+  n.style.transform='translate(-50%,-100%)'+(it.f?' scaleX(-1)':'');n.style.zIndex=it.id==='rug'||it.id==='towel'||it.id==='rugIn'?Math.round(it.y*2):it.id==='dogbed'?Math.round(it.y*10)-40:Math.round(it.y*10)+(it.id==='lights'||it.id==='prizelights'?2000:0);}
 function render(){
   $('home').classList.toggle('deco',deco);$('home').classList.toggle('inside',room==='in');$('hDeco').textContent=deco?'Done':'Decorate';$('hCoins').textContent=MW.save.wallet;
   $('hRoom').textContent=room==='in'?'Go outside':'Go inside';$('hPets').hidden=room==='in';$('hPhotos').hidden=room!=='in';
@@ -207,11 +217,11 @@ function render(){
   // her character and Bob in front of the cabana, then the pets she has made friends with
   const mePic=MW.portraitFor?MW.portraitFor(MW.save.char):((MW.save.char==='ellie'&&MW.charPortrait)?MW.charPortrait():MW.charArt('wave'));
   if(room==='in'){const db=H.items.find(i=>i.id==='dogbed');
-    h+=`<div class="hitem" data-u="me" style="width:11%;left:64%;top:97%;transform:translate(-50%,-100%);z-index:970"><img src="assets/${mePic}.webp" alt=""></div>`;
+    h+=`<div class="hitem" data-u="me" style="width:11%;left:64%;top:97%;transform:translate(-50%,-100%);z-index:970"><span class="lookbox"><img class="lookpic" src="assets/${mePic}.webp" alt=""></span></div>`;
     h+=db?`<div class="hitem" data-u="bob" style="width:${(ITEMS.dogbed.w*db.s*.62).toFixed(1)}%;left:${db.x}%;top:${(db.y-2.5).toFixed(1)}%;transform:translate(-50%,-100%);z-index:${Math.round(db.y*10)-20}"><img src="assets/pup_front.webp" alt=""></div>`
       :`<div class="hitem" data-u="bob" style="width:7%;left:74%;top:52%;transform:translate(-50%,-100%);z-index:9000"><img src="assets/pup_fly.webp" alt=""></div>`;
-    box.innerHTML=h;for(const it of H.items){const n=box.querySelector('.hitem[data-u="'+it.u+'"]');if(n)place(n,it);}renderPanel();addX();return;}
-  h+=`<div class="hitem" data-u="me" style="width:11%;left:35%;top:88%;transform:translate(-50%,-100%);z-index:860"><img src="assets/${mePic}.webp" alt=""></div>`;
+    box.innerHTML=h;for(const it of H.items){const n=box.querySelector('.hitem[data-u="'+it.u+'"]');if(n)place(n,it);}renderPanel();addX();if(window.Prize)Prize.applyLooks();return;}
+  h+=`<div class="hitem" data-u="me" style="width:11%;left:35%;top:88%;transform:translate(-50%,-100%);z-index:860"><span class="lookbox"><img class="lookpic" src="assets/${mePic}.webp" alt=""></span></div>`;
   h+=`<div class="hitem" data-u="bob" style="width:7%;left:27%;top:63%;transform:translate(-50%,-100%);z-index:9000"><img src="assets/pup_fly.webp" alt=""></div>`;
   h+=`<div class="hitem hfairy" data-u="fairy" style="width:8%;left:46%;top:58%;transform:translate(-50%,-100%);z-index:9100"><img src="assets/chars/fairy/jump.webp" alt="Fairy"></div>`;
   const pals=(MW.parkPals?MW.parkPals():Object.keys(MW.chars||{})).filter(id=>id!==MW.save.char);
@@ -221,7 +231,7 @@ function render(){
     h+=`<div class="hitem hpet" data-u="pet-${id}" style="width:${w}%;left:${x}%;top:${y}%;transform:translate(-50%,-100%);z-index:${Math.round(y*10)}"><img src="assets/${im}.webp" alt=""></div>`;});
   box.innerHTML=h;
   for(const it of H.items){const n=box.querySelector('.hitem[data-u="'+it.u+'"]');if(n)place(n,it);}
-  renderPanel();addX();
+  renderPanel();addX();if(window.Prize)Prize.applyLooks();
 }
 const XB='<button class="xbtn" type="button" data-x="closeAll" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#3b2a5a" stroke-width="3.4" stroke-linecap="round"/></svg></button>';
 function renderPanel(){const p=$('hpanel'),it=H.items.find(i=>i.u===sel);p.classList.toggle('low',!!(it&&it.y<58));
@@ -269,7 +279,7 @@ function onPanel(e){const b=e.target.closest('button');if(!b||b.disabled)return;
   else if(x==='away'){H.items=H.items.filter(i=>i!==it);sel=null;}else if(x==='ok'){sel=null;}
   save();render();}
 // put new things in the emptiest open spot (measured from what's really on screen) so they never hide behind something
-function freeSpot(id){if(id==='lights')return [52+Math.random()*30,30];if(room==='in'&&id==='curtains'&&!H.items.some(i=>i.id==='curtains'))return [70,47];if(room==='in'&&id==='fairy'&&!H.items.some(i=>i.id==='fairy'))return [36,20];
+function freeSpot(id){if(id==='lights'||id==='prizelights')return [52+Math.random()*30,30];if(room==='in'&&id==='curtains'&&!H.items.some(i=>i.id==='curtains'))return [70,47];if(room==='in'&&(id==='fairy'||id==='prizefairy')&&!H.items.some(i=>i.id===id))return [36,20];if(room==='in'&&id==='disco'&&!H.items.some(i=>i.id==='disco'))return [62,22];
   const st=$('homeStage');if(!st)return [52+Math.random()*34,74+Math.random()*10];const R=st.getBoundingClientRect();if(!R.width)return [60,80];
   const flat=new Set(['rug','towel','rugIn']),boxes=[];
   for(const n of st.querySelectorAll('.hitem')){const o=H.items.find(i=>String(i.u)===n.dataset.u);if(o&&flat.has(o.id))continue;const r=n.getBoundingClientRect();
@@ -284,8 +294,12 @@ function freeSpot(id){if(id==='lights')return [52+Math.random()*30,30];if(room==
   return best;}
 function addItem(id){const I=ITEMS[id],sp=freeSpot(id),it={id,x:sp[0],y:sp[1],s:1,f:0,u:uid++,isNew:1};if(id==='frame'){const used=H.items.filter(i=>i.id==='frame').map(i=>i.ph),ks=Object.keys(PHOTO_NAMES).filter(k=>photoSrc(k));it.ph=ks.find(k=>!used.includes(k))||ks[0];}
   if(I.paint)it.p={c:COLORS[Math.random()*8|0],pat:'stripes'};H.items.push(it);if(deco)sel=it.u;}
+function grant(id){if(!ITEMS[id])return false;if(!built)build();if(!H)load();
+  const wantIn=ITEMS[id].room==='in',target=wantIn?IN:B;target.owned[id]=(target.owned[id]||0)+1;
+  const prevH=H,prevRoom=room;H=target;room=wantIn?'in':'beach';addItem(id);H=prevH;room=prevRoom;save();
+  if(MW.state==='home')render();return true;}
 function show(){build();if(!H)load();album();close();MW.setState('home');MW.stopMusic();document.body.classList.remove('riding');MW.show('home');layout();render();
   const sv=MW.save;sv.seen=sv.seen||{};if(!sv.seen.cabana){sv.seen.cabana=1;MW.persist();setTimeout(()=>MW.toast('Welcome to your cabana! Tap Go to the park to ride.'),600);}}
 function back(){if(panel||sel){panel='';sel=null;render();return true;}if(deco){deco=false;render();return true;}if(room==='in'){goRoom('beach');return true;}return false;}
-window.Home={show,back,goRoom,_state:()=>({room,items:H&&H.items.length,deco,sel,panel,owned:H&&H.owned,wall:IN&&IN.wall,floor:IN&&IN.floor,frames:IN&&IN.items.filter(i=>i.id==='frame').map(i=>i.ph||null)})};
+window.Home={show,back,goRoom,grant,_state:()=>({room,items:H&&H.items.length,deco,sel,panel,owned:H&&H.owned,wall:IN&&IN.wall,floor:IN&&IN.floor,frames:IN&&IN.items.filter(i=>i.id==='frame').map(i=>i.ph||null),beach:B&&B.items.map(i=>i.id),inside:IN&&IN.items.map(i=>i.id)})};
 })();
